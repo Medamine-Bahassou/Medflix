@@ -9,7 +9,7 @@ const STR = {
   ar: {
     home: 'الرئيسية', anime: 'أنمي', remove: 'إزالة', series: 'المسلسلات', movies: 'أفلام الأنمي', cinema: 'أفلام ومسلسلات', dubbed: 'مدبلج', schedule: 'مواعيد الأنمي', myList: 'قائمتي', searchPh: 'ابحث عن أنمي أو فيلم…', listSearchPh: 'ابحث في قائمتي…', cancel: 'إلغاء', clear: 'مسح',
     settings: 'الإعدادات', more: 'المزيد', storage: 'مجلد التطبيق', storageHint: 'احفظ التنزيلات والإعدادات وقائمتك وسجل المشاهدة في مجلد MEDFLIX على الهاتف، لتبقى حتى بعد حذف التطبيق وإعادة تثبيته.', storageAllow: 'السماح بالوصول', storageOn: 'مفعّل', storageOff: 'يحتاج إذن الوصول إلى كل الملفات', storageReady: 'تم حفظ بياناتك في مجلد MEDFLIX', storageAsk: 'اسمح للتطبيق بالوصول إلى الملفات ليحفظ قائمتك وسجل المشاهدة والإعدادات والتنزيلات في مجلد MEDFLIX على الهاتف. هكذا تبقى بعد حذف التطبيق، وتعود تلقائيًا عند إعادة تثبيته والسماح مرة أخرى.', later: 'لاحقًا', close: 'إغلاق', reverse: 'عكس الترتيب', dockTitle: 'أزرار الشريط السفلي', dockHint: 'اختر حتى 5 أزرار تظهر في الشريط السفلي على الهاتف، والباقي تجده في القائمة الجانبية ☰.',
-    dataTitle: 'بياناتك', dataHint: 'قائمتك وسجل المشاهدة وإعداداتك محفوظة في هذا المتصفح فقط. احفظ نسخة منها لتنقلها إلى جهاز آخر أو تستعيدها لاحقًا.', backup: 'حفظ نسخة من بياناتي', restore: 'استعادة نسخة محفوظة', restored: 'تمت استعادة بياناتك', restoreBad: 'هذا الملف ليس نسخة من بياناتك', syncBtn: 'مزامنة مع جهاز آخر', syncHint: 'افتح هذه الصفحة على الجهاز الآخر، واعرض رمزًا على أحدهما واكتبه في الآخر. تنتقل قائمتك وسجلك بين الجهازين مباشرة وتُدمج، وتبقى الإعدادات لكل جهاز.', syncShow: 'عرض رمز', syncCode: 'اكتب الرمز', syncGo: 'اتصال', syncWait: 'امسح هذا الرمز بكاميرا الجهاز الآخر أو اكتبه فيه، وأبقِ هذه الصفحة مفتوحة…', syncScan: 'مسح QR', syncHttps: 'المزامنة تحتاج اتصالًا آمنًا (https)', syncCamFail: 'تعذّر فتح الكاميرا', syncLinking: 'جارٍ الاتصال…', syncDone: 'تمت مزامنة بياناتك', syncFail: 'تعذّر الاتصال بالجهاز الآخر', syncNoPeer: 'لم يُعثر على جهاز بهذا الرمز',clearCache: 'مسح الصور والصفحات المحفوظة', getApp: 'تطبيق أندرويد', getAppHint: 'التنزيلات، والعرض على التلفاز، وكل مصادر الأنمي.', getAppBtn: 'تحميل التطبيق', interfaceLang: 'لغة الواجهة', runtime: (h, m) => [h && `\u2066${h}\u2069 س`, m && `\u2066${m}\u2069 د`].filter(Boolean).join(' '),
+    dataTitle: 'بياناتك', dataHint: 'قائمتك وسجل المشاهدة وإعداداتك محفوظة في هذا المتصفح فقط. احفظ نسخة منها لتنقلها إلى جهاز آخر أو تستعيدها لاحقًا.', backup: 'حفظ نسخة من بياناتي', restore: 'استعادة نسخة محفوظة', restored: 'تمت استعادة بياناتك', restoreBad: 'هذا الملف ليس نسخة من بياناتك', syncBtn: 'مزامنة مع جهاز آخر', syncHint: 'افتح هذه الصفحة على الجهاز الآخر، واعرض رمزًا على أحدهما واكتبه في الآخر. تنتقل قائمتك وسجلك بين الجهازين مباشرة وتُدمج، وتبقى الإعدادات لكل جهاز.', syncShow: 'عرض رمز', syncCode: 'اكتب الرمز', syncGo: 'اتصال', syncWait: 'امسح هذا الرمز بكاميرا الجهاز الآخر أو اكتبه فيه، وأبقِ هذه الصفحة مفتوحة…', syncScan: 'مسح QR', tourHow: 'كيف تعمل؟', tourTitle: 'كيف تعمل المزامنة', tourSub: 'قائمتك وسجلك على كل أجهزتك، بلا حساب', tour1: 'اضغط زر المزامنة في الأعلى', tour2: 'على الجهاز الأول، اعرض رمزًا', tour3: 'على الجهاز الثاني، امسح الرمز أو اكتبه', tour4: 'يتصل الجهازان مباشرة، مشفَّرَين بالرمز', tour5: 'تُدمج قائمتك وسجلك على الجهازين', tourEnd: 'جاهز؟ جرّبها على أجهزتك', tourTry: 'جرّبها الآن', tourDone: 'فهمت', syncHttps: 'المزامنة تحتاج اتصالًا آمنًا (https)', syncCamFail: 'تعذّر فتح الكاميرا', syncLinking: 'جارٍ الاتصال…', syncDone: 'تمت مزامنة بياناتك', syncFail: 'تعذّر الاتصال بالجهاز الآخر', syncNoPeer: 'لم يُعثر على جهاز بهذا الرمز',clearCache: 'مسح الصور والصفحات المحفوظة', getApp: 'تطبيق أندرويد', getAppHint: 'التنزيلات، والعرض على التلفاز، وكل مصادر الأنمي.', getAppBtn: 'تحميل التطبيق', interfaceLang: 'لغة الواجهة', runtime: (h, m) => [h && `\u2066${h}\u2069 س`, m && `\u2066${m}\u2069 د`].filter(Boolean).join(' '),
     inDock: 'في الشريط', available: 'أزرار أخرى', dockFull: 'الشريط ممتلئ: أزل زرًا أولًا', dockMin: 'يجب أن يبقى زر واحد على الأقل', language: 'اللغة',
     moveUp: 'تحريك للأعلى', moveDown: 'تحريك للأسفل', removeDock: 'إزالة من الشريط', addDock: 'إضافة إلى الشريط',
     rfChip: 'التقييم', rfTitle: 'التصفية حسب التقييم', rfHint: 'فعّل التقييمات التي تهمك وحدد أقل درجة تقبلها. تبقى اختياراتك محفوظة.', rfFilms: 'الأفلام والمسلسلات', rfAnime: 'الأنمي والمانجا', rfMatch: 'يجب أن يحقق العمل', rfAll: 'كلها', rfAny: 'أيًا منها', rfKeep: 'إبقاء الأعمال بلا تقييم', rfKeepHint: 'تبقى في النتائج رغم عدم العثور على درجتها', rfBest: 'الأقرب للبحث', rfShow: 'عرض ⁦%d⁩ من النتائج', rfDone: 'تم', rfChecking: 'جارٍ فحص التقييمات… ⁦%d/%d⁩', rfHidden: 'أخفت التصفية ⁦%d⁩ من النتائج', rfNone: 'لا توجد نتائج بهذا التقييم', rfNoneHint: 'خفّض الدرجة الدنيا أو أوقف أحد التقييمات', rfStart: 'اكتب اسم عمل، أو فعّل تصفية التقييم لتجد الأعمال دون كتابة', rfWalking: 'جارٍ البحث في الأعمال…', rfWent: 'تم فحص ⁦%d⁩ عملًا', rfMore: 'البحث عن المزيد', rfPick: 'مصدر التقييم', rfNoScore: 'بلا تقييم', rfEverywhere: 'البحث في كل الأعمال', rfNotHere: 'لا يوجد تطابق في نتائج التصفية',
@@ -55,7 +55,7 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
   en: {
     home: 'Home', anime: 'Anime', remove: 'Remove', series: 'Series', movies: 'Anime Movies', cinema: 'Movies & TV', dubbed: 'Dubbed', schedule: 'Anime Schedule', myList: 'My List', searchPh: 'Titles, series, movies…', listSearchPh: 'Search my list…', cancel: 'Cancel', clear: 'Clear',
     settings: 'Settings', more: 'More', storage: 'App folder', storageHint: 'Keep downloads, settings, your list and watch history in a MEDFLIX folder on the phone, so they survive uninstalling and reinstalling the app.', storageAllow: 'Allow access', storageOn: 'Active', storageOff: 'Needs all-files access', storageReady: 'Your data is now saved in the MEDFLIX folder', storageAsk: 'Allow file access so your list, watch history, settings and downloads are kept in a MEDFLIX folder on the phone. They then survive uninstalling the app, and come back when you reinstall and allow access again.', later: 'Later', close: 'Close', reverse: 'Reverse order', dockTitle: 'Bottom bar buttons', dockHint: "Pick up to 5 buttons for the phone's bottom bar; everything else is in the side menu ☰.",
-    dataTitle: 'Your data', dataHint: 'Your list, watch history and settings are kept in this browser only. Save a copy to move them to another device or bring them back later.', backup: 'Save a copy of my data', restore: 'Restore a saved copy', restored: 'Your data was restored', restoreBad: 'This file isn’t a copy of your data', syncBtn: 'Sync with another device', syncHint: 'Open this page on the other device, show a code on one and type it on the other. Your list and history go straight between the two and are merged; settings stay per device.', syncShow: 'Show a code', syncCode: 'Enter the code', syncGo: 'Connect', syncWait: 'Scan this with the other device’s camera or type the code there, and keep this page open…', syncScan: 'Scan QR', syncHttps: 'Sync needs a secure (https) connection', syncCamFail: 'Couldn’t open the camera', syncLinking: 'Connecting…', syncDone: 'Your data is synced', syncFail: 'Couldn’t reach the other device', syncNoPeer: 'No device found with this code',clearCache: 'Clear cached images & pages', getApp: 'Android app', getAppHint: 'Downloads, casting to TV, and every anime source.', getAppBtn: 'Get the app', interfaceLang: 'Interface language', runtime: (h, m) => [h && `${h}h`, m && `${m}m`].filter(Boolean).join(' '),
+    dataTitle: 'Your data', dataHint: 'Your list, watch history and settings are kept in this browser only. Save a copy to move them to another device or bring them back later.', backup: 'Save a copy of my data', restore: 'Restore a saved copy', restored: 'Your data was restored', restoreBad: 'This file isn’t a copy of your data', syncBtn: 'Sync with another device', syncHint: 'Open this page on the other device, show a code on one and type it on the other. Your list and history go straight between the two and are merged; settings stay per device.', syncShow: 'Show a code', syncCode: 'Enter the code', syncGo: 'Connect', syncWait: 'Scan this with the other device’s camera or type the code there, and keep this page open…', syncScan: 'Scan QR', tourHow: 'How it works', tourTitle: 'How sync works', tourSub: 'Your list and history on all your devices, no account', tour1: 'Tap the sync button at the top', tour2: 'On the first device, show a code', tour3: 'On the second, scan the QR or type the code', tour4: 'They connect directly, encrypted with the code', tour5: 'Your list and history merge on both', tourEnd: 'Ready? Try it on your devices', tourTry: 'Try it now', tourDone: 'Got it', syncHttps: 'Sync needs a secure (https) connection', syncCamFail: 'Couldn’t open the camera', syncLinking: 'Connecting…', syncDone: 'Your data is synced', syncFail: 'Couldn’t reach the other device', syncNoPeer: 'No device found with this code',clearCache: 'Clear cached images & pages', getApp: 'Android app', getAppHint: 'Downloads, casting to TV, and every anime source.', getAppBtn: 'Get the app', interfaceLang: 'Interface language', runtime: (h, m) => [h && `${h}h`, m && `${m}m`].filter(Boolean).join(' '),
     inDock: 'In the bar', available: 'Other buttons', dockFull: 'The bar is full: remove one first', dockMin: 'Keep at least one button', language: 'Language',
     moveUp: 'Move up', moveDown: 'Move down', removeDock: 'Remove from bar', addDock: 'Add to bar',
     rfChip: 'Rating', rfTitle: 'Filter by rating', rfHint: 'Turn on the scores you care about and set the lowest you\'ll accept. Your choices are kept.', rfFilms: 'Films & series', rfAnime: 'Anime & manga', rfMatch: 'A title must pass', rfAll: 'All of them', rfAny: 'Any of them', rfKeep: 'Keep titles with no score', rfKeepHint: 'They stay in the results when no score is found', rfBest: 'Best match', rfShow: 'Show ⁦%d⁩ results', rfDone: 'Done', rfChecking: 'Checking scores… ⁦%d/%d⁩', rfHidden: '%d hidden by your filter', rfNone: 'No results at this rating', rfNoneHint: 'Lower the minimum or turn a score off', rfStart: 'Type a title, or turn on a rating filter to find titles without typing', rfWalking: 'Looking through titles…', rfWent: 'Checked ⁦%d⁩ titles', rfMore: 'Find more', rfPick: 'Rating from', rfNoScore: 'No score', rfEverywhere: 'Search all titles', rfNotHere: 'Nothing in these filtered results matches',
@@ -565,7 +565,7 @@ function syncSheet(code) {
   w.className = 'sheet-wrap';
   const canScan = !!navigator.mediaDevices?.getUserMedia; // any camera (only on https); without one the camera app reads the qr's link instead
   w.innerHTML = `<form class="sheet"><div class="sheet-head"><b>${t('syncBtn')}</b><button class="sheet-x" type="button" aria-label="${t('close')}">${ICON.x}</button></div>
-    <div class="sync-body"><p class="sheet-text">${t('syncHint')}</p>
+    <div class="sync-body"><p class="sheet-text">${t('syncHint')}</p><button type="button" class="sync-how" data-a="how">${ICON.play} ${t('tourHow')}</button>
     <input class="fb-in sync-in" name="code" required minlength="6" maxlength="7" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('syncCode')}" aria-label="${t('syncCode')}"></div>
     <div class="sheet-foot"><button class="btn ghost" type="button" data-a="show">${t('syncShow')}</button>${canScan ? `<button class="btn ghost" type="button" data-a="scan">${t('syncScan')}</button>` : ''}<button class="btn red" type="submit">${t('syncGo')}</button></div></form>`;
   document.body.append(w);
@@ -590,13 +590,14 @@ function syncSheet(code) {
   };
   w.onclick = e => {
     if (e.target === w || e.target.closest('.sheet-x')) return closeSheet();
+    if (e.target.closest('[data-a="how"]')) { scanning = false; closeSheet(); return syncTour(); }
     if (e.target.closest('[data-a="scan"]') && !scanning) scan();
     if (e.target.closest('[data-a="show"]')) {
       scanning = false;
       const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', code = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => A[b % A.length]).join(''); // no 0/O, 1/I/L to misread
       f.querySelector('.sheet-text').textContent = t('syncWait');
       f.querySelector('.sync-in').outerHTML = `<div class="sync-qr"></div><p class="sync-code" dir="ltr">${code.slice(0, 3)} ${code.slice(3)}</p>`;
-      f.querySelector('.sheet-foot').remove();
+      f.querySelector('.sheet-foot').remove(); f.querySelector('.sync-how').remove();
       loadLib('qrcode', 'vendor/qrcode-1.4.4.js').then(() => { w.querySelector('.sync-qr').innerHTML = qrSvg(`${location.origin}${location.pathname}#/sync/${code}`); }, () => {}); // no qr: the code still works typed
       finish(syncRun(code, true, alive));
     }
@@ -609,6 +610,84 @@ function syncSheet(code) {
     finish(syncRun(code, false, alive));
   };
   if (code) { f.code.value = code; f.requestSubmit(); } // opened from a scanned link
+}
+
+// a short "screen recording" of a sync: a mock of the site (its real strings and icons), a cursor clicking, the camera
+// zooming in on each step, captions under it. every move is one web animation on a shared 27 s clock, so pausing and
+// seeking are just setting their time. shown once, on a first visit (boot), and from the sync sheet's "how it works"
+const closeTour = () => { const m = $('.tour-wrap'); m?.remove(); return !!m; };
+function syncTour() {
+  if ($('.tour-wrap')) return;
+  const T = 27, rtl = document.dir === 'rtl', X = x => rtl ? 640 - x : x, side = rtl ? -1 : 1; // the scene is 640×360, mirrored like the site in arabic
+  const w = document.createElement('div');
+  w.className = 'tour-wrap';
+  w.innerHTML = `<div class="tour" role="dialog" aria-modal="true" aria-label="${t('tourTitle')}">
+    <div class="sheet-head tour-head"><b>${t('tourTitle')}</b><button class="sheet-x" type="button" data-a="close" aria-label="${t('close')}">${ICON.x}</button></div>
+    <div class="tv-screen"><div class="tv-view"><div class="tv-cam">
+      <div class="tv-bar"><i class="tv-logo">${ICON.logo}</i><span class="tv-links"><i></i><i></i><i></i><i></i><i></i></span><span class="tv-ico">${ICON.search}</span><span class="tv-ico">${ICON.settings}</span><span class="tv-lang"><b>عربي</b><b>EN</b></span><span class="tv-ico tv-sync">${ICON.refresh}</span></div>
+      <div class="tv-hero"><i></i><i></i><i></i></div>
+      <div class="tv-row">${'<i></i>'.repeat(8)}</div>
+      <div class="tv-sheet"><b class="tv-h">${t('syncBtn')}</b>
+        <div class="tv-a"><i class="tv-ln"></i><i class="tv-ln"></i><i class="tv-ln tv-short"></i><span class="tv-in">${t('syncCode')}</span>
+          <div class="tv-foot"><span class="tv-show">${t('syncShow')}</span><span>${t('syncScan')}</span><span class="tv-red">${t('syncGo')}</span></div></div>
+        <div class="tv-b"><div class="tv-qr"></div><b class="tv-code" dir="ltr">K7Q 2MX</b><span class="tv-spin"></span></div>
+        <div class="tv-c"><span class="tv-ok">${ICON.check}</span><b>${t('syncDone')}</b><span class="tv-cards"><i></i><i></i><i></i><i></i></span></div></div>
+      <div class="tv-phone"><i class="tv-notch"></i>
+        <div class="tv-p1"><div class="tv-vf"><div class="tv-qr"></div><i class="tv-scan"></i><i class="tv-hit"></i></div><b>${t('syncScan')}</b></div>
+        <div class="tv-p2"><span class="tv-spin"></span><b>${t('syncLinking')}</b></div>
+        <div class="tv-p3"><span class="tv-ok">${ICON.check}</span><b>${t('syncDone')}</b><span class="tv-cards"><i></i><i></i><i></i><i></i></span></div></div>
+      <div class="tv-beam"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="tv-toast">${ICON.check}<span>${t('syncDone')}</span></div>
+      <i class="tv-ripple"></i><i class="tv-ripple"></i>
+      <svg class="tv-cursor" viewBox="0 0 16 22" aria-hidden="true"><path d="M1 1v17l4.5-4.2 3 6.7 3-1.4-3-6.6H15z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="tv-card tv-start"><i class="tv-logo">${ICON.logo}</i><b>${t('tourTitle')}</b><span>${t('tourSub')}</span></div>
+    <div class="tv-card tv-end"><span class="tv-ok">${ICON.check}</span><b>${t('tourEnd')}</b></div></div>
+    ${[1, 2, 3, 4, 5].map(i => `<p class="tv-cap">${t('tour' + i)}</p>`).join('')}</div>
+    <div class="tv-ctl"><button class="icon-btn tv-pp" type="button" aria-label="${t('pause')}">${ICON.pause}</button><div class="tv-prog"><i></i></div></div>
+    <div class="tour-foot"><button class="btn ghost" type="button" data-a="close">${t('tourDone')}</button><button class="btn red" type="button" data-a="try">${ICON.refresh} ${t('tourTry')}</button></div></div>`;
+  document.body.append(w);
+  const q = s => w.querySelector(s), qa = s => [...w.querySelectorAll(s)], screen = q('.tv-screen');
+  new ResizeObserver(() => screen.style.setProperty('--k', screen.clientWidth / 640)).observe(screen); // the scene drawn at 640 px, scaled to fit
+  loadLib('qrcode', 'vendor/qrcode-1.4.4.js').then(() => qa('.tv-qr').forEach(e => { e.innerHTML = qrSvg(`${location.origin}/#/sync/K7Q2MX`); }), () => {});
+  const anims = [];
+  const track = (el, prop, pts, easing = 'cubic-bezier(.45,0,.25,1)') => { // [[second, value]…], held before the first and after the last
+    const ps = [[0, pts[0][1]], ...pts, [T, pts.at(-1)[1]]];
+    anims.push(el.animate(ps.map(([at, v]) => ({ offset: at / T, [prop]: v, easing })), { duration: T * 1e3, fill: 'both' }));
+  };
+  const vis = (el, a, b) => track(el, 'opacity', [...(a ? [[a, 0], [a + .3, 1]] : [[0, 1]]), ...(b ? [[b, 1], [b + .3, 0]] : [])], 'ease');
+  const cam = (cx, cy, s) => `translate(${Math.min(0, Math.max(640 - 640 * s, 320 - X(cx) * s))}px, ${Math.min(0, Math.max(360 - 360 * s, 180 - cy * s))}px) scale(${s})`; // centred on a point, never past the scene's edges
+  const at = (x, y) => `translate(${X(x)}px, ${y}px)`;
+  track(q('.tv-cam'), 'transform', [[2.6, cam(320, 180, 1)], [4.2, cam(560, 60, 2.4)], [5.2, cam(560, 60, 2.4)], [6.2, cam(320, 180, 1)], [7, cam(320, 180, 1)], [8, cam(470, 280, 1.7)], [9, cam(470, 280, 1.7)],
+    [10, cam(524, 192, 1.7)], [11.4, cam(524, 192, 1.7)], [12.3, cam(320, 180, 1)], [13.2, cam(320, 180, 1)], [14, cam(132, 165, 1.9)], [16.2, cam(132, 165, 1.9)], [17, cam(320, 180, 1)],
+    [20.2, cam(320, 180, 1)], [21.2, cam(320, 166, 1.08)], [23.6, cam(320, 166, 1.08)], [24.2, cam(320, 180, 1)]]);
+  // the cursor: to the top bar's sync button, then to "show a code"
+  track(q('.tv-cursor'), 'transform', [[2.4, at(330, 230)], [4.1, at(618, 18)], [4.8, at(618, 18)], [6.6, at(520, 220)], [8.3, at(454, 329)], [8.9, at(454, 329)], [9.8, at(580, 300)]]);
+  vis(q('.tv-cursor'), 2.4, 11.2);
+  qa('.tv-ripple').forEach((r, i) => { const [x, y, s] = [[618, 18, 4.5], [454, 329, 8.6]][i]; // a click
+    track(r, 'transform', [[s, `${at(x - 14, y - 14)} scale(.3)`], [s + .5, `${at(x - 14, y - 14)} scale(1.8)`]], 'ease-out');
+    track(r, 'opacity', [[s, 0], [s + .05, .9], [s + .5, 0]], 'ease-out'); });
+  track(q('.tv-sync'), 'background-color', [[4.5, '#ffffff00'], [4.55, '#ffffff55'], [5.4, '#ffffff55'], [5.8, '#ffffff00']]);
+  track(q('.tv-show'), 'background-color', [[8.6, '#ffffff1f'], [8.65, '#ffffff66'], [8.9, '#ffffff1f']]);
+  track(q('.tv-sheet'), 'transform', [[5.3, `translateX(${side * 100}%)`], [6, 'translateX(0)']]);
+  track(q('.tv-phone'), 'transform', [[12.3, 'translateY(320px)'], [13.1, 'translateY(0)']]);
+  vis(q('.tv-a'), 0, 8.7); vis(q('.tv-b'), 8.8, 20); vis(q('.tv-c'), 20.2);
+  vis(q('.tv-p1'), 0, 15.6); vis(q('.tv-hit'), 15, 15.6); vis(q('.tv-p2'), 15.7, 20); vis(q('.tv-p3'), 20.2);
+  vis(q('.tv-beam'), 17, 19.9); vis(q('.tv-toast'), 20.5, 23.4);
+  vis(q('.tv-start'), 0, 2.2); vis(q('.tv-end'), 24.2);
+  qa('.tv-cap').forEach((c, i) => vis(c, ...[[2.6, 5.9], [6.2, 11.8], [12.3, 16.6], [17, 19.9], [20.2, 23.8]][i]));
+  track(q('.tv-prog i'), 'transform', [[0, 'scaleX(0)'], [T, 'scaleX(1)']], 'linear');
+  const pp = q('.tv-pp'), icon = on => { pp.innerHTML = on ? ICON.pause : ICON.play; pp.ariaLabel = t(on ? 'pause' : 'play'); };
+  const toggle = () => { const on = anims[0].playState !== 'running'; anims.forEach(a => on ? a.play() : a.pause()); icon(on); }; // play() after the end starts it over
+  anims[0].onfinish = () => icon(false);
+  screen.onclick = pp.onclick = toggle;
+  q('.tv-prog').onclick = e => { const r = e.currentTarget.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    anims.forEach(a => { a.currentTime = (rtl ? 1 - f : f) * T * 1e3; a.play(); }); icon(true); };
+  w.onclick = e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'close' || e.target === w) closeTour();
+    if (a === 'try') { closeTour(); closeSettings(); syncSheet(); }
+  };
 }
 
 // ---------- user state (persisted in main process JSON) ----------
@@ -2423,7 +2502,7 @@ document.addEventListener('click', e => {
   }, e => /cancelled/.test(e.message) || toast(t(/no video/.test(e.message) ? 'castPlayFirst' : /no wifi/.test(e.message) ? 'castWifi' : /no file/.test(e.message) ? 'castNoFile' : /no tv/.test(e.message) ? 'castNoTv' : /not castable/.test(e.message) ? 'castBrowser' : 'castFailed'), true));
 });
 const closeTrailer = () => { const m = $('.trailer'); m?.remove(); return !!m; };
-const back = () => closeContextMenu() || closeSettings() || closeDrawer() || closeSheet() || closeSelect() || closeSearch() || closeMenu() || closeTrailer() || ($('.player') && $('#back').click());
+const back = () => closeTour() || closeContextMenu() || closeSettings() || closeDrawer() || closeSheet() || closeSelect() || closeSearch() || closeMenu() || closeTrailer() || ($('.player') && $('#back').click());
 // Android back button (MainActivity.java): true = handled here, otherwise it goes back a page
 window.androidBack = () => closeDrawer() || closeSheet() || closeSelect() || closeSearch() || closeMenu() || closeTrailer() || lockedBack();
 addEventListener('keydown', e => e.key === 'Escape' && back());
@@ -2598,6 +2677,7 @@ addEventListener('hashchange', () => route()); // not `route` directly: the even
   if (Object.keys(ran).length) saveDownloads();
   applyLang();
   route(); // saved copies show instantly; scraper re-checks the site and redraws on changes
+  if (api.web && !store.prefs.syncTour) setTimeout(() => { if ($('.sheet-wrap, .tour-wrap')) return; store.prefs.syncTour = 1; persist('prefs'); syncTour(); }, 1500); // a first visit: once, after the home has drawn (not over a scanned link's sheet)
   pumpDownloads(); // what was still queued from last time
   const s = await checkStorage();
   if (s && !s.granted && !store.prefs.storageAsked) return storageSheet(); // one sheet at a time: the update asks next launch
