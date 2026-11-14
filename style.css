@@ -39,7 +39,7 @@ input:focus-visible, select:focus-visible { outline: none; }
 }
 /* window drag area; leave room for the native window controls on the right */
 #nav, .player header, .rd-head { -webkit-app-region: drag; padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--gutter)); }
-#nav a, #nav form, #nav .lang, #nav .nav-gear, .player header button, .player header a, .player header .dd, .rd-head button, .rd-head a, .rd-head select { -webkit-app-region: no-drag; }
+#nav a, #nav form, #nav .lang, #nav .nav-gear, #nav .nav-sync, .player header button, .player header a, .player header .dd, .rd-head button, .rd-head a, .rd-head select { -webkit-app-region: no-drag; }
 #nav.solid { background: #000; } /* no blur behind it (it repainted on every scroll); solid: a white button showed through 95% black */
 .logo { display: flex; direction: ltr; font-size: 26px; } /* the M and "edFlix" read as one word, left to right, in Arabic too */
 .logo-mark { height: 1.3em; width: auto; }
@@ -613,6 +613,7 @@ html, body { overscroll-behavior-y: none; } /* no WebView stretch / glow (or bro
 .fchip.clear svg { width: 14px; height: 14px; }
 /* sheet: slides up from the bottom on phones, a drawer from the side on desktop */
 .sheet-wrap { position: fixed; inset: 0; z-index: 70; background: #000b; opacity: 0; transition: opacity .25s; }
+.set-modal-wrap ~ .sheet-wrap { z-index: 85; } /* opened from the settings modal (z 80): above it, still under the drawer */
 .sheet-wrap.open { opacity: 1; }
 .sheet { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; max-height: 78dvh; padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); background: #181818; border-radius: 22px 22px 0 0; transform: translateY(100%); transition: transform .3s var(--ease); }
 .sheet::before { content: ""; align-self: center; width: 40px; height: 4px; margin: 2px 0 8px; border-radius: 2px; background: #ffffff40; flex: none; }
@@ -742,9 +743,10 @@ html, body { overscroll-behavior-y: none; } /* no WebView stretch / glow (or bro
 
 /* ---------- dock, drawer, settings ---------- */
 .nav-menu { display: none; }
-.nav-gear { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 4px; transition: background .2s; }
-.nav-gear:hover, .nav-gear.active { background: #ffffff24; }
-.nav-gear svg { width: 20px; height: 20px; color: #fff; }
+.nav-gear, .nav-sync { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 4px; background: none; transition: background .2s; }
+.nav-gear:hover, .nav-gear.active, .nav-sync:hover { background: #ffffff24; }
+.nav-gear svg, .nav-sync svg { width: 20px; height: 20px; color: #fff; }
+.nav-sync[hidden] { display: none; }
 #drawer { overscroll-behavior: contain; position: fixed; z-index: 90; inset-block: 0; inset-inline-start: 0; width: min(310px, 84vw); display: flex; flex-direction: column; gap: 2px; overflow-y: auto;
   padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px); background: #141414; border-inline-end: 1px solid #ffffff14;
   transform: translateX(-105%); transition: transform .3s var(--ease); }
@@ -874,6 +876,7 @@ a, img { -webkit-user-drag: none; -webkit-touch-callout: none; } /* a held link 
 .set-lang button { flex: 1; height: 44px; border-radius: 9px; font-size: 14px; }
 @media (max-width: 760px) {
   .nav-gear { display: none; }
+  .nav-sync { width: 40px; height: 40px; border-radius: 50%; background: #ffffff12; border: 1px solid #ffffff1f; } /* beside the search button, as round */
   .links a:not(.dock) { display: none; } /* not chosen for the dock: only in the drawer */
   .links a.dock { order: var(--o); }
   .nav-menu { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline: -8px -4px; border-radius: 50%; background: none; color: #fff; }
@@ -937,6 +940,11 @@ img.broken:not(.rd-pages img) { content: url("data:image/gif;base64,R0lGODlhAQAB
 .sheet-text { padding: 0 4px 16px; color: #ccc; line-height: 1.6; }
 .fb-in { width: 100%; margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: #ffffff12; border: 1px solid #ffffff1a; color: #fff; font: inherit; font-size: 15px; outline: 0; resize: none; transition: border-color .2s; }
 .fb-in:focus { border-color: #ffffff55; }
+.sync-body { display: flex; flex: 1; flex-direction: column; justify-content: safe center; text-align: center; } /* in the middle of the desktop drawer's height; a phone's sheet is as tall as it */
+.sync-in { text-align: center; font-size: 22px; letter-spacing: .25em; text-transform: uppercase; }
+.sync-code { padding: 8px 0 20px; text-align: center; font-size: 40px; font-weight: 700; letter-spacing: .2em; }
+.sync-qr svg { display: block; width: min(220px, 60vw); margin: 0 auto 4px; border-radius: 12px; }
+.sync-cam { display: block; width: 100%; max-height: 40dvh; margin-bottom: 12px; border-radius: 12px; background: #000; object-fit: cover; }
 
 /* Descriptions already use dir=auto: align to their own text direction on every screen size. */
 .det .desc, .hero .info p { text-align: start; }

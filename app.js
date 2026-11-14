@@ -9,7 +9,7 @@ const STR = {
   ar: {
     home: 'الرئيسية', anime: 'أنمي', remove: 'إزالة', series: 'المسلسلات', movies: 'أفلام الأنمي', cinema: 'أفلام ومسلسلات', dubbed: 'مدبلج', schedule: 'مواعيد الأنمي', myList: 'قائمتي', searchPh: 'ابحث عن أنمي أو فيلم…', listSearchPh: 'ابحث في قائمتي…', cancel: 'إلغاء', clear: 'مسح',
     settings: 'الإعدادات', more: 'المزيد', storage: 'مجلد التطبيق', storageHint: 'احفظ التنزيلات والإعدادات وقائمتك وسجل المشاهدة في مجلد MEDFLIX على الهاتف، لتبقى حتى بعد حذف التطبيق وإعادة تثبيته.', storageAllow: 'السماح بالوصول', storageOn: 'مفعّل', storageOff: 'يحتاج إذن الوصول إلى كل الملفات', storageReady: 'تم حفظ بياناتك في مجلد MEDFLIX', storageAsk: 'اسمح للتطبيق بالوصول إلى الملفات ليحفظ قائمتك وسجل المشاهدة والإعدادات والتنزيلات في مجلد MEDFLIX على الهاتف. هكذا تبقى بعد حذف التطبيق، وتعود تلقائيًا عند إعادة تثبيته والسماح مرة أخرى.', later: 'لاحقًا', close: 'إغلاق', reverse: 'عكس الترتيب', dockTitle: 'أزرار الشريط السفلي', dockHint: 'اختر حتى 5 أزرار تظهر في الشريط السفلي على الهاتف، والباقي تجده في القائمة الجانبية ☰.',
-    dataTitle: 'بياناتك', dataHint: 'قائمتك وسجل المشاهدة وإعداداتك محفوظة في هذا المتصفح فقط. احفظ نسخة منها لتنقلها إلى جهاز آخر أو تستعيدها لاحقًا.', backup: 'حفظ نسخة من بياناتي', restore: 'استعادة نسخة محفوظة', restored: 'تمت استعادة بياناتك', restoreBad: 'هذا الملف ليس نسخة من بياناتك', clearCache: 'مسح الصور والصفحات المحفوظة', getApp: 'تطبيق أندرويد', getAppHint: 'التنزيلات، والعرض على التلفاز، وكل مصادر الأنمي.', getAppBtn: 'تحميل التطبيق', interfaceLang: 'لغة الواجهة', runtime: (h, m) => [h && `\u2066${h}\u2069 س`, m && `\u2066${m}\u2069 د`].filter(Boolean).join(' '),
+    dataTitle: 'بياناتك', dataHint: 'قائمتك وسجل المشاهدة وإعداداتك محفوظة في هذا المتصفح فقط. احفظ نسخة منها لتنقلها إلى جهاز آخر أو تستعيدها لاحقًا.', backup: 'حفظ نسخة من بياناتي', restore: 'استعادة نسخة محفوظة', restored: 'تمت استعادة بياناتك', restoreBad: 'هذا الملف ليس نسخة من بياناتك', syncBtn: 'مزامنة مع جهاز آخر', syncHint: 'افتح هذه الصفحة على الجهاز الآخر، واعرض رمزًا على أحدهما واكتبه في الآخر. تنتقل قائمتك وسجلك بين الجهازين مباشرة وتُدمج، وتبقى الإعدادات لكل جهاز.', syncShow: 'عرض رمز', syncCode: 'اكتب الرمز', syncGo: 'اتصال', syncWait: 'امسح هذا الرمز بكاميرا الجهاز الآخر أو اكتبه فيه، وأبقِ هذه الصفحة مفتوحة…', syncScan: 'مسح QR', syncHttps: 'المزامنة تحتاج اتصالًا آمنًا (https)', syncCamFail: 'تعذّر فتح الكاميرا', syncLinking: 'جارٍ الاتصال…', syncDone: 'تمت مزامنة بياناتك', syncFail: 'تعذّر الاتصال بالجهاز الآخر', syncNoPeer: 'لم يُعثر على جهاز بهذا الرمز',clearCache: 'مسح الصور والصفحات المحفوظة', getApp: 'تطبيق أندرويد', getAppHint: 'التنزيلات، والعرض على التلفاز، وكل مصادر الأنمي.', getAppBtn: 'تحميل التطبيق', interfaceLang: 'لغة الواجهة', runtime: (h, m) => [h && `\u2066${h}\u2069 س`, m && `\u2066${m}\u2069 د`].filter(Boolean).join(' '),
     inDock: 'في الشريط', available: 'أزرار أخرى', dockFull: 'الشريط ممتلئ: أزل زرًا أولًا', dockMin: 'يجب أن يبقى زر واحد على الأقل', language: 'اللغة',
     moveUp: 'تحريك للأعلى', moveDown: 'تحريك للأسفل', removeDock: 'إزالة من الشريط', addDock: 'إضافة إلى الشريط',
     rfChip: 'التقييم', rfTitle: 'التصفية حسب التقييم', rfHint: 'فعّل التقييمات التي تهمك وحدد أقل درجة تقبلها. تبقى اختياراتك محفوظة.', rfFilms: 'الأفلام والمسلسلات', rfAnime: 'الأنمي والمانجا', rfMatch: 'يجب أن يحقق العمل', rfAll: 'كلها', rfAny: 'أيًا منها', rfKeep: 'إبقاء الأعمال بلا تقييم', rfKeepHint: 'تبقى في النتائج رغم عدم العثور على درجتها', rfBest: 'الأقرب للبحث', rfShow: 'عرض ⁦%d⁩ من النتائج', rfDone: 'تم', rfChecking: 'جارٍ فحص التقييمات… ⁦%d/%d⁩', rfHidden: 'أخفت التصفية ⁦%d⁩ من النتائج', rfNone: 'لا توجد نتائج بهذا التقييم', rfNoneHint: 'خفّض الدرجة الدنيا أو أوقف أحد التقييمات', rfStart: 'اكتب اسم عمل، أو فعّل تصفية التقييم لتجد الأعمال دون كتابة', rfWalking: 'جارٍ البحث في الأعمال…', rfWent: 'تم فحص ⁦%d⁩ عملًا', rfMore: 'البحث عن المزيد', rfPick: 'مصدر التقييم', rfNoScore: 'بلا تقييم', rfEverywhere: 'البحث في كل الأعمال', rfNotHere: 'لا يوجد تطابق في نتائج التصفية',
@@ -55,7 +55,7 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
   en: {
     home: 'Home', anime: 'Anime', remove: 'Remove', series: 'Series', movies: 'Anime Movies', cinema: 'Movies & TV', dubbed: 'Dubbed', schedule: 'Anime Schedule', myList: 'My List', searchPh: 'Titles, series, movies…', listSearchPh: 'Search my list…', cancel: 'Cancel', clear: 'Clear',
     settings: 'Settings', more: 'More', storage: 'App folder', storageHint: 'Keep downloads, settings, your list and watch history in a MEDFLIX folder on the phone, so they survive uninstalling and reinstalling the app.', storageAllow: 'Allow access', storageOn: 'Active', storageOff: 'Needs all-files access', storageReady: 'Your data is now saved in the MEDFLIX folder', storageAsk: 'Allow file access so your list, watch history, settings and downloads are kept in a MEDFLIX folder on the phone. They then survive uninstalling the app, and come back when you reinstall and allow access again.', later: 'Later', close: 'Close', reverse: 'Reverse order', dockTitle: 'Bottom bar buttons', dockHint: "Pick up to 5 buttons for the phone's bottom bar; everything else is in the side menu ☰.",
-    dataTitle: 'Your data', dataHint: 'Your list, watch history and settings are kept in this browser only. Save a copy to move them to another device or bring them back later.', backup: 'Save a copy of my data', restore: 'Restore a saved copy', restored: 'Your data was restored', restoreBad: 'This file isn’t a copy of your data', clearCache: 'Clear cached images & pages', getApp: 'Android app', getAppHint: 'Downloads, casting to TV, and every anime source.', getAppBtn: 'Get the app', interfaceLang: 'Interface language', runtime: (h, m) => [h && `${h}h`, m && `${m}m`].filter(Boolean).join(' '),
+    dataTitle: 'Your data', dataHint: 'Your list, watch history and settings are kept in this browser only. Save a copy to move them to another device or bring them back later.', backup: 'Save a copy of my data', restore: 'Restore a saved copy', restored: 'Your data was restored', restoreBad: 'This file isn’t a copy of your data', syncBtn: 'Sync with another device', syncHint: 'Open this page on the other device, show a code on one and type it on the other. Your list and history go straight between the two and are merged; settings stay per device.', syncShow: 'Show a code', syncCode: 'Enter the code', syncGo: 'Connect', syncWait: 'Scan this with the other device’s camera or type the code there, and keep this page open…', syncScan: 'Scan QR', syncHttps: 'Sync needs a secure (https) connection', syncCamFail: 'Couldn’t open the camera', syncLinking: 'Connecting…', syncDone: 'Your data is synced', syncFail: 'Couldn’t reach the other device', syncNoPeer: 'No device found with this code',clearCache: 'Clear cached images & pages', getApp: 'Android app', getAppHint: 'Downloads, casting to TV, and every anime source.', getAppBtn: 'Get the app', interfaceLang: 'Interface language', runtime: (h, m) => [h && `${h}h`, m && `${m}m`].filter(Boolean).join(' '),
     inDock: 'In the bar', available: 'Other buttons', dockFull: 'The bar is full: remove one first', dockMin: 'Keep at least one button', language: 'Language',
     moveUp: 'Move up', moveDown: 'Move down', removeDock: 'Remove from bar', addDock: 'Add to bar',
     rfChip: 'Rating', rfTitle: 'Filter by rating', rfHint: 'Turn on the scores you care about and set the lowest you\'ll accept. Your choices are kept.', rfFilms: 'Films & series', rfAnime: 'Anime & manga', rfMatch: 'A title must pass', rfAll: 'All of them', rfAny: 'Any of them', rfKeep: 'Keep titles with no score', rfKeepHint: 'They stay in the results when no score is found', rfBest: 'Best match', rfShow: 'Show ⁦%d⁩ results', rfDone: 'Done', rfChecking: 'Checking scores… ⁦%d/%d⁩', rfHidden: '%d hidden by your filter', rfNone: 'No results at this rating', rfNoneHint: 'Lower the minimum or turn a score off', rfStart: 'Type a title, or turn on a rating filter to find titles without typing', rfWalking: 'Looking through titles…', rfWent: 'Checked ⁦%d⁩ titles', rfMore: 'Find more', rfPick: 'Rating from', rfNoScore: 'No score', rfEverywhere: 'Search all titles', rfNotHere: 'Nothing in these filtered results matches',
@@ -104,7 +104,7 @@ function applyLang() {
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   document.querySelectorAll('[data-tp]').forEach(el => el.placeholder = t(el.dataset.tp));
-  document.querySelectorAll('[data-ta]').forEach(el => el.ariaLabel = t(el.dataset.ta));
+  document.querySelectorAll('[data-ta]').forEach(el => el.ariaLabel = el.title = t(el.dataset.ta)); // icon-only buttons: the name for screen readers, a tooltip on hover
   renderNav();
   document.querySelectorAll('.lang [data-l]').forEach(b => {
     const selected = b.dataset.l === lang;
@@ -353,6 +353,7 @@ function settingsView(root = view) {
     api.web && { id: 'data', icon: ICON.folder, title: t('dataTitle'), hint: t('dataHint'), body: `<div class="set-list">
       <button class="set-row set-link" id="bk"><i class="set-tile">${ICON.download}</i><span>${t('backup')}</span></button>
       <label class="set-row set-link"><i class="set-tile">${ICON.folder}</i><span>${t('restore')}</span><input type="file" id="rs" accept=".json,application/json" hidden></label>
+      <button class="set-row set-link" id="sy"><i class="set-tile">${ICON.refresh}</i><span>${t('syncBtn')}</span></button>
       <button class="set-row set-link" id="cc"><i class="set-tile">${ICON.trash}</i><span>${t('clearCache')}</span></button></div>` },
     api.web && { id: 'app', icon: ICON.download, title: t('getApp'), hint: t('getAppHint'),
       body: `<div class="set-list"><a class="set-row set-link" href="https://github.com/Medamine-Bahassou/Medflix/releases/latest" target="_blank" rel="noopener"><i class="set-tile">${ICON.download}</i><span>${t('getAppBtn')}</span>${ICON.external}</a></div>` },
@@ -427,6 +428,7 @@ function closeSettings() {
   return true;
 }
 addEventListener('hashchange', closeSettings);
+if (api.web) Object.assign($('.nav-sync'), { hidden: false, onclick: () => syncSheet() }); // the website only: the apps keep their data in the phone's folder or a file
 $('.nav-gear').addEventListener('click', e => { // the gear shows on wide screens only (style.css)
   if (location.hash === '#/settings') return; // already the page
   e.preventDefault();
@@ -455,6 +457,158 @@ function webData() {
     } catch { e.target.value = ''; toast(t('restoreBad'), true); }
   };
   $('#cc').onclick = () => Promise.all(['pages', 'lookups'].map(k => api.set(k, {}))).then(() => location.reload());
+  $('#sy').onclick = () => syncSheet();
+}
+
+// device to device sync with no account: a short code names a room on public webtorrent trackers (keyless, several since
+// they come and go), which only pass the webrtc handshake on, sealed with a key from the code; the data then goes peer to peer
+const SYNC_TRACKERS = ['wss://tracker.openwebtorrent.com', 'wss://tracker.webtorrent.dev', 'wss://tracker.files.fm:7073/announce'];
+const SYNC_KEYS = BACKUP.filter(k => k !== 'prefs'); // settings stay per device (language, dock, interests)
+const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function syncRun(code, host, alive) {
+  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); // stun only: no relay, so a few carrier networks can't connect
+  const me = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('');
+  const socks = [], timers = [];
+  let fail; const failed = new Promise((_, b) => fail = b); failed.catch(() => {});
+  const stop = why => { timers.forEach(clearInterval); socks.forEach(ws => ws.close()); pc.close(); fail(new Error(why)); }; // after a success the rejection goes nowhere
+  const done = (async () => {
+    const enc = new TextEncoder(), hex = a => Array.from(new Uint8Array(a), b => b.toString(16).padStart(2, '0')).join('');
+    const room = hex(await crypto.subtle.digest('SHA-256', enc.encode('medflix-room/' + code))).slice(0, 20); // trackers want 20 chars
+    const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('medflix-key/' + code)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    const seal = async s => { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64([...iv, ...new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(s)))]); };
+    const open = async s => { const u = unb64(s); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12))); }; // throws on a wrong code: that peer is ignored
+    const gathered = () => new Promise(r => { pc.onicegatheringstatechange = () => pc.iceGatheringState === 'complete' && r(); setTimeout(r, 4000); }); // the whole sdp in one message: trackers don't trickle
+    const send = (ws, m) => ws.readyState === 1 && ws.send(JSON.stringify({ action: 'announce', info_hash: room, peer_id: me, ...m }));
+    let offer, paired = false;
+    if (!host) { pc.channel = pc.createDataChannel('sync'); await pc.setLocalDescription(); await gathered(); offer = { offer_id: me, offer: { type: 'offer', sdp: await seal(pc.localDescription.sdp) } }; }
+    const announce = ws => send(ws, { event: 'started', uploaded: 0, downloaded: 0, numwant: host ? 0 : 1, offers: host ? [] : [offer] }); // the host only waits in the room; the joiner's offer is passed to it
+    const channel = new Promise(r => { if (host) pc.ondatachannel = e => r(e.channel); else r(pc.channel); });
+    for (const url of SYNC_TRACKERS) {
+      const ws = new WebSocket(url);
+      socks.push(ws);
+      ws.onopen = () => announce(ws);
+      ws.onmessage = async m => {
+        let d; try { d = JSON.parse(m.data); } catch { return; }
+        const sdp = await open((host ? d.offer : d.answer)?.sdp ?? '').catch(() => null); // the same offer comes through each tracker: one answer
+        if (!sdp || paired) return;
+        paired = true;
+        await pc.setRemoteDescription({ type: host ? 'offer' : 'answer', sdp });
+        if (host) { await pc.setLocalDescription(); await gathered(); send(ws, { to_peer_id: d.peer_id, offer_id: d.offer_id, answer: { type: 'answer', sdp: await seal(pc.localDescription.sdp) } }); }
+      };
+    }
+    const started = Date.now();
+    timers.push(setInterval(() => { // trackers drop quiet peers; a closed sheet or a code nobody typed ends it
+      if (!alive() || Date.now() - started > (host ? 300e3 : 30e3)) stop(paired ? 'no link' : 'no peer');
+      else if (!paired) socks.forEach(announce);
+    }, 10e3));
+    pc.onconnectionstatechange = () => pc.connectionState === 'failed' && stop('no link'); // both found, but no direct path between them
+    const ch = await Promise.race([channel, failed]);
+    return Promise.race([failed, new Promise((ok, bad) => {
+      let buf = '', theirs, acked = false, sent = false; // each side sends its data then '', and '!' once it has the other's: closing before that could cut a send short
+      const end = () => theirs && acked && (ok(theirs), setTimeout(stop, 500, 'done'));
+      const push = () => { // once: chrome hands the answering side its channel already open, then fires open on it anyway
+        if (sent) return; sent = true;
+        socks.forEach(ws => ws.close());
+        const s = JSON.stringify(Object.fromEntries(SYNC_KEYS.map(k => [k, store[k] || {}])));
+        for (let i = 0; i < s.length; i += 16e3) ch.send(s.slice(i, i + 16e3)); ch.send(''); // under the 64 KB message cap every browser takes
+      };
+      ch.onopen = push;
+      ch.onmessage = e => {
+        if (e.data === '!') acked = true;
+        else if (e.data) buf += e.data;
+        else if (!theirs) { try { theirs = JSON.parse(buf); } catch { return bad(new Error('no link')); } ch.send('!'); } // a throw here would hang it until the timeout
+        end();
+      };
+      ch.onclose = () => bad(new Error('no link'));
+      if (ch.readyState === 'open') push();
+    })]);
+  })();
+  done.catch(e => stop(e.message));
+  return done;
+}
+// both sides end with the union: a missing entry is added, the newer one (its `at`) wins, read beats opened (seen 1 → 2), marks join.
+// ponytail: no deletion markers, so something removed on one device comes back from the other; add tombstones if that bothers anyone
+function syncMerge(theirs) {
+  const keys = SYNC_KEYS.filter(k => theirs?.[k] && typeof theirs[k] === 'object' && !Array.isArray(theirs[k])); // the other side only ever sends these
+  for (const k of keys) {
+    const mine = store[k] ||= {};
+    for (const [id, v] of Object.entries(theirs[k])) {
+      const m = mine[id];
+      if (m === undefined) mine[id] = v;
+      else if (Array.isArray(m) && Array.isArray(v)) mine[id] = [...m, ...v.filter(x => !m.some(y => JSON.stringify(y) === JSON.stringify(x)))];
+      else if (typeof m === 'number' && typeof v === 'number') mine[id] = Math.max(m, v);
+      else if (v?.at > m?.at) mine[id] = v;
+    }
+  }
+  return Promise.all(keys.map(persist));
+}
+// the host's code as a qr of a link to this page: a phone's own camera app opens it straight into the sync (route());
+// the encoder (vendor/, MIT) loads only then. drawn as one svg path on white, which scanners need around it
+const qrSvg = text => {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges" aria-hidden="true"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}"/></svg>`;
+};
+const loadLib = (name, src) => window[name] ? Promise.resolve() : new Promise((ok, bad) => document.head.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: bad })));
+// the browser's own qr reader (chrome on android, macos), else jsQR (vendor/, Apache-2.0) on the camera's frames: desktop chrome, firefox, safari
+async function qrReader() {
+  if ((await window.BarcodeDetector?.getSupportedFormats().catch(() => []))?.includes('qr_code')) { const d = new BarcodeDetector({ formats: ['qr_code'] }); return v => d.detect(v).then(r => r.map(b => b.rawValue), () => []); }
+  await loadLib('jsQR', 'vendor/jsQR-1.4.0.js');
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+  return v => { if (!v.videoWidth) return []; c.width = v.videoWidth; c.height = v.videoHeight; g.drawImage(v, 0, 0); return [jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height)?.data].filter(Boolean); };
+}
+function syncSheet(code) {
+  if ($('.sheet-wrap')) return; // taps while it slides in: one sheet, one sync
+  if (!isSecureContext) return toast(t('syncHttps'), true); // plain http (a lan address): no crypto.subtle, no camera
+  const w = document.createElement('div');
+  w.className = 'sheet-wrap';
+  const canScan = !!navigator.mediaDevices?.getUserMedia; // any camera (only on https); without one the camera app reads the qr's link instead
+  w.innerHTML = `<form class="sheet"><div class="sheet-head"><b>${t('syncBtn')}</b><button class="sheet-x" type="button" aria-label="${t('close')}">${ICON.x}</button></div>
+    <div class="sync-body"><p class="sheet-text">${t('syncHint')}</p>
+    <input class="fb-in sync-in" name="code" required minlength="6" maxlength="7" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('syncCode')}" aria-label="${t('syncCode')}"></div>
+    <div class="sheet-foot"><button class="btn ghost" type="button" data-a="show">${t('syncShow')}</button>${canScan ? `<button class="btn ghost" type="button" data-a="scan">${t('syncScan')}</button>` : ''}<button class="btn red" type="submit">${t('syncGo')}</button></div></form>`;
+  document.body.append(w);
+  requestAnimationFrame(() => w.classList.add('open'));
+  const f = w.querySelector('form'), alive = () => w.isConnected;
+  let scanning = false;
+  const finish = run => run.then(syncMerge).then(() => { closeSheet(); toast(t('syncDone')); setTimeout(() => location.reload(), 900); }, // drawn again from the merged data, as a restore is
+    err => alive() && (toast(t(/peer/.test(err.message) ? 'syncNoPeer' : 'syncFail'), true), closeSheet()));
+  const scan = async () => {
+    scanning = true; // taken before the permission prompt: a second tap, or "show a code" meanwhile, ends this one
+    let cam; try { cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch { scanning = false; return toast(t('syncCamFail'), true); }
+    const v = Object.assign(document.createElement('video'), { srcObject: cam, muted: true, playsInline: true, className: 'sync-cam' });
+    f.querySelector('.sync-in')?.before(v); v.play().catch(() => {});
+    const read = await qrReader().catch(() => null);
+    if (!read) { scanning = false; toast(t('syncCamFail'), true); }
+    while (scanning && alive()) {
+      await new Promise(r => setTimeout(r, 300));
+      const hit = (await read(v)).map(s => /#\/sync\/([A-Z0-9]{6})$/.exec(s)?.[1]).find(Boolean); // only our links: any other qr is passed over
+      if (hit) { f.code.value = hit; f.requestSubmit(); scanning = false; }
+    }
+    cam.getTracks().forEach(k => k.stop()); v.remove();
+  };
+  w.onclick = e => {
+    if (e.target === w || e.target.closest('.sheet-x')) return closeSheet();
+    if (e.target.closest('[data-a="scan"]') && !scanning) scan();
+    if (e.target.closest('[data-a="show"]')) {
+      scanning = false;
+      const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', code = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => A[b % A.length]).join(''); // no 0/O, 1/I/L to misread
+      f.querySelector('.sheet-text').textContent = t('syncWait');
+      f.querySelector('.sync-in').outerHTML = `<div class="sync-qr"></div><p class="sync-code" dir="ltr">${code.slice(0, 3)} ${code.slice(3)}</p>`;
+      f.querySelector('.sheet-foot').remove();
+      loadLib('qrcode', 'vendor/qrcode-1.4.4.js').then(() => { w.querySelector('.sync-qr').innerHTML = qrSvg(`${location.origin}${location.pathname}#/sync/${code}`); }, () => {}); // no qr: the code still works typed
+      finish(syncRun(code, true, alive));
+    }
+  };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const code = f.code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), go = f.querySelector('[type=submit]');
+    if (code.length !== 6) return toast(t('syncNoPeer'), true);
+    go.disabled = true; go.textContent = t('syncLinking');
+    finish(syncRun(code, false, alive));
+  };
+  if (code) { f.code.value = code; f.requestSubmit(); } // opened from a scanned link
 }
 
 // ---------- user state (persisted in main process JSON) ----------
@@ -2353,6 +2507,8 @@ async function route(soft) {
   // background redraws wait while a video plays or a search/sheet/menu is open, rather than reset them
   // (and while a pull-to-refresh runs: a redraw would drop its loads, and its spinner would never stop)
   if (soft && (/^#\/novels\/read\//.test(location.hash) || /^#\/(play|offline|manga\/read)\/|^#\/cinema\/([^/]+\/watch|episode\/)/.test(location.hash) || $('.sheet-wrap, .context-menu, .dd.open, body.searching, #ptr.busy'))) return;
+  const sync = /^#\/sync\/([A-Z0-9]{6})$/.exec(location.hash); // a sync qr scanned by a camera app: home underneath, the sheet joining
+  if (sync) { history.replaceState(null, '', '#/'); if (api.web) syncSheet(sync[1]); }
   closeContextMenu();
   const version = ++routeVersion;
   if (soft && titleLive?.hash === location.hash && titleLive.root.isConnected) {

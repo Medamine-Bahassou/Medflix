@@ -5,7 +5,7 @@
   <!-- images.witanime.site rejects hotlinks: the Android app's https://localhost referer gets a 403 -->
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; img-src 'self' https: blob: data: medimg: file:; style-src 'self' 'unsafe-inline'; frame-src 'self' https: about:; media-src 'self' https: file: blob:; connect-src 'self' https:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; img-src 'self' https: blob: data: medimg: file:; style-src 'self' 'unsafe-inline'; frame-src 'self' https: about:; media-src 'self' https: file: blob:; connect-src 'self' https: wss:">
   <meta name="theme-color" content="#000000"> <!-- the phone browser's own bar, black like the page -->
   <title>Medflix</title>
   <link rel="icon" type="image/png" href="assets/icon.png">
@@ -29,6 +29,7 @@
       <button type="button" data-l="ar" lang="ar" aria-pressed="false">عربي</button>
       <button type="button" data-l="en" lang="en" aria-pressed="false">EN</button>
     </div>
+    <button type="button" class="nav-sync" data-ta="syncBtn" data-icon="refresh" hidden></button>
   </nav>
   <main id="view"></main>
   <div id="drawer-bg"></div>
