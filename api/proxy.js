@@ -68,7 +68,10 @@ module.exports = async (req, res) => {
     // shared: no visitor's cookies in it, and only real answers kept (5 min, then served stale for a week while it refreshes: a show
     // page nobody opened for days still comes at once). A page that isn't there is an answer too: asked again by every visitor, it
     // cost each of them the site's seconds. A refusal or a failing site isn't
-    if (shared) res.setHeader('Cache-Control', !live && r.status < 400 || [404, 410].includes(r.status) ? 'public, s-maxage=300, stale-while-revalidate=604800' : 'no-store');
+    // Vary: Vercel's cache would otherwise hand a copy to any caller without running the check above. A copy made for a
+    // browser without the header (the Referer path) would sit under "no header" too, where any script could read it: never kept
+    if (shared) res.setHeader('Vary', 'Sec-Fetch-Site');
+    if (shared) res.setHeader('Cache-Control', site && (!live && r.status < 400 || [404, 410].includes(r.status)) ? 'public, s-maxage=300, stale-while-revalidate=604800' : 'no-store');
     res.json({ status: r.status, url: r.url, headers: Object.fromEntries(KEEP.map(k => [k, r.headers.get(k)]).filter(([, v]) => v)), cookies: shared ? [] : r.headers.getSetCookie(), data });
   } catch (e) { res.status(502).json({ error: String(e.message || e) }); }
 };
