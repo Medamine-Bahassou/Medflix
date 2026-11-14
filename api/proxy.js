@@ -27,6 +27,12 @@ const viaExit = new Set(); // hosts that were challenged: straight to the exit w
 module.exports = async (req, res) => {
   const shared = req.method === 'GET';
   if (!shared && req.method !== 'POST') return res.status(405).end();
+  // the website's own pages only: another site's scripts (the browser sets Sec-Fetch-Site, they can't) or a copy of the site
+  // pointed here would spend this function's time and the paid EXIT_PROXY. Browsers without the header (Safari < 16.4) send a Referer
+  const site = req.headers['sec-fetch-site'], ref = req.headers.referer;
+  let ours = site === 'same-origin';
+  try { ours ||= !site && new URL(ref).host === req.headers.host; } catch {}
+  if (!ours) return res.status(403).json({ error: 'forbidden' });
   let q;
   try { q = shared ? { url: req.query.url, headers: JSON.parse(req.query.h || '{}'), method: req.query.m, body: req.query.b } : req.body || {}; } catch { return res.status(400).json({ error: 'bad headers' }); }
   const { url, method = 'GET', headers = {}, body, redirect = 'follow', stopAt } = q;
