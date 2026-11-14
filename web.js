@@ -111,6 +111,13 @@ if (!window.api) (() => {
     }
   };
   const HLS = '<script src="vendor/hls-1.5.20.light.min.js"></script>', isHls = url => /\.m3u8(\?|$)/.test(url); // hls.js (vendor/, Apache-2.0): for Firefox and older Chrome, which don't play HLS themselves
+  // a host's page is another site's: nothing in it can be read here. it's asked beside the frame instead: through the proxy for the
+  // hosts it reads (a 404/410: the file is gone), else straight (no-cors: only "unreachable" shows). dead: app.js watchServer moves on
+  const probe = (f, url) => {
+    f.dataset.probe = '';
+    viaProxy({ url }).then(r => [404, 410].includes(r.status), () => fetch(url, { mode: 'no-cors', referrerPolicy: 'no-referrer' }).then(() => false, () => true))
+      .then(dead => { if (f.dataset.src === url) f.dataset.probe = dead ? 'dead' : 'ok'; }); // another server loaded meanwhile: not its answer
+  };
   const frameVideo = () => { const f = frame(); try { return f?.hasAttribute('srcdoc') ? f.contentDocument?.querySelector('video') : null; } catch { return null; } }; // a host's player is another site's page
   // over the video, as on Android: the page's header isn't there in the player's fullscreen. a new server's frame gets it too
   let intro = null;
@@ -291,6 +298,7 @@ if (!window.api) (() => {
         if (native) f.srcdoc = isHls(url) ? MediaHosts.videoHtml('', playerHead + HLS).replace(' src=""', '') : MediaHosts.videoHtml(url, playerHead); else f.src = url; // a stream: no src till hls.js has it (dressVideo), or the video fails at once
         f.dataset.playerKey = key;
         f.dataset.src = url;
+        if (native) f.dataset.probe = 'ok'; else probe(f, url);
       }
     },
     playerFull: () => frame()?.requestFullscreen().catch(() => {}),
@@ -305,8 +313,8 @@ if (!window.api) (() => {
       f.dataset.playerKey = ''; f.removeAttribute('src'); // a sandbox change takes effect on the next load: load it again
       window.api.player(url, box(f), '', false);
     },
-    // our own video only (app.js watchServer: one that can't play goes on to the next server; skip intro). a host's says nothing here
-    playerHealth: async () => { const v = frameVideo(); return !v ? 'works' : v.dataset.dead || v.error && !v.dataset.stream ? 'dead' : v.readyState >= 2 ? 'works' : 'waiting'; },
+    // our own video (app.js watchServer: one that can't play goes on to the next server; skip intro). a host's: only its probe
+    playerHealth: async () => { const v = frameVideo(), p = frame()?.dataset.probe; return !v ? (p === 'dead' ? 'dead' : p === '' ? 'waiting' : 'works') : v.dataset.dead || v.error && !v.dataset.stream ? 'dead' : v.readyState >= 2 ? 'works' : 'waiting'; },
     playerTime: () => frameVideo()?.currentTime,
     playerSeek: at => { const v = frameVideo(); if (v) v.currentTime = at; },
     playerIntro(span, label) { intro = span && { from: span[0], to: span[1], label }; const v = frameVideo(); if (v) dressIntro(frame(), v); }, // null: a new episode, none known yet

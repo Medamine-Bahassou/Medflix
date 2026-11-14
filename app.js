@@ -40,7 +40,7 @@ const STR = {
     genreRow: g => `أنمي ${g}`, becauseWatched: n => `لأنك شاهدت «\u2068${n}\u2069»`, // the website's feed (risto.js)
 homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصول المانجا', homeHotNovels: 'الروايات الرائجة', homeLatestNovels: 'أحدث فصول الروايات', epFinal: 'والأخيرة',
     prevEp: 'الحلقة السابقة', nextEp: 'الحلقة التالية', skipIntro: 'تخطي المقدمة', playback: 'تشغيل الفيديو', heroTrailerSet: 'تشغيل المقطع الدعائي تلقائياً في الواجهة', skipIntroSet: 'زر تخطي المقدمة', interests: 'اهتماماتي', interestsHint: 'اختر ما تتابعه: الأقسام غير المحددة تختفي من القائمة والرئيسية والبحث.', interestsMin: 'اترك قسمًا واحدًا على الأقل', skipIntroHint: 'يظهر زر لتخطي مقدمة الحلقة أثناء عرضها.', chooseServer: 'اختر سيرفرًا', searchingServers: 'جارٍ البحث عن سيرفرات…', searching: 'جارٍ البحث…',
-    server: 'سيرفر', noneWorked: 'لم يعمل أي سيرفر', noneWorkedHint: 'جرّب سيرفرًا آخر من القائمة أو افتح الحلقة في المتصفح.',
+    server: 'سيرفر', serverDown: 'لم يعمل', noneWorked: 'لم يعمل أي سيرفر', noneWorkedHint: 'جرّب سيرفرًا آخر من القائمة أو افتح الحلقة في المتصفح.',
     rateLimited: 'الموقع يطلب الانتظار قليلًا', rateLimitedHint: 'طلبات كثيرة في وقت قصير. انتظر دقيقة أو دقيقتين ثم أعد المحاولة.', noServers: 'لا توجد سيرفرات لهذه الحلقة', noServersHint: 'لم يتم العثور عليها في أي مصدر.', noServersEdHint: 'لم يتم العثور عليها في المصدر.', verify: 'التحقق من الوصول', verifyFailed: 'لم يكتمل التحقق', today: 'اليوم',
     downloads: 'التنزيلات', download: 'تحميل الحلقة', dlPreparing: 'جارٍ تجهيز التحميل…', dlStarted: 'بدأ التحميل', dlFinished: n => `اكتمل تحميل «\u2068${n}\u2069»`,
     dlFailed: 'فشل التحميل', dlNoHost: 'لا يوجد رابط تحميل مدعوم لهذه الحلقة (MediaFire)', dlActive: 'الحلقة قيد التحميل بالفعل', dlDone: 'الحلقة محمّلة بالفعل',
@@ -78,7 +78,7 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
     back: 'Back (Esc)', loadingServers: 'Loading servers…', openBrowser: 'Open in browser', adBlockOn: 'Ad blocker: on', adBlockOff: 'Ad blocker: off', adBlockHint: 'If a server refuses to play with the ad blocker, turn it off for it here', adBlockStopped: 'Ad blocker off for this server', adBlockStarted: 'Ad blocker on for this server', openBrowserTip: "If the in-app player won't load", cast: 'Cast to TV', casting: 'Playing on the TV', plyr: { restart: 'Restart', rewind: 'Back {seektime}s', play: 'Play', pause: 'Pause', fastForward: 'Forward {seektime}s', seek: 'Seek', seekLabel: '{currentTime} of {duration}', played: 'Played', buffered: 'Buffered', currentTime: 'Current time', duration: 'Duration', volume: 'Volume', mute: 'Mute', unmute: 'Unmute', pip: 'Picture in picture', enterFullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen', settings: 'Settings', menuBack: 'Back', speed: 'Speed', normal: 'Normal' }, castLooking: 'Sending the video to the TV…', castNoFile: 'No file of this episode can play on a TV', castNoTv: 'No TV found on this network', castBrowser: 'Casting works in Chrome or Edge', castPlayFirst: 'Start the video here first, then cast it', castHost: 'This server can’t be cast from the browser: pick another one', castWifi: 'Connect to the same Wi-Fi as the TV', castFailed: "Couldn't play it on the TV, try another server",
 homeHotManga: 'Trending manga', homeLatestManga: 'Latest manga chapters', homeHotNovels: 'Trending novels', homeLatestNovels: 'Latest novel chapters', epFinal: '(final)',
     prevEp: 'Previous', nextEp: 'Next', skipIntro: 'Skip intro', playback: 'Playback', heroTrailerSet: 'Auto-play trailers in the home carousel', skipIntroSet: 'Skip intro button', interests: 'My interests', interestsHint: 'Pick what you follow: unchecked sections leave the menu, home and search.', interestsMin: 'Keep at least one section', skipIntroHint: "Shows a button to skip an episode's opening while it plays.", chooseServer: 'Choose server', searchingServers: 'Searching servers…', searching: 'Searching…',
-    server: 'Server', noneWorked: 'No server worked', noneWorkedHint: 'Try another one above, or open in browser.',
+    server: 'Server', serverDown: "Didn't work", noneWorked: 'No server worked', noneWorkedHint: 'Try another one above, or open in browser.',
     rateLimited: 'The site asks to slow down', rateLimitedHint: 'Too many requests in a short time. Wait a minute or two, then retry.', noServers: 'No servers for this episode', noServersHint: 'Not found on any source.', noServersEdHint: 'Not found on the source.', verify: 'Verify access', verifyFailed: 'Check not passed', today: 'Today',
     downloads: 'Downloads', download: 'Download episode', dlPreparing: 'Preparing download…', dlStarted: 'Download started', dlFinished: n => `Downloaded “\u2068${n}\u2069”`,
     dlFailed: 'Download failed', dlNoHost: 'No supported download link for this episode (MediaFire)', dlActive: 'Already downloading', dlDone: 'Already downloaded',
@@ -2299,7 +2299,8 @@ async function play(epPath) {
   let cur = null, busy = false, dead = !servers.length, more = true; // more: witanime's or the backups' answer still coming
   // animerco puts the quality in the label ("dood FHD"); split it out so both sites look the same
   const parts = s => { const [host, ...q] = (s.label || t('server')).split(' '); return { host, q: s.quality || q.join(' ') }; };
-  const item = (s, i) => { const { host, q } = parts(s); return `<button class="dd-item ${s === cur ? 'on' : ''}" data-i="${i}"><span class="host">${esc(host)}</span>${q ? `<span class="q" data-q="${esc(q)}">${esc(q)}</span>` : ''}${CHECK}</button>`; };
+  const bad = new Set(); // servers that failed this visit: marked in the menu, still pickable
+  const item = (s, i) => { const { host, q } = parts(s); return `<button class="dd-item ${s === cur ? 'on' : ''}${bad.has(s) ? ' bad' : ''}" data-i="${i}"${bad.has(s) ? ` title="${t('serverDown')}"` : ''}><span class="host">${esc(host)}</span>${q ? `<span class="q" data-q="${esc(q)}">${esc(q)}</span>` : ''}${CHECK}</button>`; };
   const group = (name, url) => {
     const g = servers.map(item).filter((_, i) => !!servers[i].url === url);
     return g.length ? `<div class="dd-group">${name}<small>${g.length}</small></div>${g.join('')}` : '';
@@ -2323,17 +2324,18 @@ async function play(epPath) {
     stage.innerHTML = '<div class="spin"></div>';
     let st;
     // a server's page, as is or unwrapped; on the website maybe its stream, for our own player ({ url, native })
-    try { st = cur.st || (cur.url ? await Promise.resolve(api.unwrap?.(cur.url) ?? cur.url).then(u => u.url ? u : { url: u, referrer: '' }) : await api.stream(cur.token)); } catch (e) { console.error(e); return my === seq && tryFrom(i, n + 1, my); }
+    try { st = cur.st || (cur.url ? await Promise.resolve(api.unwrap?.(cur.url) ?? cur.url).then(u => u.url ? u : { url: u, referrer: '' }) : await api.stream(cur.token)); } catch (e) { console.error(e); bad.add(cur); return my === seq && tryFrom(i, n + 1, my); }
     if (cur.token) { Object.assign(store.streams[epPath] ||= { list: {} }, { at: Date.now() }).list[key(cur)] = st; persist('streams'); }
     if (!here() || my !== seq) return;
     stream = st; busy = false; draw();
     place();
     const s = cur;
     watchServer(() => here() && my === seq, picked, () => {
+      bad.delete(s); draw();
       store.prefs.server = s.label; (store.prefs.showServer ||= {})[show] = s.label; persist('prefs');
     }, () => {
       if (store.streams[epPath]?.list[key(s)]) { delete store.streams[epPath].list[key(s)]; persist('streams'); } // its saved link is what died: the next visit asks for a fresh one
-      picked = false; tryFrom(i, n + 1, my);
+      bad.add(s); picked = false; tryFrom(i, n + 1, my);
     });
   };
   srv.querySelector('.dd-btn').onclick = () => srv.classList.contains('open') ? closeMenu(srv) : openMenu(srv);

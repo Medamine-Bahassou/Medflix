@@ -535,10 +535,10 @@ async function cinemaPlay(slug) {
     srv.querySelector('.dd-menu').innerHTML = groups.map(q => {
       const g = w.servers.map((s, i) => [s, i]).filter(([s]) => grp(s) === q);
       return `<div class="dd-group">${esc(q)}<small>${g.length}</small></div>`
-        + g.map(([s, i]) => `<button class="dd-item ${s === cur ? 'on' : ''}" data-i="${i}"><span class="host">${esc(s.label)}</span>${s.quality ? `<span class="q" data-q="${esc(s.quality)}">${esc(s.quality)}</span>` : ''}${CHECK}</button>`).join('');
+        + g.map(([s, i]) => `<button class="dd-item ${s === cur ? 'on' : ''}${bad.has(s) ? ' bad' : ''}" data-i="${i}"${bad.has(s) ? ` title="${t('serverDown')}"` : ''}><span class="host">${esc(s.label)}</span>${s.quality ? `<span class="q" data-q="${esc(s.quality)}">${esc(s.quality)}</span>` : ''}${CHECK}</button>`).join('');
     }).join('') + (more ? ddSkel() : '');
   };
-  const tried = new Set();
+  const tried = new Set(), bad = new Set(); // bad: failed this visit, marked in the menu
   const pick = async (i, patient) => {
     const s = cur = w.servers[i]; draw();
     tried.add(s.url);
@@ -548,8 +548,9 @@ async function cinemaPlay(slug) {
     if (cur !== s || !here()) return; // another server picked, or the page left, meanwhile
     stream = url; place(); showPlayBar(true);
     watchServer(() => cur === s && here(), patient, () => {
+      bad.delete(s); draw();
       store.prefs.edServer = s.label; (store.prefs.showServer ||= {})[show] = s.label; persist('prefs');
-    }, nextServer);
+    }, () => { bad.add(s); nextServer(); });
   };
   // the next one not tried yet; uqload only when it's all that's left
   const nextServer = () => {

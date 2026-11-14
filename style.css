@@ -375,6 +375,8 @@ input:focus-visible, select:focus-visible { outline: none; }
 .dd-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 8px; background: none; color: #ddd; font-size: 14px; text-align: start; transition: background .15s, color .15s; }
 .dd-item:hover { background: #ffffff14; color: #fff; }
 .dd-item .host { flex: 1; text-transform: capitalize; }
+.dd-item.bad .host { color: var(--muted); }
+.dd-item.bad .host::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-inline-start: 8px; border-radius: 50%; background: var(--red); vertical-align: middle; } /* failed this visit */
 .dd-item .q { padding: 2px 6px; border-radius: 4px; background: #ffffff1a; color: #bbb; font-size: 10px; font-weight: 800; }
 .dd-item .q[data-q="FHD"], .dd-item .q[data-q="4K"] { background: #e5091433; color: #ff6b73; }
 .dd-item .ck { width: 16px; height: 16px; color: var(--red); visibility: hidden; }
