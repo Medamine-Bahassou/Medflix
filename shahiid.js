@@ -4,7 +4,7 @@
 // /anime/s:~<episode slug> (a latest-episode card: resolved to its season's page), /movie/s:<film slug>,
 // /watch/s:<show key>/<episode>, /watch/movie/s:<film slug>. The desktop and Android apps keep witanime.
 if (window.api?.web) (() => {
-  const SH = 'https://shahiid-anime.net', OK = 'https://ww3.okanime.xyz', A4 = 'https://4e.lk20ahe.shop';
+  const SH = 'https://shahiid-anime.net', OK = 'https://ww3.okanime.xyz';
   const r = { list: scraper.list, newEpisodes: scraper.newEpisodes, search: scraper.search, details: scraper.details, ristoanime: scraper.ristoanime, sources: Risto.sources, downloads: Risto.downloads };
   const isMain = path => /^\/(?:anime|movie|watch(?:\/movie)?)\/s:/.test(path);
   const onMainPage = () => decodeURIComponent(location.hash).includes('/s:');
@@ -265,21 +265,17 @@ if (window.api?.web) (() => {
   }
 
   const GENRE = { 'رومانسي': 'رومنسي' }; // its own spelling: the other one is a 404, on every visit to the home page
-  // more sites' latest episodes, read from their home pages' episode links (okanime, animerco, anime4up: they post some
-  // episodes first). They have no show pages here: a card goes to our page of the show, whose player finds the episode's
-  // servers by its name when our site lacks it (app.js backup)
-  const MORE = [[OK, /\/episode\/([^"/]+)-episode-(\d+)/], [AR, /\/episodes\/([^"/]+)-(?:%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9|الحلقة)-(\d+)/i],
-    [A4, /\/episode\/(?:%d8%a7%d9%86%d9%85%d9%8a-|انمي-)?([^"/]+?)-(?:%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9|الحلقة)-(\d+)/i]]; // anime4up hops domains (anime4up.rest points to the current one)
-  parsers.moreEps = (doc, url) => {
-    const rx = MORE.find(([site]) => url.startsWith(site))[1];
-    return { items: [...doc.querySelectorAll('a[href*="/episode"]')].map(a => a.getAttribute('href').match(rx)).filter(Boolean)
-      .map(([, slug, ep]) => ({ title: decodeURIComponent(slug).replace(/-/g, ' '), ep })) };
-  };
+  // more latest episodes: AnimeWitcher's (its own index, which the browser reads itself: as fast as witanime, Dragon Ball
+  // included) and OKAnime's home page. animerco and anime4up post early too, but Cloudflare refuses them to Vercel like witanime.
+  // They have no show pages here: a card goes to our page of the show, whose player finds the episode's servers by its name
+  // when our site lacks it (app.js backup)
+  parsers.okEps = doc => ({ items: [...doc.querySelectorAll('a[href*="/episode/"]')].map(a => a.getAttribute('href').match(/\/episode\/([^"/]+)-episode-(\d+)/))
+    .filter(Boolean).map(([, slug, ep]) => ({ title: slug.replace(/-/g, ' '), ep })) });
   const bump = (cards, more) => cards.map(c => {
     const ep = Math.max(...more.filter(m => alike(m, c)).map(m => +m.ep));
     return ep > parseFloat(c.ep) && /\/\d+(?:\.\d+)?$/.test(c.path) ? { ...c, ep: String(ep), badge: 'EP ' + ep, path: c.path.replace(/[^/]+$/, ep) } : c;
   });
-  // a show those sites list that ours don't (Dragon Ball posted on animerco only): found by its name in our search, its card
+  // a show they list that ours don't (Dragon Ball, on AnimeWitcher first): found by its name in our search, its card
   // goes to that page's episode. ponytail: the first 8 missing shows only (a search each, cached), more if the row runs short
   const missing = async (cards, more) => {
     const want = [];
@@ -292,7 +288,7 @@ if (window.api?.web) (() => {
   let shown = []; // the shows of the latest list's pages so far: a show posted twice in a row is on the next page too
   Object.assign(scraper, {
     async newEpisodes(page, force) {
-      const more = page > 1 ? [] : MORE.map(([site]) => load('moreEps', site + '/', force).then(d => d.items, e => (console.error(e), [])));
+      const more = page > 1 ? [] : [api.awRecent?.(), load('okEps', OK + '/', force).then(d => d.items)].map(p => Promise.resolve(p).then(l => l || [], e => (console.error(e), []))); // AnimeWitcher's first: newest first
       const [a, b] = await Promise.allSettled([load('shList', `${SH}/episodes/${page > 1 ? `page/${page}/` : ''}`, force), r.newEpisodes(page, force)]);
       if (a.status === 'rejected' && b.status === 'rejected') throw a.reason;
       if (a.status === 'rejected') console.error(a.reason);

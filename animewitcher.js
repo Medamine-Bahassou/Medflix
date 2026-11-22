@@ -31,7 +31,13 @@
         token: 'aw:' + s.link, url:s.link
       }));
     }
-    return {sources(title,alt,ep) {
+    // its "recent" index: the episodes it added last, newest first (the same keys as its search)
+    async function recent() {
+      const cfg = (await document('Settings/constants')).search_settings;
+      const data = await json(`https://${cfg.app_id.toLowerCase()}-dsn.algolia.net/1/indexes/recent/query`, {method:'POST',headers:{'Content-Type':'application/json','X-Algolia-Application-Id':cfg.app_id,'X-Algolia-API-Key':cfg.api_key},body:JSON.stringify({query:'',hitsPerPage:60})});
+      return (data.hits || []).filter(h => h.name && /^\d+(?:\.\d+)?$/.test(h.episode_id)).map(h => ({ title: h.name, ep: String(parseFloat(h.episode_id)) }));
+    }
+    return {recent, sources(title,alt,ep) {
       const key=JSON.stringify([title,alt,ep]);
       if (!cache.has(key)) { if (cache.size > 100) cache.clear(); const p=load(title,alt,ep); cache.set(key,p); p.catch(()=>cache.delete(key)); }
       return cache.get(key);

@@ -229,6 +229,7 @@ if (!window.api) (() => {
     },
 
     awSources: (title, alt, ep) => aw.sources(title, alt, ep),
+    awRecent: () => aw.recent(), // shahiid.js: its latest episodes, read by the browser itself (no proxy: Cloudflare never sees Vercel)
     sources: async epPath => spread(await Risto.sources(epPath)),
     async mirrors(url) { // egydead's MegaMax player: the hosts it wraps (see main.js)
       if (!/^https:\/\/[^/]+\/iframe\/[A-Za-z0-9]+$/.test(url)) throw new Error('bad url');
