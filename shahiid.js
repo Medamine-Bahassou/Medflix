@@ -4,7 +4,7 @@
 // /anime/s:~<episode slug> (a latest-episode card: resolved to its season's page), /movie/s:<film slug>,
 // /watch/s:<show key>/<episode>, /watch/movie/s:<film slug>. The desktop and Android apps keep witanime.
 if (window.api?.web) (() => {
-  const SH = 'https://shahiid-anime.net', OK = 'https://ww3.okanime.xyz';
+  const SH = 'https://shahiid-anime.net', OK = 'https://ww3.okanime.xyz', A4 = 'https://4e.lk20ahe.shop';
   const r = { list: scraper.list, newEpisodes: scraper.newEpisodes, search: scraper.search, details: scraper.details, ristoanime: scraper.ristoanime, sources: Risto.sources, downloads: Risto.downloads };
   const isMain = path => /^\/(?:anime|movie|watch(?:\/movie)?)\/s:/.test(path);
   const onMainPage = () => decodeURIComponent(location.hash).includes('/s:');
@@ -265,14 +265,40 @@ if (window.api?.web) (() => {
   }
 
   const GENRE = { 'رومانسي': 'رومنسي' }; // its own spelling: the other one is a 404, on every visit to the home page
+  // more sites' latest episodes, read from their home pages' episode links (okanime, animerco, anime4up: they post some
+  // episodes first). They have no show pages here: a card goes to our page of the show, whose player finds the episode's
+  // servers by its name when our site lacks it (app.js backup)
+  const MORE = [[OK, /\/episode\/([^"/]+)-episode-(\d+)/], [AR, /\/episodes\/([^"/]+)-(?:%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9|الحلقة)-(\d+)/i],
+    [A4, /\/episode\/(?:%d8%a7%d9%86%d9%85%d9%8a-|انمي-)?([^"/]+?)-(?:%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9|الحلقة)-(\d+)/i]]; // anime4up hops domains (anime4up.rest points to the current one)
+  parsers.moreEps = (doc, url) => {
+    const rx = MORE.find(([site]) => url.startsWith(site))[1];
+    return { items: [...doc.querySelectorAll('a[href*="/episode"]')].map(a => a.getAttribute('href').match(rx)).filter(Boolean)
+      .map(([, slug, ep]) => ({ title: decodeURIComponent(slug).replace(/-/g, ' '), ep })) };
+  };
+  const bump = (cards, more) => cards.map(c => {
+    const ep = Math.max(...more.filter(m => alike(m, c)).map(m => +m.ep));
+    return ep > parseFloat(c.ep) && /\/\d+(?:\.\d+)?$/.test(c.path) ? { ...c, ep: String(ep), badge: 'EP ' + ep, path: c.path.replace(/[^/]+$/, ep) } : c;
+  });
+  // a show those sites list that ours don't (Dragon Ball posted on animerco only): found by its name in our search, its card
+  // goes to that page's episode. ponytail: the first 8 missing shows only (a search each, cached), more if the row runs short
+  const missing = async (cards, more) => {
+    const want = [];
+    for (const m of more) if (!cards.some(c => alike(c, m))) { const w = want.find(o => alike(o, m)); if (!w) want.push({ ...m }); else if (+m.ep > +w.ep) w.ep = m.ep; }
+    return (await Promise.all(want.slice(0, 8).map(async m => {
+      const hit = (await scraper.search(m.title).catch(() => null))?.items?.find(c => c.type === 'anime' && /^\/anime\/(?!.*~)/.test(c.path) && alike(c, m));
+      return hit && { ...hit, ep: m.ep, badge: 'EP ' + m.ep, type: 'episode', path: hit.path.replace(/^\/anime\//, '/watch/') + '/' + m.ep, showPath: hit.path };
+    }))).filter(Boolean);
+  };
   let shown = []; // the shows of the latest list's pages so far: a show posted twice in a row is on the next page too
   Object.assign(scraper, {
     async newEpisodes(page, force) {
+      const more = page > 1 ? [] : MORE.map(([site]) => load('moreEps', site + '/', force).then(d => d.items, e => (console.error(e), [])));
       const [a, b] = await Promise.allSettled([load('shList', `${SH}/episodes/${page > 1 ? `page/${page}/` : ''}`, force), r.newEpisodes(page, force)]);
       if (a.status === 'rejected' && b.status === 'rejected') throw a.reason;
       if (a.status === 'rejected') console.error(a.reason);
       if (page === 1) shown = [];
-      const items = newestPerShow(a.value?.items || [], b.value?.items || []).filter(c => !shown.some(o => alike(o, c)));
+      const extra = (await Promise.all(more)).flat(), main = bump(newestPerShow(a.value?.items || [], b.value?.items || []), extra);
+      const items = [...await missing(main, extra), ...main].filter(c => !shown.some(o => alike(o, c)));
       shown.push(...items);
       return { items, pages: Math.max(a.value?.pages || 1, b.value?.pages || 1) };
     },
