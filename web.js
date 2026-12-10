@@ -2,7 +2,7 @@
 // IndexedDB, and the player is an iframe (as mobile.js). File bytes are fetched directly by the browser in web-downloads.js.
 // Anime comes from RistoAnime here (risto.js): Cloudflare refuses witanime to Vercel's servers.
 if (!window.api) (() => {
-  const SITE = 'https://witanime.site', AR = 'https://eva.animerco.org';
+  const SITE = 'https://witanime.site', AR = 'https://jet.animerco.org';
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // everything goes as GET (no cookies: no answer is the visitor's own), which Vercel's cache shares between all visitors
   // for a few minutes; a body too long for an address (a big GraphQL query) is POSTed
@@ -88,11 +88,14 @@ if (!window.api) (() => {
   const streamPages = new Map(), deadStreams = new Set(); // a stream's host page, to ask it again; streams that page now plays instead (dressVideo)
   const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); // base64(url), padded or not
   // a host page's HLS stream, for the hosts that give it away. their links expire within hours, and are for the network that asked
-  // (the proxy's: vidara takes the visitor's IP from it; voe's and byse's may refuse it there, then dressVideo falls back to the page)
+  // (the proxy's: vidara takes the visitor's IP from it; voe's, vidmoly's and byse's may refuse it there, then dressVideo falls back to the page)
   const hostStream = async url => {
-    const u = new URL(url), code = u.pathname.match(/^\/e\/(\w+)/)?.[1];
+    const u = new URL(url);
+    if (/^(?:www\.)?vidmoly\.(?:org|to|net|me)$/i.test(u.hostname) && /^\/embed-\w+\.html$/.test(u.pathname)) // its embed page carries the 1080p HLS playlist directly (CORS *)
+      return (await http(url)).data.match(/https?:\/\/[^"'\\\s]+\.m3u8[^"'\\\s]*/)?.[0];
+    const code = u.pathname.match(/^\/e\/(\w+)/)?.[1];
     if (!code) return;
-    if (u.hostname === 'vidara.to') // its open API
+    if (/^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(u.hostname)) // its open API (shared across vidara.to and vidaraa.cc)
       return JSON.parse((await http('https://vidara.to/api/stream', { method: 'POST', body: JSON.stringify({ filecode: code, device: 'web' }), headers: { 'Content-Type': 'application/json' } })).data).streaming_url;
     if (u.hostname === 'voe.sx') { // the page's one JSON string: rot13, junk markers, base64, every char shifted by 3, reversed, base64 again
       let t = JSON.parse((await http(url)).data.match(/<script type="application\/json">([\s\S]*?)<\/script>/)[1])[0];
@@ -112,10 +115,14 @@ if (!window.api) (() => {
   };
   const HLS = '<script src="vendor/hls-1.5.20.light.min.js"></script>', isHls = url => /\.m3u8(\?|$)/.test(url); // hls.js (vendor/, Apache-2.0): for Firefox and older Chrome, which don't play HLS themselves
   // a host's page is another site's: nothing in it can be read here. it's asked beside the frame instead: through the proxy for the
-  // hosts it reads (a 404/410: the file is gone), else straight (no-cors: only "unreachable" shows). dead: app.js watchServer moves on
+  // hosts it allows (404/410/5xx: dead), else straight with a 10s timeout (no-cors: catches unreachable or hanging hosts). dead: app.js watchServer moves on
+  const PROBE_PROXY = /^(voe\.sx|[a-z]*byse[a-z]*\.com|(?:www\.)?vidmoly\.(?:org|to|net|me)|(?:www\.)?vidaraa?\.(?:to|cc|so)|(?:[a-z0-9-]+\.)*(?:megamax\.me|share4max\.com))$/i;
   const probe = (f, url) => {
     f.dataset.probe = '';
-    viaProxy({ url }).then(r => [404, 410].includes(r.status), () => fetch(url, { mode: 'no-cors', referrerPolicy: 'no-referrer' }).then(() => false, () => true))
+    const direct = () => fetch(url, { mode: 'no-cors', referrerPolicy: 'no-referrer', ...(typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(10e3) } : {}) }).then(() => false, () => true);
+    let canProxy = false;
+    try { const u = new URL(url); canProxy = PROBE_PROXY.test(u.hostname) || !!MediaHosts.host?.(url); } catch {}
+    (canProxy ? viaProxy({ url }).then(r => r.status === 404 || r.status === 410 || r.status >= 500, direct) : direct())
       .then(dead => { if (f.dataset.src === url) f.dataset.probe = dead ? 'dead' : 'ok'; }); // another server loaded meanwhile: not its answer
   };
   const frameVideo = () => { const f = frame(); try { return f?.hasAttribute('srcdoc') ? f.contentDocument?.querySelector('video') : null; } catch { return null; } }; // a host's player is another site's page
@@ -177,15 +184,16 @@ if (!window.api) (() => {
     ['pause', 'ended'].forEach(n => v.addEventListener(n, save));
   }
   const limit = (promise, ms) => Promise.race([promise, sleep(ms).then(() => { throw new Error('timed out'); })]);
-  // the popup ads of each host's player, measured in Chrome without an ad blocker: videa and mp4upload's a sandbox stops, and they play
-  // on (videa first: 1080p from the start, where ok.ru stayed at 240p); ok.ru and vk open none. share4max/megamax's script takes every
-  // click until its popup opens, so in a sandbox the video never starts; dood looks for a sandbox too (see mobile.js). Those can't be
-  // stopped from here: the last choice, never the default
-  const SERVER_RANK = { videa: 0, ok: 1, vk: 1, vkvideo: 1, mp4upload: 1, share4max: 3, megamax: 3, leech: 3, dood: 3, doodstream: 3 }; // share4max/megamax: see spread
+  // the popup ads of each host's player, measured in Chrome without an ad blocker: our own native-player hosts (vidara, vidmoly,
+  // voe, byse), anime4up1/2/3 and videa play ad-free in HD/FHD first; vk, ok.ru, mp4upload and mega are clean; share4max/megamax,
+  // dood/playmogo, hgcloud/earnvids, uqload, lulustream, mixdrop and filemoon open popups nothing here can stop: last choice, never default
+  const SERVER_RANK = { anime4up1: 0, anime4up2: 0, anime4up3: 0, vidara: 0, vidaraa: 0, vidmoly: 0, voe: 0, byse: 0, videa: 0,
+    vk: 1, vkvideo: 1, ok: 1, mp4upload: 1, mega: 1, mediafire: 1, firestream: 1, krakenfiles: 1,
+    share4max: 3, megamax: 3, leech: 3, dood: 3, doodstream: 3, d0o0d: 3, playmogo: 3, hgcloud: 3, earnvids: 3, streamhg: 3, uqload: 3, lulustream: 3, luluvdo: 3, mixdrop: 3, m1xdrop: 3, filemoon: 3 }; // share4max/megamax: see spread
   // the ad blocker: a page can't filter another site's frame, but a sandbox without allow-popups/allow-top-navigation stops its
   // popups, pop-unders and redirects. so every host plays in one, except those that refuse to play sandboxed (above; earnvids and
   // streamhg in mobile.js). ponytail: name match on the hostname, a host on a new domain that refuses one needs adding here
-  const UNSANDBOXABLE = /dood|d0+d|ds2play|share4max|megamax|leech|earnvid|streamhg|vidara|voe|byse|vidfast|2embed|vidsrc/i; // vidara, voe, byse, and the free players (cinema.js FREE): "sandbox not allowed"
+  const UNSANDBOXABLE = /dood|d0+d|ds2play|playmogo|share4max|megamax|leech|earnvid|streamhg|hgcloud|lulustream|luluvdo|filemoon|mixdrop|m1xdrop|vidara|voe|byse|vidfast|autoembed|vidrock|vidnest|2embed|vidsrc/i; // hosts and free players that say "sandbox not allowed"
   // and those the user turned it off for (the player's ⋮): a host that says "sandbox not allowed" can't be told apart from outside
   let adsAllowed = new Set();
   kv('readonly', s => s.get('adsAllowed')).then(l => adsAllowed = new Set(l || [])).catch(() => {});
@@ -197,7 +205,7 @@ if (!window.api) (() => {
   // (blocking that script) is out of a page's reach: its frame is another site's, with no CORS for a cleaned copy. its hosts go in the menu
   // too, under their own names: those that play ad-free here (our own player, or a sandbox). the page itself stays, last (rank 3)
   const WRAPS = /^https:\/\/(share4max\.com|megamax\.me)\/iframe\/\w+$/;
-  const adFree = h => /^(voe\.sx|vidara\.to)$|byse/.test(h) || !UNSANDBOXABLE.test(h);
+  const adFree = h => /^(voe\.sx|(?:www\.)?vidaraa?\.(?:to|cc|so)|(?:www\.)?vidmoly\.(?:org|to|net|me))$|byse/i.test(h) || !UNSANDBOXABLE.test(h);
   const spread = async list => (await Promise.all(list.map(async s => {
     const url = s.token?.startsWith('ra:') && s.token.slice(3);
     if (!WRAPS.test(url)) return [s];
@@ -217,8 +225,8 @@ if (!window.api) (() => {
       const json = ['https://caching.graphql.imdb.com', 'https://graphql.anilist.co'].includes(u.origin);
       const res = await http(u.href, json ? { method: 'POST', body: JSON.stringify(form), headers: { 'Content-Type': 'application/json',
           ...(u.hostname.includes('imdb') && { 'x-imdb-client-name': 'imdb-web-next-localized' }) } }
-        : form ? { method: 'POST', body: new URLSearchParams(form).toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest', Origin: u.origin } }
-        : u.origin === 'https://wecima.singles' ? { headers: { Referer: u.origin + '/' } } : {}); // Cloudflare lets WeCima through with itself as the referrer
+        : form ? { method: 'POST', body: new URLSearchParams(form).toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest', Origin: u.origin, ...(u.searchParams.has('a4sl_media') && { Accept: 'application/json', Referer: u.origin + u.pathname }) } }
+        : /(^|\.)wecima\.[a-z]+$/.test(u.hostname) ? { headers: { Referer: u.origin + '/' } } : {}); // Cloudflare lets WeCima through with itself as the referrer
       if (res.status >= 400) throw new Error(`HTTP ${res.status} ${u.pathname}${refusal(res)}`);
       return res.data;
     },
@@ -250,7 +258,7 @@ if (!window.api) (() => {
     async unwrap(url) {
       const own = await ownPlayer(url);
       if (own) return own;
-      if (!url.startsWith(AR + '/player/')) return url;
+      if (!/^https:\/\/([a-z0-9-]+\.)*animerco\.[a-z]+\/player\//.test(url)) return url;
       const inner = (await http(url)).data.match(/<iframe[^>]+src=["']([^"']+)["']/i)?.[1];
       if (!inner) throw new Error('not embeddable');
       return new URL(inner, url).href;

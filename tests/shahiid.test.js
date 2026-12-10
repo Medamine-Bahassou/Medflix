@@ -6,8 +6,9 @@ const vm=require('node:vm');
 function setup({main,more}) {
   const ep=(title,n,path)=>({title,ep:String(n),type:'episode',path:path+'/'+n,showPath:path});
   const scraper={newEpisodes:async p=>({items:(more[p]||[]).map(x=>ep(...x)),pages:2})};
-  const ctx={window:{api:{web:true}},scraper,parsers:{},AR_NTH:['الاول','الثاني','الثالث','الرابع'],Risto:{},URL,URLSearchParams,location:{hash:''},console,
-    load:async(_,url)=>({items:(main[/page\/2/.test(url)?2:1]||[]).map(x=>ep(...x)),pages:2})};
+  const api={web:true};
+  const ctx={window:{api},api,scraper,parsers:{},AR_NTH:['الاول','الثاني','الثالث','الرابع'],Risto:{},URL,URLSearchParams,location:{hash:''},console,
+    load:async(_,url)=>({items:(url.includes('animee4up')?[]:main[/page\/2/.test(url)?2:1]||[]).map(x=>ep(...x)),pages:2})};
   vm.createContext(ctx);vm.runInContext(fs.readFileSync('shahiid.js','utf8'),ctx);
   scraper.ctx=ctx;
   return scraper;
@@ -124,4 +125,35 @@ test('a shortened carousel name falls back to page metadata without loading epis
   c.api={fetch:async(_,form)=>JSON.stringify({data:{Page:{media:form.query.includes('Alternate')?[{title:{english:'Alternate'},synonyms:[],trailer:{site:'youtube',id:'Abc_123-xYz'}}]:[]}}})};
   assert.match(await s.trailer('Short',undefined,'/anime/s:actual'),/Abc_123-xYz/);
   assert.equal(calls.length,1);assert.ok(calls[0].endsWith('/seasons/actual/'));
+});
+test('shahiid episode servers read both data-server-id and film data-frameserver tabs',async()=>{
+  const s=setup({main:{},more:{}}),c=s.ctx,ajaxCalls=[];
+  const makeTab=ds=>({dataset:ds,textContent:ds.label||''});
+  c.txt=el=>el?.textContent||'';
+  c.hostName=u=>new URL(u).hostname.replace(/^www\./,'').split('.')[0];
+  c.parse=html=>({
+    querySelectorAll:sel=>{
+      assert.match(sel,/data-server-id/);
+      return html==='EP'?[
+        makeTab({serverId:'41363',post:'100034',serv:'_server_movie_41363',label:'Megamax FHD'}),
+        makeTab({serverId:'53518',post:'100034',serv:'_server_movie_53518',label:'Okru'}),
+      ]:[
+        makeTab({is_film:'yes',frameserver:'<iframe src="https://megamax.me/iframe/abc123"></iframe>',post:'100017',serv:'_server_movie_01',label:'Megamax FHD'}),
+      ];
+    },
+  });
+  c.api.fetch=async url=>{
+    if(url.includes('admin-ajax.php')){
+      ajaxCalls.push(url);
+      if(url.includes('server_id=41363'))return '<iframe src="https://share4max.com/iframe/xyz"></iframe>';
+      if(url.includes('server_id=53518'))return '<iframe src="//ok.ru/videoembed/123"></iframe>';
+    }
+    return url.includes('/anime/')?'FILM':'EP';
+  };
+  const epServers=await s.shahiid('Test Show','','1',false);
+  assert.equal(epServers.length,2);
+  assert.equal(epServers[0].url,'https://share4max.com/iframe/xyz');
+  assert.equal(epServers[0].quality,'FHD');
+  assert.equal(epServers[1].url,'https://ok.ru/videoembed/123');
+  assert.equal(ajaxCalls.length,2);
 });

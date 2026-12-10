@@ -139,13 +139,14 @@ Object.assign(parsers, {
 });
 
 // MegaMax and ArabSeed's redirectors (/vid/?id=, /vids.php?t=) wrap video hosts: unwrap to the direct embed URLs
-// and order known fast hosts first.
-const GOOD_HOSTS = ['myseed', 'vidmoly', 'vidara', 'earnvids', 'voe', 'dsvplay'];
+// and order known fast, clean hosts first.
+const GOOD_HOSTS = ['myseed', 'vidara', 'vidmoly', 'voe', 'byse', 'earnvids', 'dsvplay'];
 // old films still list these long-gone hosts first. upstream.to's certificate is gone; m.arabseed.me's embed-x.html sends to some film page
 const DEAD_HOSTS = /(^|\.)(openload|oload|verystream|gounlimited|clipwatching|watchvideo|mystream|uptostream|streamango|rapidvideo|vidlox|vidoza|upstream)\.|^m\.arabseed\./;
-const LAST_HOST = 'uqload'; // plays, but with ads: listed last and never picked by default
-const hostRank = h => h === LAST_HOST ? 100 : (r => r < 0 ? 99 : r)(GOOD_HOSTS.indexOf(h));
-const hostName = u => { try { return new URL(u).hostname.replace(/^www\./, '').split('.')[0]; } catch { return ''; } };
+const LAST_HOSTS = new Set(['uqload', 'dood', 'playmogo', 'hgcloud', 'lulustream', 'luluvdo', 'mixdrop', 'm1xdrop']); // heavy popup ads: listed last and never picked by default
+const normHost = h => { h = String(h || '').toLowerCase(); return /byse/.test(h) ? 'byse' : /^vidaraa?$/.test(h) ? 'vidara' : h === 'vkvideo' ? 'vk' : /^(d0+d|ds2play|playmogo|doodstream)$/.test(h) ? 'dood' : h; };
+const hostRank = h => LAST_HOSTS.has(normHost(h)) ? 100 : (r => r < 0 ? 99 : r)(GOOD_HOSTS.indexOf(normHost(h)));
+const hostName = u => { try { return normHost(new URL(u).hostname.replace(/^www\./, '').split('.')[0]); } catch { return ''; } };
 const b64Url = s => { try { return atob(s.replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; } };
 const myseedUrl = (tok, origin) => `https://d.myseed.tv/player-gateway.php?src=myseed&front=${new URL(origin).hostname}&t=${tok}`;
 async function unwrapServer(s, origin) {
@@ -167,7 +168,7 @@ async function unwrapServer(s, origin) {
   }
   try {
     const st = await api.mirrors(s.url);
-    const list = (st?.data || []).flatMap(q => [...q.mirrors].sort((a, b) => hostRank(a.driver) - hostRank(b.driver)).map(m => ({ label: m.driver, quality: q.label.replace(/\s*\(.*\)/, ''),
+    const list = (st?.data || []).flatMap(q => [...q.mirrors].sort((a, b) => hostRank(a.driver) - hostRank(b.driver)).map(m => ({ label: normHost(m.driver), quality: q.label.replace(/\s*\(.*\)/, ''),
       url: m.link.startsWith('//') ? 'https:' + m.link : m.link }))).filter(m => m.url.startsWith('https://'));
     return list.length ? list : [s];
   } catch (e) { console.error(e); return [s]; }
@@ -290,10 +291,12 @@ async function egyWatch(m) {
 // free players by IMDb id, for any film or episode IMDb knows: the last backups (subtitles in English at best, and their own ads).
 // an episode's id is its series': the episode page has no IMDb link, so its English name is looked up ("The Sopranos الموسم السادس الحلقة 21")
 const FREE = [ // [label, film, episode]
-  ['vidsrc', 'https://vidsrc.cc/v2/embed/movie/$id', 'https://vidsrc.cc/v2/embed/tv/$id/$s/$e'],
   ['vidfast', 'https://vidfast.pro/movie/$id', 'https://vidfast.pro/tv/$id/$s/$e'],
-  ['2embed', 'https://www.2embed.cc/embed/$id', 'https://www.2embed.cc/embedtv/$id&s=$s&e=$e'],
+  ['autoembed', 'https://autoembed.me/movie/imdb/$id', 'https://autoembed.me/tv/imdb/$id-$s-$e'],
   ['vidsrcme', 'https://vidsrc.me/embed/movie?imdb=$id', 'https://vidsrc.me/embed/tv?imdb=$id&season=$s&episode=$e'],
+  ['vidrock', 'https://vidrock.net/movie/$id', 'https://vidrock.net/tv/$id/$s/$e'],
+  ['vidnest', 'https://vidnest.fun/movie/$id', 'https://vidnest.fun/tv/$id/$s/$e'],
+  ['2embed', 'https://www.2embed.cc/embed/$id', 'https://www.2embed.cc/embedtv/$id&s=$s&e=$e'],
 ];
 async function freeWatch(m, slug) {
   const ep = slug.includes('/') && m.title.replace(/[أإآ]/g, 'ا').match(/^(.+?)(?:\s+الموسم\s+(\S+))?\s+الحلقة\s+(\d+)/);
@@ -567,7 +570,7 @@ async function cinemaPlay(slug) {
     $('#again').onclick = () => route();
     return;
   }
-  // the one that last played this show, else the last one used, else the first one; uqload only when it's all there is
-  const ok = s => s.label !== LAST_HOST, mine = w.servers.findIndex(s => s.label === store.prefs.showServer?.[show]), saved = w.servers.findIndex(s => ok(s) && s.label === store.prefs.edServer);
+  // the one that last played this show, else the last one used, else the first one; popup-heavy hosts only when that's all there is
+  const ok = s => !LAST_HOSTS.has(normHost(s.label)), mine = w.servers.findIndex(s => s.label === store.prefs.showServer?.[show]), saved = w.servers.findIndex(s => ok(s) && s.label === store.prefs.edServer);
   pick(Math.max(0, mine >= 0 ? mine : saved >= 0 ? saved : w.servers.findIndex(ok)));
 }

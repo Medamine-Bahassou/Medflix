@@ -2274,9 +2274,9 @@ async function play(epPath) {
     if (inAppHost(l.label)) startDownload({ id: epPath, epPath, show, title: d.title, ep, poster: d.poster }, l.quality);
     else api.openDownloadPage(l.token).then(() => toast(t('openedBrowser')), () => toast(t('dlFailed'), true));
   };
-  // animerco's, WeCima's and ristoanime's servers for the same episode are looked up alongside and appended as backups
+  // anime4up's, animerco's, WeCima's and ristoanime's servers for the same episode are looked up alongside and appended as backups
   const backup = Promise.all([
-    ...[scraper.animerco, scraper.wecima, scraper.ristoanime, scraper.okanime, scraper.shahiid].filter(Boolean).map(f => // the last two: website only
+    ...[scraper.anime4up, scraper.animerco, scraper.wecima, scraper.ristoanime, scraper.shahiid].filter(Boolean).map(f => // shahiid: website only
       f(d.title, d.alt, ep, epPath.startsWith('/watch/movie/')).catch(e => (console.error(e), []))),
     api.awSources(d.title, d.alt, ep).then(l => l.filter(s => !api.web || !/^pixeldrain/i.test(s.label)).sort((a, b) => QUALITY.indexOf(a.quality) - QUALITY.indexOf(b.quality)).map(s => ({ ...s, url: undefined }))).catch(e => (console.error(e), [])) // pixeldrain refuses a browser's video player (403 hotlink_detected): it's only for downloads there. sorted: each host keeps its first, which should be its best
   ]).then(l => l.flat());

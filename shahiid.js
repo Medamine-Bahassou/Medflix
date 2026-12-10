@@ -4,7 +4,7 @@
 // /anime/s:~<episode slug> (a latest-episode card: resolved to its season's page), /movie/s:<film slug>,
 // /watch/s:<show key>/<episode>, /watch/movie/s:<film slug>. The desktop and Android apps keep witanime.
 if (window.api?.web) (() => {
-  const SH = 'https://shahiid-anime.net', OK = 'https://ww3.okanime.xyz';
+  const SH = 'https://shahiid-anime.net', A4U = 'https://animee4up.com';
   const r = { list: scraper.list, newEpisodes: scraper.newEpisodes, search: scraper.search, details: scraper.details, ristoanime: scraper.ristoanime, sources: Risto.sources, downloads: Risto.downloads };
   const isMain = path => /^\/(?:anime|movie|watch(?:\/movie)?)\/s:/.test(path);
   const onMainPage = () => decodeURIComponent(location.hash).includes('/s:');
@@ -204,13 +204,14 @@ if (window.api?.web) (() => {
     return e.url;
   };
 
-  // a page's server tabs: a film's carry their own iframe, an episode's are asked for (its own page's call, a plain GET)
+  // a page's server tabs: a film's carry their own iframe (data-frameserver), an episode's are asked for by data-server-id (or legacy data-frameserver)
   const frame = html => html?.match(/<iframe[^>]+src=["']([^"']+)/i)?.[1];
   async function shServers(url) {
-    const tabs = [...parse(await api.fetch(url)).querySelectorAll('.buttosn[data-frameserver]')];
+    const tabs = [...parse(await api.fetch(url)).querySelectorAll('.buttosn[data-frameserver], .buttosn[data-server-id]')];
     const list = await Promise.all(tabs.map(async a => {
-      const { frameserver, post, serv, is_film } = a.dataset;
-      const src = is_film === 'yes' ? frame(frameserver) : frame(await api.fetch(`${SH}/wp-admin/admin-ajax.php?${new URLSearchParams({ action: 'codecanal_ajax_request', post, frameserver, serv })}`).catch(() => ''));
+      const { frameserver, serverId, post, serv, is_film } = a.dataset;
+      const q = { action: 'codecanal_ajax_request', post, ...(serverId ? { server_id: serverId } : { frameserver }), ...(is_film && { is_film }), serv };
+      const src = is_film === 'yes' && frameserver ? frame(frameserver) : frame(await api.fetch(`${SH}/wp-admin/admin-ajax.php?${new URLSearchParams(q)}`).catch(() => ''));
       if (!src) return null;
       const link = new URL(src, 'https://x').href.replace(/^http:/, 'https:'); // some are //ok.ru/...
       return { label: hostName(link), quality: txt(a).match(/\b(?:4K|FHD|HD|SD)\b/)?.[0] || '', url: link };
@@ -226,20 +227,6 @@ if (window.api?.web) (() => {
 
   // the other site's show under a page's name: both only keep slugs close to the Latin title, so it's tried by address
   const slugs = (title, alt) => [...new Set([title, alt].map(s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).filter(Boolean))];
-  // OKAnime's servers sit on the episode's page. Its robots.txt rules out /search, so a show under another name has none from it
-  async function okanime(title, alt, ep, movie) {
-    if (movie) return [];
-    const n = String(parseFloat(ep));
-    for (const slug of slugs(title, alt)) {
-      const doc = await api.fetch(`${OK}/episode/${slug}-episode-${n}`).then(parse).catch(() => null);
-      if (!doc) continue;
-      return [...doc.querySelectorAll('[data-server]')].map(el => {
-        const url = el.getAttribute('@click')?.match(/setServer\('([^']+)'\)/)?.[1];
-        return url?.startsWith('https://') && { label: hostName(url), quality: txt(el.querySelector('span')), url };
-      }).filter(Boolean).sort((a, b) => QUALITY.indexOf(a.quality) - QUALITY.indexOf(b.quality)); // the player keeps a host's first
-    }
-    return [];
-  }
   // this site's servers for a RistoAnime page (a show found only there, or an older history entry)
   async function shahiid(title, alt, ep, movie) {
     if (movie || onMainPage()) return [];
@@ -266,11 +253,13 @@ if (window.api?.web) (() => {
 
   const GENRE = { 'رومانسي': 'رومنسي' }; // its own spelling: the other one is a 404, on every visit to the home page
   // more latest episodes: AnimeWitcher's (its own index, which the browser reads itself: as fast as witanime, Dragon Ball
-  // included) and OKAnime's home page. animerco and anime4up post early too, but Cloudflare refuses them to Vercel like witanime.
-  // They have no show pages here: a card goes to our page of the show, whose player finds the episode's servers by its name
-  // when our site lacks it (app.js backup)
-  parsers.okEps = doc => ({ items: [...doc.querySelectorAll('a[href*="/episode/"]')].map(a => a.getAttribute('href').match(/\/episode\/([^"/]+)-episode-(\d+)/))
-    .filter(Boolean).map(([, slug, ep]) => ({ title: slug.replace(/-/g, ' '), ep })) });
+  // included) and Anime4Up's home page (no Cloudflare). They have no show pages here: a card goes to our page of the show,
+  // whose player finds the episode's servers by its name when our site lacks it (app.js backup)
+  parsers.a4uEps = doc => ({ items: [...doc.querySelectorAll('a[href*="/episode/"]')].map(a => {
+    let p = ''; try { p = decodeURIComponent(new URL(a.getAttribute('href'), A4U).pathname); } catch { return null; }
+    const m = p.match(/\/episode\/(?:انمي-|أنمي-)?(.+?)-الحلقة-0*(\d+(?:\.\d+)?)/);
+    return m && { title: clean(m[1].replace(/-/g, ' ')), ep: String(parseFloat(m[2])) };
+  }).filter(Boolean) });
   const bump = (cards, more) => cards.map(c => {
     const ep = Math.max(...more.filter(m => alike(m, c)).map(m => +m.ep));
     return ep > parseFloat(c.ep) && /\/\d+(?:\.\d+)?$/.test(c.path) ? { ...c, ep: String(ep), badge: 'EP ' + ep, path: c.path.replace(/[^/]+$/, ep) } : c;
@@ -288,7 +277,7 @@ if (window.api?.web) (() => {
   let shown = []; // the shows of the latest list's pages so far: a show posted twice in a row is on the next page too
   Object.assign(scraper, {
     async newEpisodes(page, force) {
-      const more = page > 1 ? [] : [api.awRecent?.(), load('okEps', OK + '/', force).then(d => d.items)].map(p => Promise.resolve(p).then(l => l || [], e => (console.error(e), []))); // AnimeWitcher's first: newest first
+      const more = page > 1 ? [] : [api.awRecent?.(), load('a4uEps', A4U + '/', force).then(d => d.items)].map(p => Promise.resolve(p).then(l => l || [], e => (console.error(e), []))); // AnimeWitcher's first: newest first
       const [a, b] = await Promise.allSettled([load('shList', `${SH}/episodes/${page > 1 ? `page/${page}/` : ''}`, force), r.newEpisodes(page, force)]);
       if (a.status === 'rejected' && b.status === 'rejected') throw a.reason;
       if (a.status === 'rejected') console.error(a.reason);
@@ -320,7 +309,6 @@ if (window.api?.web) (() => {
     },
     // the player's other servers: RistoAnime's only where it isn't the page's own source
     ristoanime: (...a) => onMainPage() ? r.ristoanime(...a) : Promise.resolve([]),
-    okanime,
     shahiid,
     cover: title => aniArt(title).then(a => a?.cover), // a poster that didn't load (app.js)
     async trailer(title, alt, path) {

@@ -190,12 +190,21 @@ object Cinema {
     }
 
     // ---------- servers: the watch page (title + watch/), its wrappers unwrapped to the hosts' embeds ----------
-    private val GOOD = listOf("myseed", "vidmoly", "vidara", "earnvids", "voe", "dsvplay")
+    private val GOOD = listOf("myseed", "vidara", "vidmoly", "voe", "byse", "earnvids", "dsvplay")
     // old films still list these long-gone hosts first. upstream.to's certificate is gone; m.arabseed.me's embed-x.html sends to some film page
     private val DEAD = Regex("(^|\\.)(openload|oload|verystream|gounlimited|clipwatching|watchvideo|mystream|uptostream|streamango|rapidvideo|vidlox|vidoza|upstream)\\.|^m\\.arabseed\\.")
-    private const val LAST = "uqload" // plays, but with ads: listed last and never picked by default
-    private fun rank(h: String) = if (h == LAST) 100 else GOOD.indexOf(h).let { if (it < 0) 99 else it }
-    fun host(u: String) = runCatching { URI(u).host.removePrefix("www.").substringBefore('.') }.getOrDefault("")
+    private val LAST_HOSTS = setOf("uqload", "dood", "playmogo", "hgcloud", "lulustream", "luluvdo", "mixdrop", "m1xdrop") // heavy popup ads: listed last and never picked by default
+    private fun normHost(h: String): String = h.lowercase().let {
+        when {
+            "byse" in it -> "byse"
+            Regex("^vidaraa?$").matches(it) -> "vidara"
+            it == "vkvideo" -> "vk"
+            Regex("^(d0+d|ds2play|playmogo|doodstream)$").matches(it) -> "dood"
+            else -> it
+        }
+    }
+    private fun rank(h: String) = normHost(h).let { n -> if (n in LAST_HOSTS) 100 else GOOD.indexOf(n).let { if (it < 0) 99 else it } }
+    fun host(u: String) = runCatching { normHost(URI(u).host.removePrefix("www.").substringBefore('.')) }.getOrDefault("")
     private fun b64(s: String) = runCatching { String(Base64.decode(s.replace('-', '+').replace('_', '/'), Base64.DEFAULT)) }.getOrDefault("")
     private fun myseedUrl(tok: String, origin: String) = "https://d.myseed.tv/player-gateway.php?src=myseed&front=${URI(origin).host}&t=$tok"
     private fun base(m: Movie, slug: String) = "${m.origin}/" + pathOf(slug).split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
@@ -214,7 +223,7 @@ object Cinema {
         return (0 until (data?.length() ?: 0)).flatMap { i ->
             val q = data!!.getJSONObject(i); val ms = q.getJSONArray("mirrors")
             (0 until ms.length()).map { ms.getJSONObject(it) }.sortedBy { rank(it.optString("driver")) }
-                .map { Link(it.optString("driver"), q.optString("label").replace(Regex("\\s*\\(.*\\)"), ""), it.optString("link").let { l -> if (l.startsWith("//")) "https:$l" else l }) }
+                .map { Link(normHost(it.optString("driver")), q.optString("label").replace(Regex("\\s*\\(.*\\)"), ""), it.optString("link").let { l -> if (l.startsWith("//")) "https:$l" else l }) }
         }.filter { it.url.startsWith("https://") }
     }
     private suspend fun unwrap(l: Link, origin: String): List<Link> {
@@ -261,10 +270,12 @@ object Cinema {
     // free players by IMDb id, for any film or episode IMDb knows: the last backups (subtitles in English at best, and their own ads).
     // an episode's id is its series': the episode page has no IMDb link, so its English name is looked up ("The Sopranos الموسم السادس الحلقة 21")
     private val FREE = listOf( // [label, film, episode]
-        listOf("vidsrc", "https://vidsrc.cc/v2/embed/movie/\$id", "https://vidsrc.cc/v2/embed/tv/\$id/\$s/\$e"),
         listOf("vidfast", "https://vidfast.pro/movie/\$id", "https://vidfast.pro/tv/\$id/\$s/\$e"),
-        listOf("2embed", "https://www.2embed.cc/embed/\$id", "https://www.2embed.cc/embedtv/\$id&s=\$s&e=\$e"),
-        listOf("vidsrcme", "https://vidsrc.me/embed/movie?imdb=\$id", "https://vidsrc.me/embed/tv?imdb=\$id&season=\$s&episode=\$e"))
+        listOf("autoembed", "https://autoembed.me/movie/imdb/\$id", "https://autoembed.me/tv/imdb/\$id-\$s-\$e"),
+        listOf("vidsrcme", "https://vidsrc.me/embed/movie?imdb=\$id", "https://vidsrc.me/embed/tv?imdb=\$id&season=\$s&episode=\$e"),
+        listOf("vidrock", "https://vidrock.net/movie/\$id", "https://vidrock.net/tv/\$id/\$s/\$e"),
+        listOf("vidnest", "https://vidnest.fun/movie/\$id", "https://vidnest.fun/tv/\$id/\$s/\$e"),
+        listOf("2embed", "https://www.2embed.cc/embed/\$id", "https://www.2embed.cc/embedtv/\$id&s=\$s&e=\$e"))
     private suspend fun free(m: Movie, slug: String): Watch {
         val ep = if (slug.contains('/')) Regex("^(.+?)(?:\\s+الموسم\\s+(\\S+))?\\s+الحلقة\\s+(\\d+)").find(m.title.replace(Regex("[أإآ]"), "ا"))?.groupValues else null
         val s = ep?.let { if (it[2].isEmpty()) 1 else it[2].toIntOrNull() ?: (Witanime.AR_NTH.indexOf(it[2]) + 1) } ?: 0
@@ -302,7 +313,7 @@ object Cinema {
                 .filter { it.url.startsWith("https://") })
     }
     // WeCima: Cloudflare lets a request through when it names the site as its referrer; its pages are only read for links
-    private const val WC = "https://wecima.singles"
+    private const val WC = "https://wecima.diy"
     private suspend fun wc(m: Movie): Watch {
         val ref = mapOf("Referer" to "$WC/")
         val hit = parse(get("$WC/?s=" + URLEncoder.encode(m.title, "UTF-8"), headers = ref), WC).select(".GridItem a[href][title]").find { sameFilm(m, it.attr("title")) }
@@ -369,5 +380,5 @@ object Cinema {
         val tok = Regex("vids\\.php\\?t=([A-Za-z0-9]+)").find(link)?.groupValues?.get(1) ?: throw IOException("no myseed link")
         return myseedUrl(tok, m.origin)
     }
-    fun isLast(l: Link) = l.label == LAST
+    fun isLast(l: Link) = normHost(l.label) in LAST_HOSTS
 }

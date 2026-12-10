@@ -7,14 +7,15 @@ const MediaHosts = require('../hosts');
 const { fetch: exitFetch, ProxyAgent } = require('undici');
 
 // same sites as main.js's fetch allowlist, plus the download hosts (MediaHosts) and egydead's MegaMax player pages (mirrors)
-const SITES = ['novltime.com', 'witanime.site', 'eva.animerco.org', 'ristoanime.me', 'shahiid-anime.net', 'ww3.okanime.xyz', 'appswat.com', 'animeschedule.net', 'cima.my-cima.net', 'wecima.singles', 'olympustaff.com',
+const SITES = ['novltime.com', 'witanime.site', 'shahiid-anime.net', 'ww3.okanime.xyz', 'animee4up.com', 'appswat.com', 'animeschedule.net', 'cima.my-cima.net', 'olympustaff.com',
   'sparkmanga.net', 'manga-starz.net', 'graphql.anilist.co', 'api.tvmaze.com', 'api.jikan.moe', 'www.wikidata.org', 'kitsu.io', 'v3.sg.media-imdb.com', 'www.imdb.com',
   'caching.graphql.imdb.com', 'api.aniskip.com', 'myanimelist.net', 'www.rottentomatoes.com', 'backend.metacritic.com', 'www.animefillerlist.com',
-  'vidara.to']; // vidara: a film's embed asked whether it's still queued for encoding (cinema.js seedWatch)
-const allowed = u => u.protocol === 'https:' && (SITES.includes(u.hostname) || /(^|\.)(egydead|myseed|arabseed)\.[a-z]+$/.test(u.hostname)
+  'vidara.to', 'vidaraa.cc']; // vidara: a film's embed asked whether it's still queued for encoding (cinema.js seedWatch)
+const HOPPERS = /(^|\.)(egydead|myseed|arabseed|ristoanime|wecima|animerco|animee?4up)\.[a-z]+$/; // sites that hop TLDs or subdomains
+const STREAMS = /^(voe\.sx|[a-z]*byse[a-z]*\.com|(?:www\.)?vidmoly\.(?:org|to|net|me))$/; // byse's domains change: bysezejataos.com and the like; vidmoly hops TLDs too
+const allowed = u => u.protocol === 'https:' && (SITES.includes(u.hostname) || HOPPERS.test(u.hostname)
   || MediaHosts.host(u.href) || (/(^|\.)(megamax\.me|share4max\.com)$/.test(u.hostname) && /^\/iframe\/[A-Za-z0-9]+$/.test(u.pathname))
-  || STREAMS.test(u.hostname) && /^\/(e|api\/videos)\/\w+$/.test(u.pathname)); // a host's video read for the website's own player (web.js hostStream)
-const STREAMS = /^(voe\.sx|[a-z]*byse[a-z]*\.com)$/; // byse's domains change: bysezejataos.com and the like
+  || STREAMS.test(u.hostname) && /^\/(e\/\w+|api\/videos\/\w+|embed-\w+\.html)$/.test(u.pathname)); // a host's video read for the website's own player (web.js hostStream)
 // desktop Chrome, as on desktop and Android: the sites serve the markup the scraper expects
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36';
 const KEEP = ['location', 'retry-after', 'cf-mitigated', 'content-type'];
@@ -40,9 +41,9 @@ module.exports = async (req, res) => {
   try { u = new URL(url); } catch { return res.status(400).json({ error: 'bad url' }); }
   if (!allowed(u)) return res.status(403).json({ error: 'blocked: ' + u.origin });
   // vidara's stream token only plays from the IP that asked for it: asked for the visitor's (it trusts X-Forwarded-For), and never shared
-  const own = u.hostname === 'vidara.to' && u.pathname === '/api/stream';
+  const own = /^vidaraa?\.(to|cc|so)$/.test(u.hostname) && u.pathname === '/api/stream';
   const ip = own && (req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim());
-  const live = own || STREAMS.test(u.hostname); // their stream links expire within hours: never kept for other visitors
+  const live = own || STREAMS.test(u.hostname) || u.searchParams.has('a4sl_media'); // their stream links expire within hours: never kept for other visitors
   const send = out => (out ? exitFetch : fetch)(u, { method, body, redirect, signal: AbortSignal.timeout(u.hostname === 'novltime.com' ? 10e3 : 55e3), ...(out && { dispatcher: exit }),
     // node's fetch adds sec-fetch-mode: cors, and witanime's sources call 404s on that without the rest a browser sends with it
     headers: { 'User-Agent': UA, 'Accept-Language': 'ar,en;q=0.8', 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Dest': 'empty', ...headers, ...(ip && { 'X-Forwarded-For': ip }) } });
@@ -60,7 +61,7 @@ module.exports = async (req, res) => {
     // RistoAnime's pages (~350KB), Shahiid's (~150KB) and animeschedule's (~7MB) are mostly inline scripts, styles, <noscript> image copies and
     // indentation nothing reads: dropped before they're sent on and parsed. RistoAnime's season list's call needs the page's post id,
     // which only a script has: that one line is kept
-    if (/^(ristoanime\.me|shahiid-anime\.net|animeschedule\.net)$/.test(u.hostname) && /html/.test(r.headers.get('content-type') || '')) {
+    if (/^((?:[a-z0-9-]+\.)*ristoanime\.[a-z]+|shahiid-anime\.net|animeschedule\.net)$/.test(u.hostname) && /html/.test(r.headers.get('content-type') || '')) {
       const id = data.match(/post_id:\s*'\d+'/)?.[0];
       data = data.replace(/<(script|style|svg|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, '').replace(/ data-srcset="[^"]*"/g, '')
         .replace(/\s{2,}/g, ' ') + (id ? `<script>${id}</script>` : ''); // its indentation alone is ~4.5MB of animeschedule's; text is read whitespace-collapsed anyway

@@ -149,7 +149,7 @@ const airScore = (a, b) => {
 // ---------- animerco: backup servers for the same episode ----------
 // Only witanime's catalog is shown (so no title is ever listed twice); animerco is just searched for the
 // matching episode, and its servers are offered after witanime's.
-const AR = 'https://eva.animerco.org';
+const AR = 'https://jet.animerco.org';
 const norm = s => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6 };
 // "Black Clover 2nd Season" -> { base: 'Black Clover', season: 2 }. null for later cours/parts: their episode numbering can't be mapped.
@@ -207,7 +207,7 @@ async function animerco(title, alt, ep, movie) {
 // ---------- WeCima: more backup servers, for anime (here) and films (cinema.js) ----------
 // Never listed either. Its pages sit behind Cloudflare's check, which lets a request through when it names the site as
 // its referrer (main.js and mobile.js do), so none of its pages, nor their pop-up ads, is ever opened: they're only read for links.
-const WC = 'https://wecima.singles';
+const WC = 'https://wecima.diy';
 parsers.wcSearch = doc => [...doc.querySelectorAll('.GridItem a[href][title]')].map(a => ({ url: a.getAttribute('href'), title: a.getAttribute('title') }));
 const wcSearch = q => load('wcSearch', `${WC}/?s=${encodeURIComponent(q)}`);
 const wcLinks = async url => {
@@ -241,7 +241,7 @@ async function wecima(title, alt, ep, movie) {
 // Never listed either. Its own search only finds whole series, and files some under other names ("Bleach" season 4 for
 // witanime's "Bleach: Sennen Kessen-hen - Kashin-tan"), so WordPress's API is searched for the episode's own post instead
 // ("انمي Black Clover الموسم 2 الحلقة 4 مترجمة اون لاين"); its servers sit on the episode's /watch page.
-const RA = 'https://ristoanime.me';
+const RA = 'https://ristoanime.cc';
 async function ristoanime(title, alt, ep, movie) {
   const parts = !movie && splitSeason(title);
   if (!parts) return []; // films: wecima covers them
@@ -258,6 +258,76 @@ async function ristoanime(title, alt, ep, movie) {
       .map(li => li.dataset.watch).filter(u => u.startsWith('https://')).map(url => ({ label: hostName(url), url }));
   }
   return [];
+}
+
+// ---------- anime4up (animee4up.com): fast, Cloudflare-free backup servers for episodes and movies ----------
+// Never listed either. Its episode pages hold opaque 64-hex tokens resolved by POST ?a4sl_media=1 -> { play };
+// its own anime4up1/2/3 servers are Arabic-subbed, multi-quality, and play without popup ads, alongside vk and mega.
+const A4U = 'https://animee4up.com';
+const a4uLabel = s => s.toLowerCase().trim();
+const A4U_PREF = ['anime4up1', 'anime4up2', 'anime4up3', 'vk', 'mp4upload', 'vidmoly', 'voe', 'mega', 'megamax'];
+Object.assign(parsers, {
+  a4uSearch: doc => [...doc.querySelectorAll('a[href*="/anime/"]')].map(a => ({
+    url: a.getAttribute('href') || '',
+    title: a.getAttribute('aria-label') || a.closest('.anime-card-container')?.querySelector('.anime-card-title')?.getAttribute('title') || txt(a),
+  })).filter((r, i, l) => /^https:\/\/[^/]+\/anime\/[^/]+\/?$/.test(r.url) && r.title && l.findIndex(o => o.url === r.url) === i),
+  a4uShow: doc => {
+    const eps = {};
+    let movie = '';
+    for (const a of doc.querySelectorAll('a[href*="/episode/"]')) {
+      const url = a.getAttribute('href') || '';
+      if (!url.startsWith('https://')) continue;
+      let decoded = url; try { decoded = decodeURIComponent(url); } catch {}
+      const n = (txt(a).match(/الحلقة\s+0*(\d+(?:\.\d+)?)/) || decoded.match(/(?:الحلقة|episode)[\s-]+0*(\d+(?:\.\d+)?)/i))?.[1];
+      if (n) eps[String(parseFloat(n))] ??= url;
+      else if (/فيلم|movie|ova|special/i.test(decoded + ' ' + txt(a))) movie ||= url;
+    }
+    return { eps, movie };
+  },
+});
+const a4uPages = new Map(); // episode URL -> { at, list (promise) }
+async function anime4up(title, alt, ep, movie) {
+  const cleanAr = s => String(s || '').replace(/الموسم\s+(\S+)/, (_, w) => { const k = +w || AR_NTH.indexOf(w.replace(/[أإآ]/g, 'ا')) + 1; return k ? `Season ${k}` : ''; }).replace(/[\u0600-\u06FF]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const names = [...new Set([title, alt].map(cleanAr).filter(s => norm(s)))];
+  let best = null, score = 0;
+  for (const name of names) {
+    const q = splitSeason(name)?.base || name;
+    for (const r of await load('a4uSearch', `${A4U}/?search_param=animes&s=${encodeURIComponent(q)}`, false, true)) {
+      const s = Math.max(airScore(r.title, name), similar(r.title, name) * (airScore(r.title, name) ? 1 : 0));
+      if (s > score) [best, score] = [r, s];
+    }
+    if (score === 1) break;
+  }
+  if (score < .75) return [];
+  const show = await load('a4uShow', best.url, false, true);
+  const n = String(parseFloat(ep));
+  let page = movie ? (show.movie || Object.values(show.eps)[0]) : show.eps[n];
+  if (!page && !movie) page = (await load('a4uShow', best.url, true, true)).eps[n]; // new episode? refetch once
+  if (!page) return [];
+  const hit = a4uPages.get(page);
+  if (!(Date.now() - hit?.at < 30 * 60e3)) a4uPages.set(page, { at: Date.now(), list: (async () => {
+    const html = await api.fetch(page);
+    const epId = html.match(/\bepisodeId\s*=\s*(\d+)/)?.[1];
+    if (!epId) return [];
+    const raw = [...parse(html).querySelectorAll('#episode-servers li[data-watch]')].map(li => ({
+      tok: li.dataset.watch,
+      label: a4uLabel(txt(li.querySelector('.watch-server-name')) || txt(li)),
+      quality: txt(li.querySelector('.quality')).match(/\b(?:4K|FHD|HD|SD)\b/i)?.[0]?.toUpperCase() || '',
+    })).filter(s => /^[a-f0-9]{64}$/.test(s.tok) && !/^megamax\s*2$/.test(s.label));
+    // keep the best unique hosts (highest preference first) so we only make a handful of parallel POSTs
+    const seen = new Set();
+    const pick = raw.sort((a, b) => (A4U_PREF.indexOf(a.label) + 1 || 99) - (A4U_PREF.indexOf(b.label) + 1 || 99))
+      .filter(s => !seen.has(s.label) && seen.add(s.label)).slice(0, 8);
+    const resolved = await Promise.all(pick.map(async s => {
+      const r = await api.fetch(`${page}${page.includes('?') ? '&' : '?'}a4sl_media=1`, { ep: epId, kind: 'watch', id: s.tok }).catch(() => '');
+      let play; try { play = JSON.parse(r).play; } catch {}
+      if (!play?.startsWith('https://')) return null;
+      const label = /^anime4up\d+$/.test(s.label) ? s.label : hostName(play) || s.label;
+      return { label, quality: s.quality, url: play };
+    }));
+    return resolved.filter(Boolean);
+  })().catch(e => (a4uPages.delete(page), Promise.reject(e))) });
+  return a4uPages.get(page).list;
 }
 
 // ---------- kitsu: episodes' names and stills (witanime lists numbers only) ----------
@@ -444,6 +514,7 @@ window.scraper = {
   animerco,
   ristoanime,
   wecima,
+  anime4up,
   // the app calls newView() when it changes page, and gets onChange() when a page it shows came back different
   newView: () => { used.clear(); viewed.clear(); gen++; },
   // a page left open: its pages asked again behind it (as on a visit), redrawn by onChange only if the site changed

@@ -133,15 +133,18 @@ fun PlayerScreen(epPath: String, nav: Nav) {
         }
         mainDone = true
     }
-    // the same episode on ristoanime, once its title is known: backups, tried when witanime's are done and none played
+    // the same episode on anime4up, AnimeWitcher and ristoanime, once its title is known: backups, tried when witanime's are done and none played
     LaunchedEffect(epPath, d != null) {
         val dd = d ?: return@LaunchedEffect
-        if (epPath.startsWith("/watch/movie/")) { extraDone = true; return@LaunchedEffect }
+        val isMovie = epPath.startsWith("/watch/movie/")
         try {
-            val aw = try { AnimeWitcher.sources(dd.title, dd.alt, ep) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
-            val ra = try { Witanime.ristoanime(dd.title, dd.alt, ep) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
-            extra = aw.sortedBy { Witanime.QUALITY.indexOf(it.quality) }.distinctBy { it.label } + ra
-        } catch (e: CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("medflix", "ristoanime", e) }
+            extra = kotlinx.coroutines.coroutineScope {
+                val a4u = kotlinx.coroutines.async { try { Witanime.anime4up(dd.title, dd.alt, ep, isMovie) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() } }
+                val aw = kotlinx.coroutines.async { if (isMovie) emptyList() else try { AnimeWitcher.sources(dd.title, dd.alt, ep) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() } }
+                val ra = kotlinx.coroutines.async { if (isMovie) emptyList() else try { Witanime.ristoanime(dd.title, dd.alt, ep) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() } }
+                a4u.await() + aw.await().sortedBy { Witanime.QUALITY.indexOf(it.quality) }.distinctBy { it.label } + ra.await()
+            }
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("medflix", "backups", e) }
         extraDone = true
         if (cur == null && extra.isNotEmpty()) servers?.let { tryFrom(it.size, automatic = true) } // automatic: the ones that failed aren't tried again
     }

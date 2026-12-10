@@ -11,17 +11,19 @@ require('net').setDefaultAutoSelectFamily?.(false);
 app.commandLine.appendSwitch('disable-ipv6');
 
 const SITE = 'https://witanime.site';
-const AR = 'https://eva.animerco.org'; // backup video servers
+const AR = 'https://jet.animerco.org'; // backup video servers
 const MANGA = 'https://appswat.com'; // the manga section's API (MeshManga)
 const AS = 'https://animeschedule.net'; // the schedule's air times
 const OLY = 'https://olympustaff.com'; // the manga section's second source (Olympus Staff / Team-X)
 const MC = 'https://cima.my-cima.net'; // the movies section's backup servers (MyCima)
 // more backup servers, films' and anime's: Cloudflare lets a request through that names the site as its referrer, so its
 // pages (pop-up ads and all) are never opened in a window for the check (see refused below)
-const WC = 'https://wecima.singles';
-const RA = 'https://ristoanime.me'; // anime backup servers
+const WC = 'https://wecima.diy';
+const RA = 'https://ristoanime.cc'; // anime backup servers
+const A4U = 'https://animee4up.com'; // anime backup servers
 const SUGGEST = ['https://graphql.anilist.co', 'https://api.tvmaze.com', 'https://api.jikan.moe', 'https://www.wikidata.org', 'https://kitsu.io', 'https://v3.sg.media-imdb.com', 'https://www.imdb.com', 'https://caching.graphql.imdb.com', 'https://api.aniskip.com', 'https://myanimelist.net', 'https://www.rottentomatoes.com', 'https://backend.metacritic.com', 'https://www.animefillerlist.com']; // the search's typo-tolerant title suggestions (app.js)
 const EGYDEAD = /^https:\/\/([a-z0-9-]+\.)*(egydead|myseed|arabseed)\.[a-z]+$/; // the movies section: the site hops between domains
+const HOPPERS = /^https:\/\/([a-z0-9-]+\.)*(egydead|myseed|arabseed|ristoanime|wecima|animerco|animee?4up)\.[a-z]+$/; // sites that hop TLDs or subdomains
 // plain Chrome of the version Electron really runs: Cloudflare's check fails a user agent that disagrees with the
 // browser's client hints (they name the real version)
 const CHROME = process.versions.chrome.split('.')[0];
@@ -58,8 +60,8 @@ async function retry429(send, origin = SITE, page = origin + '/') {
 // the app's requests through. Resolves once the site's own page loads.
 // It stays up until passed, closed, or 2 minutes go by, whatever it reloads meanwhile: egydead's re-asks its box every
 // ~30s until it's ticked. Not passed: that site isn't checked again this run and its requests just fail.
-const siteKey = origin => EGYDEAD.test(origin) ? 'egydead' : origin; // egydead hops between domains: one check for all
-const checks = {}, refused = new Set([WC]);
+const siteKey = origin => EGYDEAD.test(origin) ? 'egydead' : /^https:\/\/([a-z0-9-]+\.)*wecima\.[a-z]+$/.test(origin) ? 'wecima' : origin; // egydead and wecima hop domains
+const checks = {}, refused = new Set(['wecima']);
 // page: the refused page itself (egydead's home isn't behind the check, so passing there clears nothing)
 const passCheck = (origin, page) => checks[siteKey(origin)] ||= new Promise((ok, fail) => {
   const key = siteKey(origin);
@@ -83,15 +85,15 @@ const passCheck = (origin, page) => checks[siteKey(origin)] ||= new Promise((ok,
 // form: POSTs these fields instead of a GET (egydead's watch page, MyCima's search)
 ipcMain.handle('fetch', async (_, url, form, background = false) => {
   const u = new URL(url, SITE);
-  if (![SITE, AR, RA, MANGA, AS, MC, WC, OLY, 'https://sparkmanga.net', 'https://manga-starz.net', ...SUGGEST].includes(u.origin) && !EGYDEAD.test(u.origin)) throw new Error('blocked: ' + u.origin);
-  const headers = { 'User-Agent': UA, 'Accept-Language': 'ar,en;q=0.8', ...(u.origin === WC && { Referer: WC + '/' }) };
+  if (![SITE, AR, RA, A4U, MANGA, AS, MC, WC, OLY, 'https://sparkmanga.net', 'https://manga-starz.net', ...SUGGEST].includes(u.origin) && !HOPPERS.test(u.origin)) throw new Error('blocked: ' + u.origin);
+  const headers = { 'User-Agent': UA, 'Accept-Language': 'ar,en;q=0.8', ...(/(^|\.)wecima\.[a-z]+$/.test(u.hostname) && { Referer: u.origin + '/' }) };
   if (u.pathname === '/new-episodes') return pagerFetch(u.href, headers);
   if (/(^|\.)egydead\./.test(u.hostname)) return edFetch(u);
   // a form is the site's own XHR (myseed answers its server calls only to one): sent as its page sends it
   // imdb's graphql (the cast lists): json only, and answered only to a client naming itself as imdb's site
   const opts = u.origin === 'https://caching.graphql.imdb.com' ? { method: 'POST', body: JSON.stringify(form), headers: { ...headers, 'Content-Type': 'application/json', 'x-imdb-client-name': 'imdb-web-next-localized' } }
     : u.origin === 'https://graphql.anilist.co' ? { method: 'POST', body: JSON.stringify(form), headers: { ...headers, 'Content-Type': 'application/json' } } // json only too (scraper.js intro)
-    : form ? { method: 'POST', body: new URLSearchParams(form).toString(), headers: { ...headers, 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest', Origin: u.origin } } : { headers };
+    : form ? { method: 'POST', body: new URLSearchParams(form).toString(), headers: { ...headers, 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest', Origin: u.origin, ...(u.searchParams.has('a4sl_media') && { Accept: 'application/json', Referer: u.origin + u.pathname }) } } : { headers };
   const res = background ? await session.defaultSession.fetch(u.href, opts) : await retry429(() => session.defaultSession.fetch(u.href, opts), u.origin, form ? u.origin + '/' : u.href); // a form's page can't be opened: its site's home
   if (!res.ok) throw new Error(`HTTP ${res.status} ${u.pathname}${res.headers.get('cf-mitigated') ? ' · Cloudflare check' : ''}`);
   return res.text();
@@ -145,7 +147,7 @@ const pagerFetch = (url, headers) => new Promise((ok, fail) => {
 // A saved image shows at once and is re-downloaded from the site once per app run.
 const IMG_DIR = path.join(app.getPath('userData'), 'images');
 // manga: only appswat's (or its meshmanga.com mirror's) sized posters/covers and olympus's covers; chapter pages are read once and would just fill the disk
-const IMG_HOSTS = /^https:\/\/(s4\.anilist\.co|static\.tvmaze\.com|cdn\.myanimelist\.net|m\.media-amazon\.com\/images|upload\.wikimedia\.org|commons\.wikimedia\.org|images\.witanime\.site|eva\.animerco\.org\/wp-content\/uploads|(appswat|meshmanga)\.com\/v2\/media\/__sized__|cdn\.olympustaff\.com\/images\/manga|([a-z0-9-]+\.)*(sparkmanga|manga-starz|lek-manga|like-manga|link-manga)\.net\/wp-content\/uploads|img\.animeschedule\.net\/production|media\.kitsu\.app\/episodes|([a-z0-9-]+\.)*(egydead|myseed|arabseed)\.[a-z]+\/wp-content\/uploads)\//;
+const IMG_HOSTS = /^https:\/\/(s4\.anilist\.co|static\.tvmaze\.com|cdn\.myanimelist\.net|m\.media-amazon\.com\/images|upload\.wikimedia\.org|commons\.wikimedia\.org|images\.witanime\.site|([a-z0-9-]+\.)*animerco\.[a-z]+\/wp-content\/uploads|(appswat|meshmanga)\.com\/v2\/media\/__sized__|cdn\.olympustaff\.com\/images\/manga|([a-z0-9-]+\.)*(sparkmanga|manga-starz|lek-manga|like-manga|link-manga)\.net\/wp-content\/uploads|img\.animeschedule\.net\/production|media\.kitsu\.app\/episodes|([a-z0-9-]+\.)*(egydead|myseed|arabseed)\.[a-z]+\/wp-content\/uploads)\//;
 const imgChecked = new Set();
 protocol.registerSchemesAsPrivileged([{ scheme: 'medimg', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 

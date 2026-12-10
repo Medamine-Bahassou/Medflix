@@ -1,7 +1,7 @@
 // Android (Capacitor) stand-in for the Electron preload API (preload.js / main.js): same calls, done with
 // Capacitor's native HTTP (no CORS, any headers, shared cookie jar), IndexedDB, and an iframe player.
 if (!window.api && window.Capacitor) (() => {
-  const SITE = 'https://witanime.site', AR = 'https://eva.animerco.org', MANGA = 'https://appswat.com', OLY = 'https://olympustaff.com', AS = 'https://animeschedule.net', MC = 'https://cima.my-cima.net', WC = 'https://wecima.singles', RA = 'https://ristoanime.me';
+  const SITE = 'https://witanime.site', AR = 'https://jet.animerco.org', MANGA = 'https://appswat.com', OLY = 'https://olympustaff.com', AS = 'https://animeschedule.net', MC = 'https://cima.my-cima.net', WC = 'https://wecima.diy', RA = 'https://ristoanime.cc', A4U = 'https://animee4up.com';
   const SUGGEST = ['https://graphql.anilist.co', 'https://api.tvmaze.com', 'https://api.jikan.moe', 'https://www.wikidata.org', 'https://kitsu.io', 'https://v3.sg.media-imdb.com', 'https://www.imdb.com', 'https://caching.graphql.imdb.com', 'https://api.aniskip.com', 'https://myanimelist.net', 'https://www.rottentomatoes.com', 'https://backend.metacritic.com', 'https://www.animefillerlist.com']; // the search's title suggestions (app.js)
   // same desktop Chrome UA as the Electron build, so the sites serve the markup the scraper expects
   const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0 Safari/537.36';
@@ -139,16 +139,16 @@ if (!window.api && window.Capacitor) (() => {
     // that only play in the browser that got them (myseed's)
     async fetch(url, form, asPlayer, background = false) {
       const u = new URL(url, SITE);
-      if (![SITE, AR, RA, MANGA, AS, MC, WC, OLY, 'https://sparkmanga.net', 'https://manga-starz.net', ...SUGGEST].includes(u.origin) && !/^https:\/\/([a-z0-9-]+\.)*(egydead|myseed|arabseed)\.[a-z]+$/.test(u.origin)) throw new Error('blocked: ' + u.origin);
+      if (![SITE, AR, RA, A4U, MANGA, AS, MC, WC, OLY, 'https://sparkmanga.net', 'https://manga-starz.net', ...SUGGEST].includes(u.origin) && !/^https:\/\/([a-z0-9-]+\.)*(egydead|myseed|arabseed|ristoanime|wecima|animerco|animee?4up)\.[a-z]+$/.test(u.origin)) throw new Error('blocked: ' + u.origin);
       // form: egydead's watch page, which its server can take over 30s to build the first time it's asked
       const res = await http(u.href, u.origin === 'https://caching.graphql.imdb.com' ? { method: 'POST', data: form, headers: { 'Content-Type': 'application/json', 'x-imdb-client-name': 'imdb-web-next-localized' } } // see main.js
         : u.origin === 'https://graphql.anilist.co' ? { method: 'POST', data: form, headers: { 'Content-Type': 'application/json' } }
         : form ? { method: 'POST', data: form, readTimeout: 90e3,
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' } }
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: u.searchParams.has('a4sl_media') ? 'application/json' : 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', ...(u.searchParams.has('a4sl_media') && { Referer: u.origin + u.pathname, Origin: u.origin }) } }
         // the latest-episodes pager 404s unless it looks like the home page's own call (see main.js): Origin, or X-Requested-With
         : u.pathname === '/new-episodes' ? { headers: { Accept: 'application/json', Referer: SITE + '/', Origin: SITE, 'X-Requested-With': 'XMLHttpRequest' } }
         // WeCima: Cloudflare lets it through with the site as the referrer (see main.js); its pages are never opened
-        : u.origin === WC ? { headers: { Referer: WC + '/' } } : {}, asPlayer, background);
+        : /(^|\.)wecima\.[a-z]+$/.test(u.hostname) ? { headers: { Referer: u.origin + '/' } } : {}, asPlayer, background);
       if (res.status >= 400) throw new Error(`HTTP ${res.status} ${u.pathname}${refusal(res)}`);
       return res.data;
     },
@@ -217,7 +217,7 @@ if (!window.api && window.Capacitor) (() => {
     fileSrc: file => Capacitor.convertFileSrc('file://' + file),
     // animerco's /player/ pages refuse to be framed by other sites; most just wrap the host's own embed, so use that
     async unwrap(url) {
-      if (!url.startsWith(AR + '/player/')) return url;
+      if (!/^https:\/\/([a-z0-9-]+\.)*animerco\.[a-z]+\/player\//.test(url)) return url;
       const inner = (await http(url)).data.match(/<iframe[^>]+src=["']([^"']+)["']/i)?.[1];
       if (!inner) throw new Error('not embeddable on mobile');
       return new URL(inner, url).href;

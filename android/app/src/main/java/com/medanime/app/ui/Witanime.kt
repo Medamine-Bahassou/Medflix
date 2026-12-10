@@ -309,7 +309,7 @@ object Witanime {
     // ---------- ristoanime: backup servers for series' episodes (scraper.js ristoanime) ----------
     // never listed: its own search finds only whole series, some under other names, so WordPress's API is searched for the
     // episode's own post ("انمي Black Clover الموسم 2 الحلقة 4 مترجمة اون لاين"); its servers sit on the episode's /watch page
-    private const val RA = "https://ristoanime.me"
+    private const val RA = "https://ristoanime.cc"
     val AR_NTH = listOf("الاول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر")
     private val ORD = listOf("first", "second", "third", "fourth", "fifth", "sixth")
     // witanime's "3rd Season Cour 2" is their "3rd Season Part 2"
@@ -372,6 +372,76 @@ object Witanime {
             return Jsoup.parse(Net.fetch(u).body, u).select("li[data-watch]").map { it.attr("data-watch") }.filter { it.startsWith("https://") }.map { Server(Cinema.host(it), "", "", it) }
         }
         return emptyList()
+    }
+
+    // ---------- anime4up (animee4up.com): fast, Cloudflare-free backup servers (scraper.js anime4up) ----------
+    private const val A4U = "https://animee4up.com"
+    private val A4U_PREF = listOf("anime4up1", "anime4up2", "anime4up3", "vk", "mp4upload", "vidmoly", "voe", "mega", "megamax")
+    /** the same episode's (or film's) servers on anime4up, found by its title */
+    suspend fun anime4up(title: String, alt: String, ep: String, movie: Boolean = false): List<Server> = kotlinx.coroutines.coroutineScope {
+        val cleanAr = { s: String ->
+            Regex("الموسم\\s+(\\S+)").replace(s) { m ->
+                val w = m.groupValues[1].replace(Regex("[أإآ]"), "ا")
+                val k = w.toIntOrNull() ?: (AR_NTH.indexOf(w) + 1)
+                if (k > 0) "Season $k" else ""
+            }.replace(Regex("[\\u0600-\\u06FF]+"), " ").replace(Regex("\\s+"), " ").trim()
+        }
+        val names = listOf(title, alt).map(cleanAr).filter { Manga.norm(it).isNotEmpty() }.distinct()
+        var bestUrl = ""; var bestScore = 0.0
+        for (name in names) {
+            val q = splitSeason(name)?.first ?: name
+            val doc = Jsoup.parse(Pages.load("$A4U/?search_param=animes&s=" + URLEncoder.encode(q, "UTF-8")), A4U)
+            val cards = doc.select("a[href*=/anime/]").mapNotNull { a ->
+                val u = a.absUrl("href").takeIf { Regex("^https://[^/]+/anime/[^/]+/?$").matches(it) } ?: return@mapNotNull null
+                val t = a.attr("aria-label").ifEmpty { a.closest(".anime-card-container")?.selectFirst(".anime-card-title")?.attr("title").orEmpty() }.ifEmpty { txt(a) }
+                if (t.isEmpty()) null else u to t
+            }.distinctBy { it.first }
+            for ((u, t) in cards) {
+                val aScore = airScore(t, name)
+                val sc = maxOf(aScore, if (aScore > 0.0) similar(t, name) else 0.0)
+                if (sc > bestScore) { bestScore = sc; bestUrl = u }
+            }
+            if (bestScore == 1.0) break
+        }
+        if (bestScore < .75 || bestUrl.isEmpty()) return@coroutineScope emptyList()
+        fun findPage(html: String): String? {
+            val eps = HashMap<String, String>()
+            var mov: String? = null
+            for (a in Jsoup.parse(html, bestUrl).select("a[href*=/episode/]")) {
+                val u = a.absUrl("href").takeIf { it.startsWith("https://") } ?: continue
+                val dec = runCatching { java.net.URLDecoder.decode(u, "UTF-8") }.getOrDefault(u)
+                val n = (Regex("الحلقة\\s+0*(\\d+(?:\\.\\d+)?)").find(txt(a)) ?: Regex("(?:الحلقة|episode)[\\s-]+0*(\\d+(?:\\.\\d+)?)", RegexOption.IGNORE_CASE).find(dec))?.groupValues?.get(1)
+                if (n != null) {
+                    val k = n.toDoubleOrNull()?.let { if (it % 1 == 0.0) it.toLong().toString() else it.toString() } ?: n
+                    eps.putIfAbsent(k, u)
+                } else if (Regex("فيلم|movie|ova|special", RegexOption.IGNORE_CASE).containsMatchIn("$dec ${txt(a)}")) mov = mov ?: u
+            }
+            val nKey = ep.toDoubleOrNull()?.let { if (it % 1 == 0.0) it.toLong().toString() else it.toString() } ?: ep
+            return if (movie) mov ?: eps.values.firstOrNull() else eps[nKey]
+        }
+        var page = findPage(Pages.load(bestUrl))
+        if (page == null && !movie) page = findPage(Pages.load(bestUrl, force = true))
+        if (page == null) return@coroutineScope emptyList()
+        val html = Net.fetch(page).body
+        val epId = Regex("\\bepisodeId\\s*=\\s*(\\d+)").find(html)?.groupValues?.get(1) ?: return@coroutineScope emptyList()
+        val seen = HashSet<String>()
+        val pick = Jsoup.parse(html, page).select("#episode-servers li[data-watch]").mapNotNull { li ->
+            val tok = li.attr("data-watch")
+            val lbl = txt(li.selectFirst(".watch-server-name") ?: li).lowercase()
+            if (!Regex("^[a-f0-9]{64}$").matches(tok) || Regex("^megamax\\s*2$").matches(lbl)) null
+            else Triple(tok, lbl, Regex("\\b(?:4K|FHD|HD|SD)\\b", RegexOption.IGNORE_CASE).find(txt(li.selectFirst(".quality")))?.value?.uppercase().orEmpty())
+        }.sortedBy { A4U_PREF.indexOf(it.second).let { idx -> if (idx < 0) 99 else idx } }.filter { seen.add(it.second) }.take(8)
+        val endpoint = "$page${if ('?' in page) "&" else "?"}a4sl_media=1"
+        pick.map { (tok, lbl, q) ->
+            async {
+                runCatching {
+                    val r = Net.fetch(endpoint, mapOf("Accept" to "application/json", "Referer" to page, "Origin" to A4U), form = mapOf("ep" to epId, "kind" to "watch", "id" to tok))
+                    val play = JSONObject(r.body).optString("play")
+                    if (!play.startsWith("https://")) null
+                    else Server(if (Regex("^anime4up\\d+$").matches(lbl)) lbl else Cinema.host(play).ifEmpty { lbl }, q, "", play)
+                }.getOrNull()
+            }
+        }.awaitAll().filterNotNull()
     }
 
     // ---------- animeschedule.net: the anime schedule (scraper.js airTimes / airScore) ----------
