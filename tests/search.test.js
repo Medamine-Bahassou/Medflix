@@ -7,7 +7,7 @@ function searchContext(fetch = async () => { throw new Error('offline'); }) {
   const ctx = { api: { fetch }, URLSearchParams };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync('cinema.js', 'utf8').match(/^const edShowKey = .*$/m)[0] + '\nthis.edShowKey = edShowKey;', ctx);
-  vm.runInContext(source + '\nthis.search = { fold, searchQuery, closeness, fuzzySearch };', ctx);
+  vm.runInContext(source + '\nthis.search = { fold, searchQuery, closeness, fuzzySearch, franchise };', ctx);
   return ctx.search;
 }
 const { fold, searchQuery, closeness } = searchContext();
@@ -64,12 +64,24 @@ test('a show found by two spellings is one card: the grouped one over a season o
   const result = await fuzzySearch('breaking bad', 'film', async q => q === 'breaking bad' ? [ep] : [show]);
   assert.equal(result.map(c => c.path).join(), show.path);
 });
+test('every season, special and film of an anime shares its franchise; other shows do not', () => {
+  const { franchise } = searchContext();
+  const same = (titles, key) => titles.forEach(x => assert.equal(franchise(x), key, x));
+  same(['Shingeki no Kyojin', 'Shingeki no Kyojin Season 3 Part 2', 'Shingeki no Kyojin: The Final Season – Kanketsu-hen', 'Shingeki no Kyojin OVA',
+    'Shingeki no Kyojin Movie 1: Guren no Yumiya +'], 'shingeki no kyojin');
+  same(['One Piece', 'One Piece Film: Red'], 'one piece');
+  same(['Jujutsu Kaisen (TV)', 'Jujutsu Kaisen 0 Movie', 'Jujutsu Kaisen 2nd Season', 'Jujutsu Kaisen: Shimetsu Kaiyuu – Zenpen Season 3'], 'jujutsu kaisen');
+  same(['One Punch Man 3 Season 3', 'One Punch Man 2nd Season Specials', 'One Punch Man Ova'], 'one punch man');
+  same(['Dr. Stone: Stone Wars Season 2', 'Dr. Stone: Science Future Part 3 Season 4'], 'dr stone');
+  assert.notEqual(franchise('Re:Zero kara Hajimeru Isekai Seikatsu'), franchise('Re:Monster'));
+  assert.notEqual(franchise('86'), franchise('91 Days'));
+});
 test('slow older searches cannot overwrite the newest results', async () => {
   const page = fs.readFileSync('app.js', 'utf8').split('let searchRun =')[1].split('// manga and film matches, as rows')[0];
   const pending = {}, result = { innerHTML: '' }, view = { innerHTML: '' }, location = { hash: '#/search/new?in=anime' };
   const ctx = { api: {}, view, location, INTERESTS: ['anime'], wants: () => true, t: k => k, esc: s => s, ICON: { filter: '' }, skel: () => '', skelRows: () => '',
     grid: items => items.map(c => c.title).join(''), $: sel => sel === '#search' ? { q: {} } : result,
-    fuzzySearch: q => new Promise(resolve => { pending[q] = resolve; }) };
+    franchises: l => l, fuzzySearch: q => new Promise(resolve => { pending[q] = resolve; }) };
   vm.createContext(ctx);
   vm.runInContext('let searchRun =' + page, ctx);
   const old = ctx.search('old?in=anime'), latest = ctx.search('new?in=anime');

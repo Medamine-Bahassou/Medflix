@@ -19,7 +19,7 @@ const STR = {
     chapter: 'الفصل', chShort: 'ف', chapters: 'الفصول', read: 'ابدأ القراءة', resumeCh: n => `تابع الفصل ${n}`, prevCh: 'الفصل السابق', nextCh: 'الفصل التالي',
     jumpCh: 'انتقل إلى فصل…', readMode: 'قراءة أفقية / عمودية', vertical: 'عمودي', horizontal: 'أفقي', continuous: 'قراءة متواصلة', readingMode: 'طريقة القراءة', nextEp: 'الحلقة القادمة', source: 'المصدر', sourceN: n => `المصدر ${n}`, autoScroll: 'تمرير تلقائي', slower: 'أبطأ', faster: 'أسرع', views: n => `${n} مشاهدة`, noImages: 'لا توجد صفحات في هذا الفصل', endOfChapter: 'نهاية الفصل', chRead: 'مقروء', fullscreen: 'ملء الشاشة', mainServers: 'السيرفرات', backupServers: 'سيرفرات احتياطية', theSite: 'الموقع', backAgain: 'اضغط رجوع مرة أخرى للخروج', lockUi: 'قفل الأزرار', unlockUi: 'إلغاء القفل', scheduleShort: 'المواعيد', cinemaShort: 'أفلام',
     filter: 'تصفية', apply: 'تطبيق', reset: 'إعادة ضبط', all: 'الكل',
-    f_sort: 'الترتيب', f_type: 'النوع', f_status: 'الحالة', f_year: 'السنة', f_season: 'الموسم', seasons: 'المواسم', nSeasons: n => n === 2 ? 'موسمان' : n <= 10 ? `⁦${n}⁩ مواسم` : `⁦${n}⁩ موسمًا`, f_version: 'الترجمة',
+    f_sort: 'الترتيب', f_type: 'النوع', f_status: 'الحالة', f_year: 'السنة', f_season: 'الموسم', seasons: 'المواسم', allParts: 'جميع الأجزاء', nParts: n => n === 2 ? 'جزءان' : n <= 10 ? `⁦${n}⁩ أجزاء` : `⁦${n}⁩ جزءًا`, nSeasons: n => n === 2 ? 'موسمان' : n <= 10 ? `⁦${n}⁩ مواسم` : `⁦${n}⁩ موسمًا`, f_version: 'الترجمة',
     f_country: 'البلد', f_source: 'المصدر', f_genres: 'التصنيفات',
     added: n => `تمت إضافة «\u2068${n}\u2069» إلى قائمتي`, hiddenN: n => `أُخفي «\u2068${n}\u2069»`, hiddenTitle: 'العناصر المخفية', hiddenHint: 'اضغط مطولاً على أي بطاقة لإخفائها من كل الصفحات. اضغط ✕ على العنصر هنا لإظهاره مجددًا.', unhide: 'إظهار مجددًا', noHidden: 'لا توجد عناصر مخفية', shown: 'سيظهر مجددًا',
     hideAnime: 'إخفاء هذا الأنمي', hideManga: 'إخفاء هذه المانجا', hideMovie: 'إخفاء هذا الفيلم', hideSeries: 'إخفاء هذا المسلسل', listAdd: 'إضافة إلى قائمتي', listRemove: 'إزالة من قائمتي', openHidden: n => `العناصر المخفية (${n})`, removed: 'تمت الإزالة من قائمتي', ep: 'الحلقة', epShort: 'ح', episode: 'الحلقة', filler: 'حشو', mixed: 'حشو جزئي', hideFiller: 'إخفاء حلقات الحشو', epRatings: 'تقييمات الحلقات', noEpRatings: 'لا تتوفر تقييمات حلقات لهذا العنوان.', titleRatings: 'التقييمات', noRatings: 'لا تتوفر تقييمات لهذا العنوان.', voteShare: 'الأصوات حسب التقييم', seasonShort: 'م', avgShort: 'المعدل', tier0: 'تحفة فنية', tier1: 'مذهل', tier2: 'رائع', tier3: 'جيد', tier4: 'متوسط', tier5: 'سيئ', tier6: 'رديء',
@@ -65,7 +65,7 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
     chapter: 'Chapter', chShort: 'Ch', chapters: 'Chapters', read: 'Start reading', resumeCh: n => `Resume Ch ${n}`, prevCh: 'Previous chapter', nextCh: 'Next chapter',
     jumpCh: 'Jump to chapter…', readMode: 'Horizontal / vertical reading', vertical: 'Vertical', horizontal: 'Horizontal', continuous: 'Continuous reading', readingMode: 'Reading mode', nextEp: 'Next episode', source: 'Source', sourceN: n => `Source ${n}`, autoScroll: 'Auto-scroll', slower: 'Slower', faster: 'Faster', views: n => `${n} views`, noImages: 'This chapter has no pages', endOfChapter: 'End of chapter', chRead: 'Read', fullscreen: 'Fullscreen', mainServers: 'Servers', backupServers: 'Backup servers', theSite: 'the site', backAgain: 'Press back again to leave', lockUi: 'Lock controls', unlockUi: 'Unlock', scheduleShort: 'Schedule', cinemaShort: 'Movies',
     filter: 'Filters', apply: 'Apply', reset: 'Reset', all: 'All',
-    f_sort: 'Sort', f_type: 'Type', f_status: 'Status', f_year: 'Year', f_season: 'Season', seasons: 'Seasons', nSeasons: n => `${n} seasons`, f_version: 'Language',
+    f_sort: 'Sort', f_type: 'Type', f_status: 'Status', f_year: 'Year', f_season: 'Season', seasons: 'Seasons', allParts: 'All parts', nParts: n => `${n} parts`, nSeasons: n => `${n} seasons`, f_version: 'Language',
     f_country: 'Country', f_source: 'Source', f_genres: 'Genres',
     added: n => `Added “\u2068${n}\u2069” to My List`, hiddenN: n => `Hid “\u2068${n}\u2069”`, hiddenTitle: 'Hidden items', hiddenHint: 'Long-press any card to hide it from every page. Press ✕ on an item here to show it again.', unhide: 'Show again', noHidden: 'Nothing hidden', shown: 'It will show again',
     hideAnime: 'Hide this anime', hideManga: 'Hide this manga', hideMovie: 'Hide this movie', hideSeries: 'Hide this series', listAdd: 'Add to My List', listRemove: 'Remove from My List', openHidden: n => `Hidden items (${n})`, removed: 'Removed from My List', ep: 'EP', epShort: 'Ep', episode: 'Episode', filler: 'Filler', mixed: 'Part filler', hideFiller: 'Hide filler', epRatings: 'Episode ratings', noEpRatings: 'No episode ratings for this title.', titleRatings: 'Ratings', noRatings: 'No ratings for this title.', voteShare: 'Votes by score', seasonShort: 'S', avgShort: 'AVG', tier0: 'Absolute Cinema', tier1: 'Awesome', tier2: 'Great', tier3: 'Good', tier4: 'Average', tier5: 'Bad', tier6: 'Garbage',
@@ -1494,6 +1494,23 @@ async function fuzzySearch(q, kind, ask) {
     .sort((a, b) => b.s - a.s || name(a.c).length - name(b.c).length).map(x => x.c); // as close: the shorter title (the show, before its spin-offs)
 }
 
+// an anime's franchise: its name before the season, part, film or subtitle. the sites list each season as its own show, so
+// "Shingeki no Kyojin: The Final Season Part 2", "… Movie 1: Guren no Yumiya" and "Jujutsu Kaisen 0 Movie" are
+// "shingeki no kyojin" and "jujutsu kaisen". ": " with a space: "Re:Zero" is a name, not a subtitle
+const franchise = title => {
+  const s = String(title).toLowerCase().replace(/\s*[:–]\s.*$|\s+-\s.*$/, '').replace(/الموسم\s+\S+|الجزء\s+\S+/g, '')
+    .replace(/\(tv\)|\b(the\s+)?final\s+season\b|\b\d+(st|nd|rd|th)\s+season\b|\bseason\s*\d+\b|\bpart\s*\d+\b|\b(movie|film)\b.*$|\bova\b|\bona\b|\bspecials?\b/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/(\s+\d+)+$/, '');
+  return s.length >= 3 ? s : String(title).toLowerCase(); // "86": its own name, not "" shared with every number
+};
+// one cover per franchise in the results (the title page lists every part: animeParts): named as its shortest title, and
+// opening the part watched last, else the closest match (the results come ranked)
+const franchises = items => [...Map.groupBy(items, c => franchise(c.title)).values()].map(g => {
+  if (g.length < 2) return g[0];
+  const pick = [...g].sort((a, b) => (store.history[b.path]?.at || 0) - (store.history[a.path]?.at || 0))[0];
+  return { ...pick, title: g.reduce((a, b) => b.title.length < a.title.length ? b : a).title, badge: t('nParts', g.length) };
+});
+
 let searchRun = 0;
 // #/search/<q>?in=<section>: all: one grid, each section's cards added as its sites answer (first come, first shown);
 // ?in=: only that section is asked. novels are the website's only
@@ -1505,7 +1522,7 @@ async function search(q) {
   const tabs = `<div class="fchips">${['', ...INTERESTS.filter(wants)].map(k =>
     `<a class="fchip ${k === s ? 'on' : ''}" href="#/search/${encodeURIComponent(q)}${k && '?in=' + k}">${t(k || 'all')}</a>`).join('')}</div>`;
   const head = `<h1>${esc(t('results', q))} <a class="btn ghost small h1-btn" href="#/filter/1?search=${encodeURIComponent(q)}">${ICON.filter} ${t('filter')}</a></h1>${tabs}`;
-  const animeP = () => fuzzySearch(q, 'anime', v => scraper.search(v).then(r => r.items)).catch(() => []);
+  const animeP = () => fuzzySearch(q, 'anime', v => scraper.search(v).then(r => r.items)).then(franchises).catch(() => []);
   const novelsP = limit => nvLoad('/novels', { language: 'ar', limit, search: q }).then(j => j.data.map(nvCard)).catch(() => []);
   if (s) { // one section: a grid
     view.innerHTML = `<div class="page">${head}<div class="grid" id="sres">${skel(12)}</div></div>`;
@@ -1998,6 +2015,32 @@ const detHead = ({ list, banner, poster, blur = false, title, alt, meta = [], ki
   ${play ? `<a class="btn play det-fab" data-pane="eps" href="${esc(play.href)}">${play.icon || ICON.play} ${esc(play.label)}</a>` : ''}`;
 // the ⋮ menu: any tap closes it, on an entry too (toggled by its own button)
 document.addEventListener('click', e => e.target.closest('#det-dots') || $('.det-more.open')?.classList.remove('open'));
+// a show's seasons (or a franchise's parts) as chips over its episodes: [{ path, title, href }], the one open marked. a chip
+// opens its part with the episodes still open (the tab is kept per address), and back leaves the show rather than stepping
+// through every part looked at
+const partsStrip = (head, parts, path) => `<div class="section parts" data-pane="eps"><h2>${head}</h2><div class="fchips">${parts.map(s =>
+  `<a class="fchip ${s.path === path ? 'on' : ''}" href="${esc(s.href)}" dir="auto">${esc(s.title)}</a>`).join('')}</div></div>`;
+const wireParts = root => root.querySelectorAll('.parts .fchip').forEach(a => a.onclick = e => { e.preventDefault(); detTab = [new URL(a.href).hash, 'eps']; location.replace(a.href); });
+// every part of an anime's franchise (franchise()), found by its name: the sites list each season as its own show. in watching
+// order: the series, its seasons and parts by number, then specials, then films
+async function animeParts(d, path, root) {
+  const key = franchise(d.title), found = (await scraper.search(key).catch(() => null))?.items || [], at = s => decodeURIComponent(s);
+  // one per title, the open one first: a series' page that opens its first season ("s:+dr-stone") is that season again
+  const parts = [...new Map([{ path, title: d.title, type: path.startsWith('/movie') ? 'movie' : 'anime' }, ...found.filter(c => franchise(c.title) === key && c.path)]
+    .reverse().map(c => [c.title.toLowerCase(), c])).values()];
+  if (parts.length < 2 || !root.isConnected) return;
+  const n = (s, re) => +(s.match(re)?.[1] || 0);
+  const base = parts.reduce((a, b) => b.title.length < a.title.length ? b : a).title; // the chip says what differs: "Season 2", "Lost Girls"
+  const label = c => c.title.toLowerCase().startsWith(base.toLowerCase()) && c.title.slice(base.length).replace(/^[\s:–-]+/, '') || c.title;
+  // a part named by neither season nor part ("Lost Girls", "Ryuusui") is a special, after the seasons
+  const order = c => { const s = c.title.toLowerCase(), extra = /\bova\b|\bona\b|special|\+$/.test(s) || c.title !== base && !/season|part|\d/i.test(label(c));
+    return [c.type === 'movie' ? 2 : extra ? 1 : 0, n(s, /season\s*(\d+)/) || n(s, /(\d+)(?:st|nd|rd|th)\s+season/) || (/final season/.test(s) ? 90 : 1),
+      n(s, /part\s*(\d+)/), n(s, /movie\s*(\d+)/)]; };
+  const cmp = (a, b) => { const x = order(a), y = order(b); return x.reduce((r, v, i) => r || v - y[i], 0); };
+  const html = partsStrip(t('allParts'), parts.sort(cmp).map(c => ({ path: at(c.path), title: label(c), href: '#/title' + c.path })), at(path));
+  (root.querySelector('[data-pane="eps"]') || root.querySelector('#title-cast')).insertAdjacentHTML('beforebegin', html);
+  wireParts(root);
+}
 function wireDetTabs() {
   const bg = $('.det-hero .bg'), hash = location.hash;
   if (bg) {
@@ -2057,6 +2100,7 @@ async function title(path, force) {
     <section class="section" id="title-cast" hidden></section>
     <div id="title-related">${d.related.length ? row(t('moreLike'), d.related) : ''}</div></div>`;
   wireDetTabs();
+  animeParts(d, path, $('.det-page')).catch(() => {}); // an extra: the page stands without it
 
   CastInfo.mount($('#title-cast'), [d.title, ...(d.alt || '').split(/[,،]/)], 'anime');
   if (type === 'anime') $('#grf').onclick = () => ratingsSheet([d.title, ...(d.alt || '').split(/[,،]/)], '', true);

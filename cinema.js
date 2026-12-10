@@ -449,15 +449,13 @@ async function cinemaTitle(slug, force) {
             <button class="btn ghost" id="fav">${inList(path) ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList')}</button>`,
       more: `${m.trailer ? `<button class="btn ghost" id="trl">${ICON.play} ${t('trailer')}</button>` : ''}
             ${slug.includes('/') ? `<button class="btn ghost" id="grf">${ICON.star} ${t('epRatings')}</button>` : ''}` })}
-    ${m.seasons.length > 1 ? `<div class="section" data-pane="eps"><h2>${t('seasons')}</h2><div class="fchips">${m.seasons.map(s => `<a class="fchip ${s.path === path ? 'on' : ''}" href="#${s.path}" dir="auto">${esc(s.title.match(/(الموسم|الجزء)\s+\S+/)?.[0] || s.title)}</a>`).join('')}</div></div>` : ''}
+    ${m.seasons.length > 1 ? partsStrip(t('seasons'), m.seasons.map(s => ({ path: s.path, title: s.title.match(/(الموسم|الجزء)\s+\S+/)?.[0] || s.title, href: '#' + s.path })), path) : ''}
     ${eps.length ? `<div class="section" data-pane="eps"><h2>${t('episodes')} <small>${eps.length}</small><div class="ep-tools">${selBtn('btn ghost small')}</div></h2>
       ${selBar()}<div class="eps list" id="eps"></div></div>` : ''}
     <section class="section" id="title-cast" hidden></section>
     ${row(t('moreLike'), dubbed(m.related))}</div>`;
   wireDetTabs();
-  // a season chip: the same show, so its episodes stay open (the tab is kept per address), and back leaves the show rather
-  // than stepping through every season looked at
-  view.querySelectorAll('[data-pane="eps"] .fchip').forEach(a => a.onclick = e => { e.preventDefault(); detTab = [new URL(a.href).hash, 'eps']; location.replace(a.href); });
+  wireParts(view);
   CastInfo.mount($('#title-cast'), [m.title], slug.includes('/') ? 'series' : 'cinema', slug.includes('/') ? '' : m.year, slug);
   if (slug.includes('/')) $('#grf').onclick = () => ratingsSheet([m.title], m.imdbId, false); // a series: a film has no episodes to rate
   $('#fav').onclick = e => { const on = toggleList({ path, title: m.title, poster: m.poster, type: 'cinema' }); e.currentTarget.innerHTML = on ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList'); };
