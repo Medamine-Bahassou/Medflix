@@ -71,6 +71,7 @@ input:focus-visible, select:focus-visible { outline: none; }
 
 /* ---------- hero ---------- */
 .hero { position: relative; height: 82vh; min-height: 520px; overflow: hidden; overflow: clip; } /* clip keeps the trailer inside the billboard */
+.hero-skel { height: 62vh; min-height: 420px; background: linear-gradient(110deg, var(--card) 30%, #ffffff0d 50%, var(--card) 70%) 0 0/300% 100%; animation: shimmer 1.4s infinite; } /* spinner(true): the hero's place while a page of rows comes */
 .hero .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .6s var(--ease); }
 .hero .slide.on { opacity: 1; }
 .hero .slide img { width: 100%; height: 100%; object-fit: cover; }
@@ -157,6 +158,7 @@ input:focus-visible, select:focus-visible { outline: none; }
 /* ---------- cards ---------- */
 .card { position: relative; flex: 0 0 auto; width: 190px; border-radius: 4px; overflow: hidden; background: var(--card); cursor: pointer;
   transition: transform .4s var(--ease), box-shadow .4s var(--ease); animation: rise .6s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+#sres.settled .card:not(.skel) { animation: none; } /* the search's grid, drawn again as each section answers (app.js search) */
 /* backwards, not both: a finished animation that still held transform made the hover jump instead of easing */
 .card .img { position: relative; aspect-ratio: 2/3; overflow: hidden; background: linear-gradient(110deg, #1a1a1a 30%, #262626 50%, #1a1a1a 70%) 0 0/300% 100%; }
 .skel .img { animation: shimmer 1.4s infinite; } /* only here: on real cards it never stopped, a page's worth of them repainting every frame under posters already loaded */

@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const tick=()=>new Promise(r=>setImmediate(r));
 function sectionContext(){
- const c={location:{hash:'#/'},lang:'en',scraper:{changed:()=>c.changes++},changes:0};vm.createContext(c);
+ const c={location:{hash:'#/'},lang:'en',setTimeout,scraper:{changed:()=>c.changes++},changes:0};vm.createContext(c);
  vm.runInContext(fs.readFileSync('manga.js','utf8').split('// Optional provider')[0],c);return c;
 }
 test('navigation renders a ready source without waiting for a stalled source and adds changed rows once',async()=>{

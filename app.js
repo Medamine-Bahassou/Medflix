@@ -19,7 +19,7 @@ const STR = {
     chapter: 'الفصل', chShort: 'ف', chapters: 'الفصول', read: 'ابدأ القراءة', resumeCh: n => `تابع الفصل ${n}`, prevCh: 'الفصل السابق', nextCh: 'الفصل التالي',
     jumpCh: 'انتقل إلى فصل…', readMode: 'قراءة أفقية / عمودية', vertical: 'عمودي', horizontal: 'أفقي', continuous: 'قراءة متواصلة', readingMode: 'طريقة القراءة', nextEp: 'الحلقة القادمة', source: 'المصدر', sourceN: n => `المصدر ${n}`, autoScroll: 'تمرير تلقائي', slower: 'أبطأ', faster: 'أسرع', views: n => `${n} مشاهدة`, noImages: 'لا توجد صفحات في هذا الفصل', endOfChapter: 'نهاية الفصل', chRead: 'مقروء', fullscreen: 'ملء الشاشة', mainServers: 'السيرفرات', backupServers: 'سيرفرات احتياطية', theSite: 'الموقع', backAgain: 'اضغط رجوع مرة أخرى للخروج', lockUi: 'قفل الأزرار', unlockUi: 'إلغاء القفل', scheduleShort: 'المواعيد', cinemaShort: 'أفلام',
     filter: 'تصفية', apply: 'تطبيق', reset: 'إعادة ضبط', all: 'الكل',
-    f_sort: 'الترتيب', f_type: 'النوع', f_status: 'الحالة', f_year: 'السنة', f_season: 'الموسم', seasons: 'المواسم', f_version: 'الترجمة',
+    f_sort: 'الترتيب', f_type: 'النوع', f_status: 'الحالة', f_year: 'السنة', f_season: 'الموسم', seasons: 'المواسم', nSeasons: n => n === 2 ? 'موسمان' : n <= 10 ? `⁦${n}⁩ مواسم` : `⁦${n}⁩ موسمًا`, f_version: 'الترجمة',
     f_country: 'البلد', f_source: 'المصدر', f_genres: 'التصنيفات',
     added: n => `تمت إضافة «\u2068${n}\u2069» إلى قائمتي`, hiddenN: n => `أُخفي «\u2068${n}\u2069»`, hiddenTitle: 'العناصر المخفية', hiddenHint: 'اضغط مطولاً على أي بطاقة لإخفائها من كل الصفحات. اضغط ✕ على العنصر هنا لإظهاره مجددًا.', unhide: 'إظهار مجددًا', noHidden: 'لا توجد عناصر مخفية', shown: 'سيظهر مجددًا',
     hideAnime: 'إخفاء هذا الأنمي', hideManga: 'إخفاء هذه المانجا', hideMovie: 'إخفاء هذا الفيلم', hideSeries: 'إخفاء هذا المسلسل', listAdd: 'إضافة إلى قائمتي', listRemove: 'إزالة من قائمتي', openHidden: n => `العناصر المخفية (${n})`, removed: 'تمت الإزالة من قائمتي', ep: 'الحلقة', epShort: 'ح', episode: 'الحلقة', filler: 'حشو', mixed: 'حشو جزئي', hideFiller: 'إخفاء حلقات الحشو', epRatings: 'تقييمات الحلقات', noEpRatings: 'لا تتوفر تقييمات حلقات لهذا العنوان.', titleRatings: 'التقييمات', noRatings: 'لا تتوفر تقييمات لهذا العنوان.', voteShare: 'الأصوات حسب التقييم', seasonShort: 'م', avgShort: 'المعدل', tier0: 'تحفة فنية', tier1: 'مذهل', tier2: 'رائع', tier3: 'جيد', tier4: 'متوسط', tier5: 'سيئ', tier6: 'رديء',
@@ -65,7 +65,7 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
     chapter: 'Chapter', chShort: 'Ch', chapters: 'Chapters', read: 'Start reading', resumeCh: n => `Resume Ch ${n}`, prevCh: 'Previous chapter', nextCh: 'Next chapter',
     jumpCh: 'Jump to chapter…', readMode: 'Horizontal / vertical reading', vertical: 'Vertical', horizontal: 'Horizontal', continuous: 'Continuous reading', readingMode: 'Reading mode', nextEp: 'Next episode', source: 'Source', sourceN: n => `Source ${n}`, autoScroll: 'Auto-scroll', slower: 'Slower', faster: 'Faster', views: n => `${n} views`, noImages: 'This chapter has no pages', endOfChapter: 'End of chapter', chRead: 'Read', fullscreen: 'Fullscreen', mainServers: 'Servers', backupServers: 'Backup servers', theSite: 'the site', backAgain: 'Press back again to leave', lockUi: 'Lock controls', unlockUi: 'Unlock', scheduleShort: 'Schedule', cinemaShort: 'Movies',
     filter: 'Filters', apply: 'Apply', reset: 'Reset', all: 'All',
-    f_sort: 'Sort', f_type: 'Type', f_status: 'Status', f_year: 'Year', f_season: 'Season', seasons: 'Seasons', f_version: 'Language',
+    f_sort: 'Sort', f_type: 'Type', f_status: 'Status', f_year: 'Year', f_season: 'Season', seasons: 'Seasons', nSeasons: n => `${n} seasons`, f_version: 'Language',
     f_country: 'Country', f_source: 'Source', f_genres: 'Genres',
     added: n => `Added “\u2068${n}\u2069” to My List`, hiddenN: n => `Hid “\u2068${n}\u2069”`, hiddenTitle: 'Hidden items', hiddenHint: 'Long-press any card to hide it from every page. Press ✕ on an item here to show it again.', unhide: 'Show again', noHidden: 'Nothing hidden', shown: 'It will show again',
     hideAnime: 'Hide this anime', hideManga: 'Hide this manga', hideMovie: 'Hide this movie', hideSeries: 'Hide this series', listAdd: 'Add to My List', listRemove: 'Remove from My List', openHidden: n => `Hidden items (${n})`, removed: 'Removed from My List', ep: 'EP', epShort: 'Ep', episode: 'Episode', filler: 'Filler', mixed: 'Part filler', hideFiller: 'Hide filler', epRatings: 'Episode ratings', noEpRatings: 'No episode ratings for this title.', titleRatings: 'Ratings', noRatings: 'No ratings for this title.', voteShare: 'Votes by score', seasonShort: 'S', avgShort: 'AVG', tier0: 'Absolute Cinema', tier1: 'Awesome', tier2: 'Great', tier3: 'Good', tier4: 'Average', tier5: 'Bad', tier6: 'Garbage',
@@ -699,6 +699,8 @@ function toggleList(item) {
   else store.list[item.path] = { path: item.path, title: item.title, poster: item.poster, type: item.type, at: Date.now() };
   persist('list');
   toast(inList(item.path) ? t('added', item.title) : t('removed'));
+  // the website's sync tour: once, when there's first something to sync (not over a first visit's loading page)
+  if (api.web && inList(item.path) && !store.prefs.syncTour) setTimeout(() => { if ($('.sheet-wrap, .tour-wrap')) return; store.prefs.syncTour = 1; persist('prefs'); syncTour(); }, 1200);
   return inList(item.path);
 }
 const showOf = epPath => { const [, , a, b] = epPath.split('/'); return a === 'movie' ? `/movie/${b}` : `/anime/${a}`; };
@@ -743,7 +745,8 @@ const row = (title, items, href, top) => !items?.length ? '' : `<section class="
 // an empty page: the section's icon in gray, then what's missing
 const emptyState = (icon, title, hint) => `<div class="empty rich"><i class="empty-icon" aria-hidden="true">${icon}</i><b>${title}</b><p>${hint}</p></div>`;
 const grid = items => items.length ? `<div class="grid">${items.map(card).join('')}</div>` : `<div class="empty"><b>${t('nothing')}</b>${t('tryElse')}</div>`;
-const spinner = () => { view.innerHTML = `<div class="center"><div class="spin"></div><p class="slow-msg" role="status">${t('holdOn')}</p></div>`; }; // the message fades in only if it takes long (css)
+// rows: a page of rows (the home, a section's): its shape while it comes, rather than a spinner on black
+const spinner = rows => { if (rows) { view.innerHTML = `<div class="hero hero-skel"></div><div class="rows">${skelRows(3)}</div>`; return; } view.innerHTML = `<div class="center"><div class="spin"></div><p class="slow-msg" role="status">${t('holdOn')}</p></div>`; }; // the message fades in only if it takes long (css)
 // error text shown on screen, without the sources' names or addresses ("no answer from witanime.site" -> "no answer from the site")
 const noNames = m => String(m || '').replace(/https?:\/\/\S+|\b[\w.-]*(wit ?anime|anime ?rco|egy ?dead|my ?seed|arab ?seed|appswat|mesh ?manga|manga ?swat|olympus ?staff|team-?x|anime ?schedule|mega ?max)[\w.-]*/gi, t('theSite'));
 const failed = e => { view.innerHTML = `<div class="center"><div class="empty"><b>${t('unreachable')}</b>${esc(noNames(e.message))}<br><br><button class="btn red">${t('retry')}</button></div></div>`; $('.empty .btn').onclick = route; };
@@ -1471,7 +1474,10 @@ const suggest = (kind, q) => {
 async function fuzzySearch(q, kind, ask) {
   q = searchQuery(q);
   if (!q) return [];
-  const found = new Map(), add = l => (l || []).forEach(c => found.has(c.path) || found.set(c.path, c));
+  // a show is one card (edSearch), but each spelling is its own search: a season or latest episode one of them found
+  // gives way to the grouped card (seasons counted), else to a season over an episode
+  const key = c => edShowKey(c) || c.path, rank = c => /^\/cinema\/episode\//.test(c.path) ? 0 : c.badge && /^\/cinema\//.test(c.path) ? 2 : 1;
+  const found = new Map(), add = l => (l || []).forEach(c => (!found.has(key(c)) || rank(c) > rank(found.get(key(c)))) && found.set(key(c), c));
   const sugP = suggest(kind, q); // asked alongside what was typed: when that finds little, the names are already here
   add(await ask(q).catch(() => []));
   let names = [q];
@@ -1509,26 +1515,33 @@ async function search(q) {
     return;
   }
   view.innerHTML = `<div class="page">${head}<div class="grid" id="sres">${skel(12)}</div></div>`;
-  let left = INTERESTS.filter(wants).length, shown = 0;
-  const add = items => { // skeletons stay after the cards while a section is still asked
+  let left = INTERESTS.filter(wants).length;
+  // every section's cards ranked together by how close their title is to the query: added as they came, the quickest section
+  // (fan novels named after a show) sat above the show itself. near-equal scores keep the sections' order: anime, films, manga, novels
+  const found = [];
+  const add = sec => items => { // skeletons stay after the cards while a section is still asked
     const g = current() && $('#sres');
     if (!g) return;
-    g.querySelectorAll('.skel').forEach(e => e.remove());
-    g.insertAdjacentHTML('beforeend', items.map((c, i) => card(c, shown + i)).join('') + (--left ? skel(4) : ''));
-    shown += items.length;
-    if (!left && !shown) g.outerHTML = grid([]); // "nothing here" only once every section came back empty
+    items.forEach(c => found.push({ c, sec, s: Math.round(Math.max(closeness(q, c.title), c.alt ? closeness(q, c.alt) : 0) * 10), at: found.length }));
+    found.sort((a, b) => b.s - a.s || a.sec - b.sec || a.at - b.at);
+    const an = found.filter(x => !x.sec).map(x => x.c), shown = found.filter(x => x.sec !== 1 || !animeFilm(an, x.c));
+    if (!--left && !shown.length) return g.outerHTML = grid([]); // "nothing here" only once every section came back empty
+    if (g.querySelector('.card:not(.skel)')) g.classList.add('settled'); // drawn again as more come: the cards already there don't rise in again
+    g.innerHTML = shown.map((x, i) => card(x.c, i)).join('') + (left ? skel(4) : '');
   };
   const anime = wants('anime') ? animeP() : Promise.resolve([]);
-  if (wants('anime')) anime.then(add);
-  // films: the same title as an anime film is listed once, under anime (moreResults); asked alongside it, not after
-  if (wants('cinema')) moreResults(null, { search: q }, anime, true).catch(() => []).then(add);
-  if (wants('manga')) moreResults({ search: q }, null, [], true).catch(() => []).then(add);
-  if (api.web && wants('novels')) novelsP(12).then(add);
+  if (wants('anime')) anime.then(add(0));
+  // films: shown without waiting for the anime search (slow when nothing matches: it tries every spelling); the same title as
+  // an anime film is listed once, under anime, by add
+  if (wants('cinema')) moreResults(null, { search: q }, [], true).catch(() => []).then(add(1));
+  if (wants('manga')) moreResults({ search: q }, null, [], true).catch(() => []).then(add(2));
+  if (api.web && wants('novels')) novelsP(12).then(add(3));
 }
 // manga and film matches, as rows (the search page, and the filter page). mq: a manga browse query (MangaSwat's terms; and:
 // more genre ids each card must have), fq: films (see filmQuery in filter.js; { search } alone for the search page); either
 // null to leave that section out. egydead's anime films are already dropped by category; this also drops one it filed
 // elsewhere when witanime listed the same film (same title, same year). asGrid: the cards of both, unsectioned (the search)
+const animeFilm = (anime, c) => anime.some(w => w.type === 'movie' && similar(w.title, c.title) >= .75 && (!w.year || !c.year || w.year === c.year));
 async function moreResults(mq, fq, anime = [], asGrid) {
   mq ||= null; fq ||= null; // callers pass `false` for a section left out; `false?.filter` would throw
   const { and = [], ...api } = mq || {}, oq = mq && !and.length && olyQuery(new URLSearchParams(api));
@@ -1540,7 +1553,7 @@ async function moreResults(mq, fq, anime = [], asGrid) {
   const manga = mMerge([m?.filter(c => and.every(g => c.g?.includes(g))), tm]);
   let films = f.filter(c => (!fq.year || c.year === fq.year) && (!fq.type || (fq.type === 'TV') === /^\/cinema\/(serie|season|episode)\//.test(c.path))
     && (!fq.version || fq.version === 'both' || (fq.version === 'dub') === !!c.dub)
-    && !an.some(w => w.type === 'movie' && similar(w.title, c.title) >= .75 && (!w.year || !c.year || w.year === c.year)));
+    && !animeFilm(an, c));
   if (fq?.genres?.length || fq?.country) { // from each title's page (cached): the first 24 candidates
     films = films.slice(0, 24);
     const pages = await Promise.all(films.map(c => load('edMovie', edUrl(c.path.slice('/cinema/'.length))).catch(() => null)));
@@ -2624,7 +2637,7 @@ async function route(soft) {
   if (!soft) {
     heroState = null;
     const waitingView = view.firstElementChild; // the player can render before its servers finish: don't erase it while awaiting them
-    scrollTo(0, 0); spinnerT = setTimeout(() => { if (version === routeVersion && view.firstElementChild === waitingView) spinner(); }, 120);
+    scrollTo(0, 0); spinnerT = setTimeout(() => { if (version === routeVersion && view.firstElementChild === waitingView) spinner(!a || (['anime', 'manga', 'cinema', 'novels'].includes(a) && !rest.length)); }, 120);
   }
   view.classList.toggle('still', !!soft); // a redraw with fresher data: no entrance animations, no poster fade-in
   try {
@@ -2679,7 +2692,6 @@ addEventListener('hashchange', () => route()); // not `route` directly: the even
   if (Object.keys(ran).length) saveDownloads();
   applyLang();
   route(); // saved copies show instantly; scraper re-checks the site and redraws on changes
-  if (api.web && !store.prefs.syncTour) setTimeout(() => { if ($('.sheet-wrap, .tour-wrap')) return; store.prefs.syncTour = 1; persist('prefs'); syncTour(); }, 1500); // a first visit: once, after the home has drawn (not over a scanned link's sheet)
   pumpDownloads(); // what was still queued from last time
   const s = await checkStorage();
   if (s && !s.granted && !store.prefs.storageAsked) return storageSheet(); // one sheet at a time: the update asks next launch

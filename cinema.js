@@ -361,7 +361,15 @@ const seasonNo = title => { const w = title.replace(/[أإآ]/g, 'ا').match(/ا
 const edSearch = q => Promise.all([load('edList', edFind(q, true)).catch(() => ({ items: [] })), load('edList', edFind(q))]).then(([s, e]) => {
   const show = c => edShowKey(c) || c.path, first = new Map(s.items.map((c, i) => [show(c), i]).reverse());
   const seasons = [...s.items].sort((a, b) => first.get(show(a)) - first.get(show(b)) || seasonNo(a.title) - seasonNo(b.title)), have = new Set(seasons.map(show));
-  return dubbed([...seasons, ...e.items.filter(c => !have.has(show(c)))]);
+  // one card per show, not one per season (six "The Sopranos" cards): the season watched last, else the first. its page
+  // has the others (cinemaTitle finds them by the show's name)
+  const shows = new Map();
+  for (const c of [...seasons, ...e.items.filter(c => !have.has(show(c)))]) shows.set(show(c), [...shows.get(show(c)) || [], c]);
+  return dubbed([...shows.values()].map(g => {
+    if (g.length < 2 || !g.every(c => /^\/cinema\/(serie|season)\//.test(c.path))) return g; // a show's seasons only: its episodes stay apart
+    const pick = [...g].sort((a, b) => (store.history[b.path]?.at || 0) - (store.history[a.path]?.at || 0))[0];
+    return [{ ...pick, title: edShowKey(pick), badge: t('nSeasons', g.length) }];
+  }).flat());
 });
 
 async function cinemaRoute(rest, force) {
@@ -447,6 +455,9 @@ async function cinemaTitle(slug, force) {
     <section class="section" id="title-cast" hidden></section>
     ${row(t('moreLike'), dubbed(m.related))}</div>`;
   wireDetTabs();
+  // a season chip: the same show, so its episodes stay open (the tab is kept per address), and back leaves the show rather
+  // than stepping through every season looked at
+  view.querySelectorAll('[data-pane="eps"] .fchip').forEach(a => a.onclick = e => { e.preventDefault(); detTab = [new URL(a.href).hash, 'eps']; location.replace(a.href); });
   CastInfo.mount($('#title-cast'), [m.title], slug.includes('/') ? 'series' : 'cinema', slug.includes('/') ? '' : m.year, slug);
   if (slug.includes('/')) $('#grf').onclick = () => ratingsSheet([m.title], m.imdbId, false); // a series: a film has no episodes to rate
   $('#fav').onclick = e => { const on = toggleList({ path, title: m.title, poster: m.poster, type: 'cinema' }); e.currentTarget.innerHTML = on ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList'); };

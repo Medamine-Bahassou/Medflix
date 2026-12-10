@@ -17,7 +17,9 @@ async function firstSections(tasks) {
   // all requests handle rejection, including when the last visit already supplied usable rows.
   const ready = Promise.any(requests);
   ready.catch(() => {});
-  if (!values.some(Boolean)) await ready;
+  // nothing from this visit yet: wait for every section that comes quickly (the saved pages answer in milliseconds), up to
+  // 1.5s after the first, and draw once. drawn at the first answer, the page was rebuilt (and its rows reordered) as each came in
+  if (!values.some(Boolean)) { await Promise.race([Promise.allSettled(requests), ready.then(() => new Promise(r => setTimeout(r, 1500)), () => {})]); await ready; } // every one failed: the error
   shown = true;
   return [...values];
 }

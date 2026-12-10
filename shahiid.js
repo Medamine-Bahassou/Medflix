@@ -274,10 +274,21 @@ if (window.api?.web) (() => {
       return hit && { ...hit, ep: m.ep, badge: 'EP ' + m.ep, type: 'episode', path: hit.path.replace(/^\/anime\//, '/watch/') + '/' + m.ep, showPath: hit.path };
     }))).filter(Boolean);
   };
+  // AnimeWitcher's list as a page is kept: the last one (saved in this browser) at once, the newest asked behind it, a change
+  // redrawn. waited for on every visit, it held the whole home ~2s even with every page saved
+  let awSaved;
+  const awRecent = () => {
+    if (!api.awRecent) return Promise.resolve([]); // not the website: nothing saved to read either
+    const fresh = Promise.resolve(api.awRecent()).then(l => l || []);
+    return (awSaved ||= api.get('awRecent').catch(() => null)).then(old => {
+      fresh.then(l => { if (!l.length || JSON.stringify(l) === JSON.stringify(old)) return; awSaved = Promise.resolve(l); api.set('awRecent', l); if (old) scraper.changed(); }, () => {});
+      return old || fresh;
+    });
+  };
   let shown = []; // the shows of the latest list's pages so far: a show posted twice in a row is on the next page too
   Object.assign(scraper, {
     async newEpisodes(page, force) {
-      const more = page > 1 ? [] : [api.awRecent?.(), load('a4uEps', A4U + '/', force).then(d => d.items)].map(p => Promise.resolve(p).then(l => l || [], e => (console.error(e), []))); // AnimeWitcher's first: newest first
+      const more = page > 1 ? [] : [awRecent(), load('a4uEps', A4U + '/', force).then(d => d.items)].map(p => Promise.resolve(p).then(l => l || [], e => (console.error(e), []))); // AnimeWitcher's first: newest first
       const [a, b] = await Promise.allSettled([load('shList', `${SH}/episodes/${page > 1 ? `page/${page}/` : ''}`, force), r.newEpisodes(page, force)]);
       if (a.status === 'rejected' && b.status === 'rejected') throw a.reason;
       if (a.status === 'rejected') console.error(a.reason);

@@ -6,6 +6,7 @@ const source = fs.readFileSync('app.js', 'utf8').split('// ---------- search: wh
 function searchContext(fetch = async () => { throw new Error('offline'); }) {
   const ctx = { api: { fetch }, URLSearchParams };
   vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync('cinema.js', 'utf8').match(/^const edShowKey = .*$/m)[0] + '\nthis.edShowKey = edShowKey;', ctx);
   vm.runInContext(source + '\nthis.search = { fold, searchQuery, closeness, fuzzySearch };', ctx);
   return ctx.search;
 }
@@ -55,6 +56,13 @@ test('a typo suggestion retries the corrected title against the source', async (
   const { fuzzySearch } = searchContext(async () => JSON.stringify({ data: [{ attributes: { canonicalTitle: 'Naruto', titles: { en: 'Naruto' } } }] }));
   const result = await fuzzySearch('naurto', 'anime', async q => q === 'Naruto' ? [{ path: '/naruto', title: 'Naruto' }] : []);
   assert.deepEqual(Array.from(result, c => c.path), ['/naruto']);
+});
+test('a show found by two spellings is one card: the grouped one over a season or an episode', async () => {
+  const { fuzzySearch } = searchContext();
+  const show = { path: '/cinema/serie/breaking-bad-s1', title: 'Breaking Bad', badge: '5 seasons' };
+  const ep = { path: '/cinema/episode/breaking-bad-s5-e16', title: 'Breaking Bad الموسم الخامس', badge: 'الحلقة 16' };
+  const result = await fuzzySearch('breaking bad', 'film', async q => q === 'breaking bad' ? [ep] : [show]);
+  assert.equal(result.map(c => c.path).join(), show.path);
 });
 test('slow older searches cannot overwrite the newest results', async () => {
   const page = fs.readFileSync('app.js', 'utf8').split('let searchRun =')[1].split('// manga and film matches, as rows')[0];
