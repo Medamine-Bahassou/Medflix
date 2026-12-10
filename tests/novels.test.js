@@ -8,9 +8,9 @@ function setup(load) {
     store:{novels:{},novelSeen:{},prefs:{}},t:(k,n)=>k+(n===undefined?'':':'+n),esc:s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),
     view:{innerHTML:''},grid:cs=>'<div class="grid">'+cs.map(c=>c.title).join('')+'</div>',row:()=>'',card:c=>c.title,
     NovelReader:{mount:()=>null},detHead:()=>'',wireDetTabs(){},picks:null,pagePress:null,selBtn:()=>'',selBar:()=>'',selectable:()=>()=>{},pageRefresh:null,CHEVRON:'',openMenu:()=>{},closeMenu:()=>{},pickSheet:()=>{},heroPage:()=>{},chips:()=>'',inList:()=>false,toggleList:()=>{},ICON:{back:'',search:'',x:'',sort:'',novel:'',plus:'',check:''},toast:()=>{},persist:k=>writes.push(k),requestAnimationFrame:f=>f(),scrollTo:()=>{},
-    document:{documentElement:{scrollHeight:2000}},innerHeight:1000,scrollY:0,clearTimeout,setTimeout,
+    skel:()=>'',IntersectionObserver:class{observe(){}unobserve(){}disconnect(){}},document:{documentElement:{scrollHeight:2000}},innerHeight:1000,scrollY:0,clearTimeout,setTimeout,
     addEventListener:(k,f)=>events[k]=f,removeEventListener:(k,f)=>{if(events[k]===f)delete events[k];},
-    $:sel=>{if(!nodes.has(sel))nodes.set(sel,{style:{setProperty(){}},dataset:{},isConnected:true,insertAdjacentHTML(_,html){this.html=(this.html||'')+html;}});return nodes.get(sel);},nodes,events,writes};
+    $:sel=>{if(!nodes.has(sel))nodes.set(sel,{style:{setProperty(){}},dataset:{},children:[],isConnected:true,insertAdjacentHTML(_,html){this.html=(this.html||'')+html;}});return nodes.get(sel);},nodes,events,writes};
   vm.createContext(ctx);vm.runInContext(fs.readFileSync('manga.js','utf8').split('// Optional provider')[0],ctx);ctx.scraper={changed:()=>{}};vm.runInContext(fs.readFileSync('novels.js','utf8'),ctx);return ctx;
 }
 test('novel catalogue uses Arabic search and sort and appends cursor results without duplicates',async()=>{
@@ -101,7 +101,7 @@ test('main home includes novel progress with mixed history and resumes the saved
  const c=setup(async()=>{}),app=fs.readFileSync('app.js','utf8');
  Object.assign(c.store,{history:{film:{slug:'film',show:'/cinema/film',title:'Film',at:30}},manga:{comic:{id:'comic',chapterId:'ch',n:2,at:10}},list:{'/novels/series/book':{poster:'cover.webp'}}});
  c.store.novels.book={id:'book',slug:'chapter 3',title:'Book',n:3,progress:.4,at:20};
- Object.assign(c,{edHref:s=>'#/cinema/'+s,chNum:n=>n,animeHero:()=>[],animeRows:()=>'',mMerge:()=>[],dubbed:x=>x,eCat:id=>id,eCatName:c=>c});
+ Object.assign(c,{wants:()=>true,edHref:s=>'#/cinema/'+s,chNum:n=>n,animeHero:()=>[],animeRows:()=>'',mMerge:()=>[],dubbed:x=>x,eCat:id=>id,eCatName:c=>c});
  vm.runInContext(app.slice(app.indexOf('function continued('),app.indexOf('// a page under a cover slider')),c);
  vm.runInContext(app.slice(app.indexOf('function resumeOf('),app.indexOf('function askOrGo(')),c);
  vm.runInContext(app.slice(app.indexOf('const isTop ='),app.indexOf('// Home:')),c);

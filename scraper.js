@@ -333,7 +333,7 @@ async function anime4up(title, alt, ep, movie) {
 // ---------- kitsu: episodes' names and stills (witanime lists numbers only) ----------
 const KITSU = 'https://kitsu.io/api/edge';
 const foldName = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-parsers.kitsuFind = j => (j.data || []).map(a => ({ id: a.id, names: [a.attributes.canonicalTitle, ...Object.values(a.attributes.titles || {})].filter(Boolean).map(fold) }));
+parsers.kitsuFind = j => (j.data || []).map(a => ({ id: a.id, names: [a.attributes.canonicalTitle, ...Object.values(a.attributes.titles || {})].filter(Boolean).map(foldName) }));
 parsers.kitsuEps = j => ({ count: j.meta?.count || 0, eps: (j.data || []).map(({ attributes: a }) =>
   ({ n: String(a.number), name: a.canonicalTitle || a.titles?.en_us || a.titles?.en || a.titles?.en_jp || '', thumb: a.thumbnail?.original || '' })) });
 // a show on kitsu by one of its names (only an exact one: a near miss is often another season)

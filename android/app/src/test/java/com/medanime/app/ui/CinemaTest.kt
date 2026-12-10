@@ -19,4 +19,16 @@ class CinemaTest {
         assertTrue("backup servers", w.servers.any { it.backup })
         assertTrue("every quality", w.servers.filter { !it.backup }.map { it.quality }.toSet().containsAll(listOf("480", "720", "1080")))
     }
+
+    @Test
+    fun sopranos() = runBlocking { // an old series whose own site has only myseed and a dead host: wecima's arabic copy and the free players fill it
+        Pages.dir = kotlin.io.path.createTempDirectory().toFile()
+        val slug = Cinema.slugOf("https://m.myseed.tv/مسلسل-the-sopranos-الموسم-الاول-الحلقة-1-الاولى/")
+        val m = Cinema.movie(slug)
+        val w = Cinema.watch(m, slug)
+        println(m.title)
+        w.servers.forEach { println("  ${if (it.backup) "backup" else "own   "} ${it.label} ${it.url.take(70)}") }
+        assertTrue("wecima's copy", w.servers.any { it.label == "morencius" || it.label == "streamtape" })
+        assertTrue("free players for S1E1", w.servers.any { it.url == "https://vidfast.pro/tv/tt0141842/1/1" })
+    }
 }

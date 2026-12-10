@@ -199,7 +199,7 @@ object Cinema {
             "byse" in it -> "byse"
             Regex("^vidaraa?$").matches(it) -> "vidara"
             it == "vkvideo" -> "vk"
-            Regex("^(d0+d|ds2play|playmogo|doodstream)$").matches(it) -> "dood"
+            Regex("^(d[0o]+d|ds2play|playmogo|doodstream)$").matches(it) -> "dood"
             else -> it
         }
     }
@@ -244,11 +244,16 @@ object Cinema {
      */
     suspend fun watch(m: Movie, slug: String): Watch = kotlinx.coroutines.supervisorScope { // a backup site failing mustn't take the others' links with it
         val mine = async { runCatching { seed(m.origin, pathOf(slug)) } }
-        val more = (if (slug.contains('/')) emptyList() else listOf(async { egy(m) }, async { mc(m) }, async { wc(m) })).plus(async { free(m, slug) })
+        val more = (if (slug.contains('/')) emptyList() else listOf(async { egy(m) }, async { mc(m) })).plus(listOf(async { wc(m, slug) }, async { free(m, slug) }))
             .map { d -> runCatching { d.await() }.onFailure { android.util.Log.w("medflix", "backup", it) }.getOrNull() }.filterNotNull()
         val own = mine.await().getOrElse { if (more.none { it.servers.isNotEmpty() }) throw it else Watch(emptyList(), emptyList()) }
         fun fresh(have: List<Link>, add: List<Link>) = HashSet(have.map { it.label }).let { seen -> add.filter { seen.add(it.label) } }
-        Watch(own.servers + fresh(own.servers, more.flatMap { it.servers }), own.downloads + fresh(own.downloads, more.flatMap { it.downloads }))
+        // ok.ru answers 200 for a video it took down, its notice in the page ("blocked for copyright"): not offered, or the player waits it out (web.js probe)
+        // (dropped before the de-duplication: a dead copy mustn't hide another site's live one)
+        val gone = (own.servers + more.flatMap { it.servers }).filter { host(it.url) == "ok" }
+            .map { l -> async { l.url.takeIf { u -> runCatching { "vp_video_stub_txt" in get(u) }.getOrDefault(false) } } }.mapNotNull { it.await() }.toSet()
+        val mineLive = own.servers.filter { it.url !in gone }
+        Watch(mineLive + fresh(mineLive, more.flatMap { it.servers }.filter { it.url !in gone }), own.downloads + fresh(own.downloads, more.flatMap { it.downloads }))
     }
 
     /** an episode's (or film's) download links the app can fetch itself (its site's own file host), best quality first (cinema.js edDownloads) */
@@ -269,19 +274,25 @@ object Cinema {
 
     // free players by IMDb id, for any film or episode IMDb knows: the last backups (subtitles in English at best, and their own ads).
     // an episode's id is its series': the episode page has no IMDb link, so its English name is looked up ("The Sopranos الموسم السادس الحلقة 21")
+    // checked playing in a browser (12/2026), best first; vidsrc.me played neither a film nor an episode, vidnest no episode
     private val FREE = listOf( // [label, film, episode]
         listOf("vidfast", "https://vidfast.pro/movie/\$id", "https://vidfast.pro/tv/\$id/\$s/\$e"),
+        listOf("anyembed", "https://anyembed.xyz/embed/imdb-movie-\$id", "https://anyembed.xyz/embed/imdb-tv-\$id-\$s-\$e"),
         listOf("autoembed", "https://autoembed.me/movie/imdb/\$id", "https://autoembed.me/tv/imdb/\$id-\$s-\$e"),
-        listOf("vidsrcme", "https://vidsrc.me/embed/movie?imdb=\$id", "https://vidsrc.me/embed/tv?imdb=\$id&season=\$s&episode=\$e"),
         listOf("vidrock", "https://vidrock.net/movie/\$id", "https://vidrock.net/tv/\$id/\$s/\$e"),
-        listOf("vidnest", "https://vidnest.fun/movie/\$id", "https://vidnest.fun/tv/\$id/\$s/\$e"),
-        listOf("2embed", "https://www.2embed.cc/embed/\$id", "https://www.2embed.cc/embedtv/\$id&s=\$s&e=\$e"))
+        listOf("2embed", "https://www.2embed.cc/embed/\$id", "https://www.2embed.cc/embedtv/\$id&s=\$s&e=\$e"),
+        listOf("vidsrcsu", "https://vidsrc.su/embed/movie/\$id", "https://vidsrc.su/embed/tv/\$id/\$s/\$e"),
+        listOf("vidnest", "https://vidnest.fun/movie/\$id", "https://vidnest.fun/tv/\$id/\$s/\$e"))
+    /** "The Sopranos الموسم الاول الحلقة 1 الاولى" -> ("the sopranos", 1, "1"); season 0: past "العاشر" (AR_NTH's last) (cinema.js epOf) */
+    private fun epOf(title: String) = Regex("^(.+?)(?:\\s+الموسم\\s+(\\S+))?\\s+الحلقة\\s+(\\d+)").find(title.replace(Regex("[أإآ]"), "ا"))?.groupValues?.let {
+        Triple(key(it[1]), if (it[2].isEmpty()) 1 else it[2].toIntOrNull() ?: (Witanime.AR_NTH.indexOf(it[2]) + 1), it[3])
+    }
     private suspend fun free(m: Movie, slug: String): Watch {
-        val ep = if (slug.contains('/')) Regex("^(.+?)(?:\\s+الموسم\\s+(\\S+))?\\s+الحلقة\\s+(\\d+)").find(m.title.replace(Regex("[أإآ]"), "ا"))?.groupValues else null
-        val s = ep?.let { if (it[2].isEmpty()) 1 else it[2].toIntOrNull() ?: (Witanime.AR_NTH.indexOf(it[2]) + 1) } ?: 0
-        val name = key(ep?.get(1) ?: m.title)
+        val ep = if (slug.contains('/')) epOf(m.title) else null
+        val s = ep?.second ?: 0
+        val name = ep?.first ?: key(m.title)
         var tt = if (ep == null) m.imdbId else ""
-        if (tt.isEmpty() && (!slug.contains('/') || s > 0)) { // past "العاشر" (AR_NTH's last), the season isn't known
+        if (tt.isEmpty() && (!slug.contains('/') || s > 0)) { // the season not known: none
             val d = JSONObject(get("https://v3.sg.media-imdb.com/suggestion/x/${URLEncoder.encode(name, "UTF-8").replace("+", "%20")}.json")).optJSONArray("d")
             val hits = (0 until (d?.length() ?: 0)).map { d!!.getJSONObject(it) }.filter { h ->
                 h.optString("id").matches(Regex("tt\\d+")) && key(h.optString("l")) == name && h.optString("qid").matches(Regex(if (ep != null) "tv(Series|MiniSeries)" else "movie|tvMovie"))
@@ -290,7 +301,7 @@ object Cinema {
             tt = hits.singleOrNull()?.optString("id") ?: "" // two of that name: none, rather than the wrong one
         }
         if (tt.isEmpty()) return Watch(emptyList(), emptyList())
-        return Watch(FREE.map { (label, film, tv) -> Link(label, "", if (ep != null) tv.replace("\$id", tt).replace("\$s", "$s").replace("\$e", ep[3]) else film.replace("\$id", tt), true) }, emptyList())
+        return Watch(FREE.map { (label, film, tv) -> Link(label, "", if (ep != null) tv.replace("\$id", tt).replace("\$s", "$s").replace("\$e", ep.third) else film.replace("\$id", tt), true) }, emptyList())
     }
 
     // EgyDead (behind Cloudflare's check, passed in its page when it asks): its watch page is laid out like ArabSeed's.
@@ -314,9 +325,14 @@ object Cinema {
     }
     // WeCima: Cloudflare lets a request through when it names the site as its referrer; its pages are only read for links
     private const val WC = "https://wecima.diy"
-    private suspend fun wc(m: Movie): Watch {
+    // a series' episode too ("مسلسل The Sopranos الموسم الاول الحلقة 1 مترجمة"): the same show, season and number, searched by
+    // the title up to the number (its site's own words for the season)
+    private suspend fun wc(m: Movie, slug: String): Watch {
         val ref = mapOf("Referer" to "$WC/")
-        val hit = parse(get("$WC/?s=" + URLEncoder.encode(m.title, "UTF-8"), headers = ref), WC).select(".GridItem a[href][title]").find { sameFilm(m, it.attr("title")) }
+        val ep = if (slug.contains('/')) epOf(m.title)?.takeIf { it.second > 0 } ?: return Watch(emptyList(), emptyList()) else null
+        fun same(t: String) = epOf(edTitle(t).first).let { e -> e != null && e.first == ep!!.first && e.second == ep.second && e.third.toInt() == ep.third.toInt() } && ("مدبلج" in t) == m.dub
+        val q = if (ep != null) Regex("^.+?الحلقة\\s+\\d+").find(m.title)!!.value else m.title
+        val hit = parse(get("$WC/?s=" + URLEncoder.encode(q, "UTF-8"), headers = ref), WC).select(".GridItem a[href][title]").find { if (ep != null) same(it.attr("title")) else sameFilm(m, it.attr("title")) }
             ?: return Watch(emptyList(), emptyList())
         val doc = parse(get(hit.attr("href"), headers = ref), WC)
         return Watch(backups(doc.select("li[data-watch]").map { it.attr("data-watch") }),

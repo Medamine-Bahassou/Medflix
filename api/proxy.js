@@ -10,7 +10,8 @@ const { fetch: exitFetch, ProxyAgent } = require('undici');
 const SITES = ['novltime.com', 'witanime.site', 'shahiid-anime.net', 'ww3.okanime.xyz', 'animee4up.com', 'appswat.com', 'animeschedule.net', 'cima.my-cima.net', 'olympustaff.com',
   'sparkmanga.net', 'manga-starz.net', 'graphql.anilist.co', 'api.tvmaze.com', 'api.jikan.moe', 'www.wikidata.org', 'kitsu.io', 'v3.sg.media-imdb.com', 'www.imdb.com',
   'caching.graphql.imdb.com', 'api.aniskip.com', 'myanimelist.net', 'www.rottentomatoes.com', 'backend.metacritic.com', 'www.animefillerlist.com',
-  'vidara.to', 'vidaraa.cc']; // vidara: a film's embed asked whether it's still queued for encoding (cinema.js seedWatch)
+  'vidara.to', 'vidaraa.cc', // vidara: a film's embed asked whether it's still queued for encoding (cinema.js seedWatch)
+  'ok.ru', 'www.ok.ru']; // ok.ru: its embed page read for a taken-down video's notice (web.js probe)
 const HOPPERS = /(^|\.)(egydead|myseed|arabseed|ristoanime|wecima|animerco|animee?4up)\.[a-z]+$/; // sites that hop TLDs or subdomains
 const STREAMS = /^(voe\.sx|[a-z]*byse[a-z]*\.com|(?:www\.)?vidmoly\.(?:org|to|net|me))$/; // byse's domains change: bysezejataos.com and the like; vidmoly hops TLDs too
 const allowed = u => u.protocol === 'https:' && (SITES.includes(u.hostname) || HOPPERS.test(u.hostname)

@@ -42,6 +42,7 @@ import androidx.compose.ui.window.PopupProperties
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -139,9 +140,9 @@ fun PlayerScreen(epPath: String, nav: Nav) {
         val isMovie = epPath.startsWith("/watch/movie/")
         try {
             extra = kotlinx.coroutines.coroutineScope {
-                val a4u = kotlinx.coroutines.async { try { Witanime.anime4up(dd.title, dd.alt, ep, isMovie) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() } }
-                val aw = kotlinx.coroutines.async { if (isMovie) emptyList() else try { AnimeWitcher.sources(dd.title, dd.alt, ep) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() } }
-                val ra = kotlinx.coroutines.async { if (isMovie) emptyList() else try { Witanime.ristoanime(dd.title, dd.alt, ep) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() } }
+                val a4u = async { try { Witanime.anime4up(dd.title, dd.alt, ep, isMovie) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() } }
+                val aw = async { if (isMovie) emptyList() else try { AnimeWitcher.sources(dd.title, dd.alt, ep) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() } }
+                val ra = async { if (isMovie) emptyList() else try { Witanime.ristoanime(dd.title, dd.alt, ep) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() } }
                 a4u.await() + aw.await().sortedBy { Witanime.QUALITY.indexOf(it.quality) }.distinctBy { it.label } + ra.await()
             }
         } catch (e: CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("medflix", "backups", e) }

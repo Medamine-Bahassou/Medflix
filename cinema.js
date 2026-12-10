@@ -144,7 +144,7 @@ const GOOD_HOSTS = ['myseed', 'vidara', 'vidmoly', 'voe', 'byse', 'earnvids', 'd
 // old films still list these long-gone hosts first. upstream.to's certificate is gone; m.arabseed.me's embed-x.html sends to some film page
 const DEAD_HOSTS = /(^|\.)(openload|oload|verystream|gounlimited|clipwatching|watchvideo|mystream|uptostream|streamango|rapidvideo|vidlox|vidoza|upstream)\.|^m\.arabseed\./;
 const LAST_HOSTS = new Set(['uqload', 'dood', 'playmogo', 'hgcloud', 'lulustream', 'luluvdo', 'mixdrop', 'm1xdrop']); // heavy popup ads: listed last and never picked by default
-const normHost = h => { h = String(h || '').toLowerCase(); return /byse/.test(h) ? 'byse' : /^vidaraa?$/.test(h) ? 'vidara' : h === 'vkvideo' ? 'vk' : /^(d0+d|ds2play|playmogo|doodstream)$/.test(h) ? 'dood' : h; };
+const normHost = h => { h = String(h || '').toLowerCase(); return /byse/.test(h) ? 'byse' : /^vidaraa?$/.test(h) ? 'vidara' : h === 'vkvideo' ? 'vk' : /^(d[0o]+d|ds2play|playmogo|doodstream)$/.test(h) ? 'dood' : h; };
 const hostRank = h => LAST_HOSTS.has(normHost(h)) ? 100 : (r => r < 0 ? 99 : r)(GOOD_HOSTS.indexOf(normHost(h)));
 const hostName = u => { try { return normHost(new URL(u).hostname.replace(/^www\./, '').split('.')[0]); } catch { return ''; } };
 const b64Url = s => { try { return atob(s.replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; } };
@@ -267,8 +267,13 @@ async function mcWatch(m) {
   };
 }
 
-async function wcWatch(m) {
-  const hit = (await wcSearch(m.title)).find(r => sameFilm(m, r.title));
+// a series' episode too ("مسلسل The Sopranos الموسم الاول الحلقة 1 مترجمة"): the same show, season and number, searched by
+// the title up to the number (its site's own words for the season)
+async function wcWatch(m, slug) {
+  const ep = slug.includes('/') && epOf(m.title);
+  if (slug.includes('/') && !ep?.s) return { servers: [], downloads: [] };
+  const same = r => (e => e && e.name === ep.name && e.s === ep.s && +e.e === +ep.e && /مدبلج/.test(r.title) === !!m.dub)(epOf(edTitle(r.title).title));
+  const hit = (await wcSearch(ep ? m.title.match(/^.+?الحلقة\s+\d+/)[0] : m.title)).find(r => ep ? same(r) : sameFilm(m, r.title));
   if (!hit) return { servers: [], downloads: [] };
   const l = await wcLinks(hit.url);
   return { servers: l.servers.map(backupServer('')).sort((a, b) => hostRank(a.label) - hostRank(b.label)), // its own player sends no referrer
@@ -290,32 +295,37 @@ async function egyWatch(m) {
 
 // free players by IMDb id, for any film or episode IMDb knows: the last backups (subtitles in English at best, and their own ads).
 // an episode's id is its series': the episode page has no IMDb link, so its English name is looked up ("The Sopranos الموسم السادس الحلقة 21")
+// checked playing in a browser (12/2026), best first; vidsrc.me played neither a film nor an episode, vidnest no episode
 const FREE = [ // [label, film, episode]
   ['vidfast', 'https://vidfast.pro/movie/$id', 'https://vidfast.pro/tv/$id/$s/$e'],
+  ['anyembed', 'https://anyembed.xyz/embed/imdb-movie-$id', 'https://anyembed.xyz/embed/imdb-tv-$id-$s-$e'],
   ['autoembed', 'https://autoembed.me/movie/imdb/$id', 'https://autoembed.me/tv/imdb/$id-$s-$e'],
-  ['vidsrcme', 'https://vidsrc.me/embed/movie?imdb=$id', 'https://vidsrc.me/embed/tv?imdb=$id&season=$s&episode=$e'],
   ['vidrock', 'https://vidrock.net/movie/$id', 'https://vidrock.net/tv/$id/$s/$e'],
-  ['vidnest', 'https://vidnest.fun/movie/$id', 'https://vidnest.fun/tv/$id/$s/$e'],
   ['2embed', 'https://www.2embed.cc/embed/$id', 'https://www.2embed.cc/embedtv/$id&s=$s&e=$e'],
+  ['vidsrcsu', 'https://vidsrc.su/embed/movie/$id', 'https://vidsrc.su/embed/tv/$id/$s/$e'],
+  ['vidnest', 'https://vidnest.fun/movie/$id', 'https://vidnest.fun/tv/$id/$s/$e'],
 ];
+// "The Sopranos الموسم الاول الحلقة 1 الاولى" -> { name: 'the sopranos', s: 1, e: '1' } (s 0: past "العاشر", AR_NTH's last)
+const epOf = title => (e => e && { name: mcKey(e[1]), s: e[2] ? +e[2] || AR_NTH.indexOf(e[2]) + 1 : 1, e: e[3] })(title.replace(/[أإآ]/g, 'ا').match(/^(.+?)(?:\s+الموسم\s+(\S+))?\s+الحلقة\s+(\d+)/));
 async function freeWatch(m, slug) {
-  const ep = slug.includes('/') && m.title.replace(/[أإآ]/g, 'ا').match(/^(.+?)(?:\s+الموسم\s+(\S+))?\s+الحلقة\s+(\d+)/);
-  const s = ep && (ep[2] ? +ep[2] || AR_NTH.indexOf(ep[2]) + 1 : 1), name = mcKey(ep ? ep[1] : m.title);
+  const ep = slug.includes('/') && epOf(m.title), s = ep?.s, name = ep ? ep.name : mcKey(m.title);
   let tt = !ep && m.imdbId;
-  if (!tt && (!slug.includes('/') || s)) { // past "العاشر" (AR_NTH's last), the season isn't known
+  if (!tt && (!slug.includes('/') || s)) { // the season not known: none
     const hits = (JSON.parse(await api.fetch(`https://v3.sg.media-imdb.com/suggestion/x/${encodeURIComponent(name)}.json`)).d || [])
       .filter(h => /^tt\d+$/.test(h.id) && mcKey(h.l) === name && (ep ? /^tv(Series|MiniSeries)$/ : /^(movie|tvMovie)$/).test(h.qid) && (ep || !m.year || String(h.y) === m.year));
     tt = hits.length === 1 && hits[0].id; // two of that name: none, rather than the wrong one
   }
-  return { servers: tt ? FREE.map(([label, film, tv]) => ({ label, quality: '', url: ep ? tv.replace('$id', tt).replace('$s', s).replace('$e', ep[3]) : film.replace('$id', tt), ref: '', backup: true })) : [], downloads: [] };
+  return { servers: tt ? FREE.map(([label, film, tv]) => ({ label, quality: '', url: ep ? tv.replace('$id', tt).replace('$s', s).replace('$e', ep.e) : film.replace('$id', tt), ref: '', backup: true })) : [], downloads: [] };
 }
 
-// all four sites' links (remembered by edWatchSoon): a host already listed is not offered again by a later site
+// every site's links (remembered by edWatchSoon): a host already listed is not offered again by a later site
 // early: handed the site's own links first, which the player shows while the other sites are still being asked
 async function edWatch(m, slug, early) {
   const mine = seedWatch(m, slug);
   early?.(mine);
-  const [a, ...b] = await Promise.allSettled([mine, ...(slug.includes('/') ? [] : [egyWatch(m), mcWatch(m), wcWatch(m)]), freeWatch(m, slug)]);
+  // an episode asked ahead (from its season's page, or the one before) comes with that page's title: the backups need its own (its number)
+  const self = slug.includes('/') ? load('edMovie', edUrl(slug)) : Promise.resolve(m);
+  const [a, ...b] = await Promise.allSettled([mine, ...(slug.includes('/') ? [] : [egyWatch(m), mcWatch(m)]), self.then(e => wcWatch(e, slug)), self.then(e => freeWatch(e, slug))]);
   b.forEach(r => r.reason && console.error(r.reason));
   const own = a.value || { servers: [], downloads: [] }, more = b.map(r => r.value).filter(Boolean);
   if (a.reason && !more.some(x => x.servers.length)) throw a.reason;

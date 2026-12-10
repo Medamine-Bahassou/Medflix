@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 function credits(answer, primary = false, pages = {}) {
   const calls = [];
-  const ctx = { URLSearchParams, edMovieOf: async slug => pages[slug], api: { fetch: async (url, form) => { if (url.includes("graphql.anilist.co") && !primary) return JSON.stringify({ data: { Media: null } }); calls.push(url); return JSON.stringify(await answer(new URL(url), form)); } } };
+  const ctx = { URLSearchParams, edMovieOf: async slug => pages[slug], scraper: { remember: (key, task) => task() }, api: { fetch: async (url, form) => { if (url.includes("graphql.anilist.co") && !primary) return JSON.stringify({ data: { Media: null } }); calls.push(url); return JSON.stringify(await answer(new URL(url), form)); } } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync('cast-info.js', 'utf8') + '\nthis.credits = CastInfo;', ctx);
   return { ...ctx.credits, calls };
@@ -115,7 +115,7 @@ function castPageContext() {
     show(targets = [...this.targets]) { this.callback(targets.map(target => ({ target, isIntersecting: true }))); }
   }
   const root = { isConnected: true, innerHTML: '', addEventListener() {}, querySelectorAll: () => nodes.images, querySelector: sel => ({ input: nodes.input, '.cast-grid': nodes.grid, '[role=status]': nodes.status, '.cast-source': nodes.source, '.cast-more': nodes.more, '.cast-search-toggle': nodes.toggle })[sel] };
-  const ctx = { URLSearchParams, IntersectionObserver: Observer, setTimeout, clearTimeout, location: { hash: '#/title/anime/naruto/' }, ICON: { next: '→', back: '←' }, t: k => k,
+  const ctx = { URLSearchParams, scraper: { remember: (key, task) => task() }, IntersectionObserver: Observer, setTimeout, clearTimeout, location: { hash: '#/title/anime/naruto/' }, ICON: { next: '→', back: '←' }, t: k => k,
     esc: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), img: s => s,
     document: { createElement: () => root }, view: { replaceChildren: el => assert.equal(el, root) },
     api: { fetch: async () => JSON.stringify({ data: { Media: { id: 1, title: { english: 'Naruto' }, characters: { pageInfo: { hasNextPage: false }, edges: Array.from({ length: 30 }, (_, i) => ({ node: { id: i, name: { full: 'Character ' + i }, image: { large: 'photo' } }, voiceActors: [{ name: { full: 'Actor ' + i } }] })) } } } }) } };
