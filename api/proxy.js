@@ -50,7 +50,8 @@ module.exports = async (req, res) => {
     headers: { 'User-Agent': UA, 'Accept-Language': 'ar,en;q=0.8', 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Dest': 'empty', ...headers, ...(ip && { 'X-Forwarded-For': ip }) } });
   try {
     let r = await send(exit && viaExit.has(u.hostname));
-    if (exit && r.headers.get('cf-mitigated') && !viaExit.has(u.hostname)) { viaExit.add(u.hostname); r.body?.cancel(); r = await send(true); }
+    // wecima's own server (nginx, not Cloudflare) answers Vercel's addresses with a bare 403: the exit too
+    if (exit && (r.headers.get('cf-mitigated') || r.status === 403 && /(^|\.)wecima\./.test(u.hostname)) && !viaExit.has(u.hostname)) { viaExit.add(u.hostname); r.body?.cancel(); r = await send(true); }
     let data = '';
     if (stopAt) { // witanime's episode page (~3MB): only its <head> is needed, read up to the token and stop
       const reader = r.body.getReader(), dec = new TextDecoder(), re = new RegExp(stopAt);
