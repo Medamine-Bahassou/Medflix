@@ -326,7 +326,7 @@ async function edWatch(m, slug, early) {
   // an episode asked ahead (from its season's page, or the one before) comes with that page's title: the backups need its own (its number)
   const self = slug.includes('/') ? load('edMovie', edUrl(slug)) : Promise.resolve(m);
   const [a, ...b] = await Promise.allSettled([mine, ...(slug.includes('/') ? [] : [egyWatch(m), mcWatch(m)]), self.then(e => wcWatch(e, slug)), self.then(e => freeWatch(e, slug))]);
-  b.forEach(r => r.reason && console.error(r.reason));
+  b.forEach(r => r.reason && console.warn('backup site:', r.reason.message)); // a backup site refusing (the website's, for some) is expected: no error
   const own = a.value || { servers: [], downloads: [] }, more = b.map(r => r.value).filter(Boolean);
   if (a.reason && !more.some(x => x.servers.length)) throw a.reason;
   const fresh = list => (have => x => !have.has(x.label) && have.add(x.label))(new Set(list.map(x => x.label)));
