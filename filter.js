@@ -120,25 +120,40 @@ const CHEVRON = ICON.caretDown.replace('class="ph', 'class="chev ph');
 const CHECK = ICON.check.replace('class="ph', 'class="ck ph');
 const FIELDS = ['sort', 'type', 'status', 'year', 'season', 'version', 'country', 'source'];
 
-// bottom sheet (a side drawer on desktop) used by the filter chips
+// bottom sheet (anchored popover under .fchip on desktop, side drawer otherwise)
 const closeSheet = () => {
   const w = document.querySelector('.sheet-wrap.open');
   if (!w) return false;
+  document.querySelectorAll('.fchip.open').forEach(b => b.classList.remove('open'));
   w.classList.remove('open');
-  setTimeout(() => w.remove(), 250);
+  setTimeout(() => w.remove(), w.classList.contains('pop-wrap') ? 160 : 250);
   return true;
 };
 
-// single-choice bottom sheet: opts = [[value, label]], onPick(value)
-function pickSheet(title, opts, cur, onPick) {
+// single-choice picker: anchored tactile popover under .fchip on desktop, bottom sheet on phones
+function pickSheet(title, opts, cur, onPick, anchor) {
   if (contextPoint) return contextMenu(title, opts, cur, onPick, contextPoint);
+  const chip = anchor || (typeof document !== 'undefined' && document.activeElement?.closest?.('.fchip'));
+  const pop = chip && typeof matchMedia === 'function' && matchMedia('(min-width: 761px)').matches && typeof chip.getBoundingClientRect === 'function';
   const w = document.createElement('div');
-  w.className = 'sheet-wrap';
-  w.innerHTML = `<div class="sheet">
-    <div class="sheet-head"><b>${esc(title)}</b><button class="sheet-x" type="button" aria-label="${t('close')}">${ICON.x}</button></div>
+  w.className = pop ? 'sheet-wrap pop-wrap' : 'sheet-wrap';
+  w.innerHTML = `<div class="sheet${pop ? ' pop' : ''}">
+    ${pop ? '' : `<div class="sheet-head"><b>${esc(title)}</b><button class="sheet-x" type="button" aria-label="${t('close')}">${ICON.x}</button></div>`}
     <div class="sheet-list">${opts.map(([v, label]) => `<button type="button" class="sheet-opt ${cur === v ? 'on' : ''}" data-v="${esc(v)}"><span>${esc(label)}</span>${CHECK}</button>`).join('')}</div>
   </div>`;
   view.append(w);
+  if (pop) {
+    chip.classList.add('open');
+    const sh = w.firstElementChild, r = chip.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
+    const mw = Math.max(210, Math.round(r.width)), maxH = Math.min(360, innerHeight - 24);
+    sh.style.minWidth = mw + 'px';
+    sh.style.maxHeight = maxH + 'px';
+    const left = Math.max(12, Math.min(rtl ? r.right - mw : r.left, innerWidth - mw - 12));
+    const below = innerHeight - r.bottom - 16, up = below < 180 && r.top > below;
+    sh.style.left = left + 'px';
+    if (up) sh.style.bottom = (innerHeight - r.top + 8) + 'px';
+    else sh.style.top = (r.bottom + 8) + 'px';
+  }
   requestAnimationFrame(() => w.classList.add('open'));
   w.onclick = e => {
     if (e.target === w || e.target.closest('.sheet-x')) return closeSheet();
@@ -178,21 +193,28 @@ async function filterView(force) {
     go(q => v ? q.set('search', v) : q.delete('search'));
   };
   $('.fchips').onclick = e => {
-    const f = e.target.closest('[data-f]')?.dataset.f;
+    const chip = e.target.closest('[data-f]'), f = chip?.dataset.f;
     if (!f) return;
     if (f !== 'genres') { // single choice
       const opts = f === 'sort' ? FILTERS.sort : [['', t('all'), t('all')], ...FILTERS[f]];
       return pickSheet(t('f_' + f), opts.map(o => [o[0], o[0] ? optLabel(o) : t('all')]), p.get(f) || (f === 'sort' ? 'A-Z' : ''),
-        v => go(q => v && !(f === 'sort' && v === 'A-Z') ? q.set(f, v) : q.delete(f)));
+        v => go(q => v && !(f === 'sort' && v === 'A-Z') ? q.set(f, v) : q.delete(f)), chip);
     }
+    const pop = matchMedia('(min-width: 761px)').matches;
     const w = document.createElement('div');
-    w.className = 'sheet-wrap';
-    w.innerHTML = `<div class="sheet">
-      <div class="sheet-head"><b>${t('f_genres')}</b><button class="sheet-x" type="button" aria-label="${t('close')}">${ICON.x}</button></div>
+    w.className = pop ? 'sheet-wrap pop-wrap' : 'sheet-wrap';
+    w.innerHTML = `<div class="sheet${pop ? ' pop pop-genres' : ''}">
+      ${pop ? '' : `<div class="sheet-head"><b>${t('f_genres')}</b><button class="sheet-x" type="button" aria-label="${t('close')}">${ICON.x}</button></div>`}
       <div class="genres">${GENRES.map(g => `<button type="button" class="chip ${genres.includes(g[0]) ? 'on' : ''}" data-v="${g[0]}">${esc(optLabel(g))}</button>`).join('')}</div>
-      <div class="sheet-foot"><button class="btn ghost" data-clear>${t('reset')}</button><button class="btn red" data-apply>${t('apply')}</button></div>
+      <div class="sheet-foot"><button class="btn ghost small" data-clear>${t('reset')}</button><button class="btn play small" data-apply>${t('apply')}</button></div>
     </div>`;
     view.append(w);
+    if (pop) {
+      chip.classList.add('open');
+      const sh = w.firstElementChild, r = chip.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl', pw = 360;
+      sh.style.left = Math.max(12, Math.min(rtl ? r.right - pw : r.left, innerWidth - pw - 12)) + 'px';
+      sh.style.top = (r.bottom + 8) + 'px';
+    }
     requestAnimationFrame(() => w.classList.add('open'));
     w.onclick = ev => {
       const b = ev.target;

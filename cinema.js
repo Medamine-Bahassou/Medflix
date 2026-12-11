@@ -449,7 +449,7 @@ async function cinemaTitle(slug, force) {
             <button class="btn ghost" id="fav">${inList(path) ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList')}</button>`,
       more: `${m.trailer ? `<button class="btn ghost" id="trl">${ICON.play} ${t('trailer')}</button>` : ''}
             ${slug.includes('/') ? `<button class="btn ghost" id="grf">${ICON.star} ${t('epRatings')}</button>` : ''}` })}
-    ${m.seasons.length > 1 ? partsStrip(t('seasons'), m.seasons.map(s => ({ path: s.path, title: s.title.match(/(الموسم|الجزء)\s+\S+/)?.[0] || s.title, href: '#' + s.path })), path) : ''}
+    ${m.seasons.length > 1 ? partsStrip(t('seasons'), m.seasons.map(s => ({ path: s.path, title: s.title.match(/(الموسم|الجزء)\s+\S+/)?.[0] || s.title, poster: s.poster || m.poster, href: '#' + s.path })), path) : ''}
     ${eps.length ? `<div class="section" data-pane="eps"><h2>${t('episodes')} <small>${eps.length}</small><div class="ep-tools">${selBtn('btn ghost small')}</div></h2>
       ${selBar()}<div class="eps list" id="eps"></div></div>` : ''}
     <section class="section" id="title-cast" hidden></section>
@@ -513,7 +513,7 @@ async function cinemaPlay(slug) {
     if (!stream) return;
     const r = stage.getBoundingClientRect();
     // the hosts only play when embedded by egydead (MegaMax's "allow_domain"): present its page as the referrer (the backups' own site's, or none)
-    api.player(stream.url || stream, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, cur?.ref ?? m.origin + '/', !!stream.native);
+    api.player(stream.url || stream, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, cur?.ref ?? m.origin + '/', !!stream.native, { lang, next: !!next, prev: !!prev });
   };
   playerObs = new ResizeObserver(place);
   playerObs.observe(stage);
@@ -566,7 +566,7 @@ async function cinemaPlay(slug) {
     tried.add(s.url);
     stream = null; api.player(null); stage.innerHTML = '<div class="spin"></div>'; showPlayBar(false);
     let url = s.label === 'myseed' ? await myseedNow(m, slug, s.quality).catch(e => (console.error(e), s.url)) : s.url;
-    if (api.web) url = await api.unwrap(url).catch(() => url); // the website: a host's stream it can play itself, ad-free ({ url, native }: web.js)
+    if (api.unwrap) url = await api.unwrap(url).catch(() => url); // a host's direct stream played ad-free in our own custom player ({ url, native })
     if (cur !== s || !here()) return; // another server picked, or the page left, meanwhile
     stream = url; place(); showPlayBar(true);
     watchServer(() => cur === s && here(), patient, () => {

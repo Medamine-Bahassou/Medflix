@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="vendor/plyr-3.8.5.css">
+  <script src="vendor/plyr-3.8.5.js"></script>
+  <script src="vendor/hls-1.5.20.light.min.js"></script>
+  <script src="custom-player.js"></script>
+</head>
+<body>
+  <video id="v" controls autoplay playsinline></video>
+  <script>
+    (() => {
+      // Inject modern custom player styles from CustomPlayer.headHtml()
+      const styleMatch = CustomPlayer.headHtml().match(/<style>([\s\S]*?)<\/style>/);
+      if (styleMatch) { const st = document.createElement('style'); st.textContent = styleMatch[1]; document.head.append(st); }
+      const q = new URLSearchParams(location.search);
+      const src = q.get('src') || '', lang = q.get('lang') || 'en';
+      const hasNext = q.get('next') === '1', hasPrev = q.get('prev') === '1';
+      const v = document.getElementById('v');
+      const isHls = /\.m3u8(\?|$)/i.test(src);
+      let fellBack = false;
+      const fail = () => { if (fellBack) return; fellBack = true; window.medPlayer?.fallback?.(); };
+      if (isHls) {
+        if (window.Hls && Hls.isSupported()) {
+          const h = new Hls({ enableWorker: false });
+          h.on(Hls.Events.ERROR, (_, d) => d.fatal && fail());
+          h.loadSource(src);
+          h.attachMedia(v);
+        } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
+          v.src = src;
+          v.addEventListener('error', fail, { once: true });
+        } else fail();
+      } else {
+        v.src = src;
+        v.addEventListener('error', fail, { once: true });
+      }
+      if (window.Plyr) new Plyr(v, {
+        iconUrl: 'vendor/plyr-3.8.5.svg', blankVideo: '', autoplay: true, seekTime: 10,
+        keyboard: { focused: true, global: false }, tooltips: { controls: true, seek: true },
+        controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'],
+        settings: ['speed'], speed: { selected: 1, options: [.5, .75, 1, 1.25, 1.5, 2] },
+      });
+      CustomPlayer.enhance(window, v, {
+        lang,
+        onBack: () => window.medPlayer?.back?.(),
+        hasNext: () => hasNext,
+        onNext: () => window.medPlayer?.nav?.('next'),
+        hasPrev: () => hasPrev,
+        onPrev: () => window.medPlayer?.nav?.('prev'),
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -13,7 +13,7 @@ const SITES = ['novltime.com', 'witanime.site', 'shahiid-anime.net', 'ww3.okanim
   'vidara.to', 'vidaraa.cc', // vidara: a film's embed asked whether it's still queued for encoding (cinema.js seedWatch)
   'ok.ru', 'www.ok.ru']; // ok.ru: its embed page read for a taken-down video's notice (web.js probe)
 const HOPPERS = /(^|\.)(egydead|myseed|arabseed|ristoanime|wecima|animerco|animee?4up)\.[a-z]+$/; // sites that hop TLDs or subdomains
-const STREAMS = /^(voe\.sx|[a-z]*byse[a-z]*\.com|(?:www\.)?vidmoly\.(?:org|to|net|me))$/; // byse's domains change: bysezejataos.com and the like; vidmoly hops TLDs too
+const STREAMS = /^(voe\.sx|[a-z]*byse[a-z]*\.com|(?:www\.)?vidmoly\.(?:org|to|net|me)|(?:www\.)?(?:lulustream|luluvdo|luluvid)\.(?:com|to|cc)|(?:www\.)?uqload\.[a-z]+|(?:www\.)?(?:mixdrop|m1xdrop)\.[a-z]+|(?:www\.)?(?:filemoon|streamhg|hgcloud|earnvids|vidhide)\.[a-z]+)$/; // direct-stream hosts for our custom player (web.js hostStream)
 const allowed = u => u.protocol === 'https:' && (SITES.includes(u.hostname) || HOPPERS.test(u.hostname)
   || MediaHosts.host(u.href) || (/(^|\.)(megamax\.me|share4max\.com)$/.test(u.hostname) && /^\/iframe\/[A-Za-z0-9]+$/.test(u.pathname))
   || STREAMS.test(u.hostname) && /^\/(e\/\w+|api\/videos\/\w+|embed-\w+\.html)$/.test(u.pathname)); // a host's video read for the website's own player (web.js hostStream)

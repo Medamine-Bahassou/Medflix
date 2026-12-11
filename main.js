@@ -243,6 +243,20 @@ async function probeVideo(url) {
     return url;
   } finally { await reader?.cancel(); }
 }
+const streamPages = new Map();
+const fetchText = async (url, opt = {}) => {
+  const r = await session.defaultSession.fetch(url, { ...opt, headers: { 'User-Agent': UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.text();
+};
+ipcMain.handle('unwrap', async (_, url) => {
+  if (!/^https:\/\//.test(url)) return url;
+  try {
+    const direct = await MediaHosts.resolveStream(url, fetchText, hostRequest);
+    if (direct) { streamPages.set(direct, url); return { url: direct, referrer: '', native: true }; }
+  } catch {}
+  return url;
+});
 ipcMain.handle('stream', async (_, token) => {
   if (token.startsWith('aw:')) { const page = token.slice(3); return {url: await probeVideo(MediaHosts.host(page) ? await MediaHosts.resolve(page, hostRequest) : page), referrer: '', native: true}; }
   if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('bad token');
@@ -250,8 +264,9 @@ ipcMain.handle('stream', async (_, token) => {
   if (!res.ok) throw new Error(`server HTTP ${res.status}`);
   const { referrerPolicy } = await res.json();
   const page = await gate('stream', token, 'iframe');
-  const url = MediaHosts.host(page) ? await MediaHosts.resolve(page, hostRequest).catch(() => page) : page;
-  return { url, referrer: referrerPolicy === 'origin' ? SITE + '/' : '' };
+  const direct = await MediaHosts.resolveStream(page, fetchText, hostRequest).catch(() => null);
+  if (direct) { streamPages.set(direct, page); return { url: direct, referrer: '', native: true }; }
+  return { url: page, referrer: referrerPolicy === 'origin' ? SITE + '/' : '' };
 });
 
 // --- downloads ---
@@ -424,18 +439,26 @@ ipcMain.handle('feedback', async (_, { email = '', message = '' }) => {
 });
 ipcMain.on('open-external', (_, url) => /^https:\/\//.test(url) && shell.openExternal(url)); // site pages, and egydead's download hosts
 
-let player = null, playerBounds, playerFull = false, playerMediaKey = null, playerFailed = false, playerClicked = false;
+let player = null, playerBounds, playerFull = false, playerMediaKey = null, playerFailed = false, playerClicked = false, playerOwner = null, playerNativeSrc = '';
 const PLAYER_CDNS = /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com|jwpcdn\.com|jwplayer\.com|jquery\.com|googleapis\.com|gstatic\.com|unpkg\.com|bootstrapcdn\.com|fluidplayer\.com|videojs\.com|cloudflare\.com)$/;
-ipcMain.on('player', (e, url, b, referrer, native = false) => {
+ipcMain.on('player:back-req', () => { if (!playerFull) playerOwner?.send('player:back'); });
+ipcMain.on('player:nav-req', (_, dir) => playerOwner?.send('player:nav', dir));
+ipcMain.on('player:fallback', () => {
+  const orig = playerNativeSrc && streamPages.get(playerNativeSrc);
+  if (orig && player) { playerNativeSrc = ''; player.webContents.loadURL(orig); }
+  else playerFailed = true;
+});
+ipcMain.on('player', (e, url, b, referrer, native = false, meta = {}) => {
   const win = BrowserWindow.fromWebContents(e.sender);
-  if (!url) { playerMediaKey = null; if (player) { playerFull = false; win.contentView.removeChildView(player); player.webContents.close(); player = null; } return; }
+  playerOwner = e.sender;
+  if (!url) { playerMediaKey = null; playerNativeSrc = ''; if (player) { playerFull = false; win.contentView.removeChildView(player); player.webContents.close(); player = null; } return; }
   if (!url.startsWith('https://')) return;
   if (!player) {
-    player = new WebContentsView();
+    player = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'player-preload.js'), contextIsolation: true, nodeIntegration: false } });
     player.setBackgroundColor('#000000');
     const wc = player.webContents;
     // the embed may navigate itself, but not off to another site
-    wc.on('will-navigate', (ev, to) => { if (new URL(to).origin !== new URL(wc.getURL()).origin) ev.preventDefault(); });
+    wc.on('will-navigate', (ev, to) => { try { if (new URL(to).origin !== new URL(wc.getURL()).origin) ev.preventDefault(); } catch {} });
     wc.on('before-input-event', (ev, i) => { if (i.type === 'keyDown' && i.key === 'Escape' && !playerFull) e.sender.send('player:back'); });
     // the host's page refused (not Cloudflare's check or a burst limit: those can pass), or can't be reached (-3: only replaced by another load)
     wc.on('did-navigate', (ev, to, code) => { if (code >= 400 && ![403, 429, 503].includes(code)) playerFailed = true; });
@@ -456,8 +479,9 @@ ipcMain.on('player', (e, url, b, referrer, native = false) => {
   if (playerMediaKey !== key) {
     playerMediaKey = key;
     playerFailed = playerClicked = false;
-    player.webContents.loadURL(native ? 'data:text/html;charset=utf-8,' + encodeURIComponent(MediaHosts.videoHtml(url)) : url,
-      { httpReferrer: referrer || undefined });
+    playerNativeSrc = native ? url : '';
+    if (native) player.webContents.loadFile(path.join(__dirname, 'player.html'), { query: { src: url, lang: meta?.lang || 'en', next: meta?.next ? '1' : '0', prev: meta?.prev ? '1' : '0' } });
+    else player.webContents.loadURL(url, { httpReferrer: referrer || undefined });
   }
 });
 
@@ -480,6 +504,7 @@ app.whenReady().then(() => {
       // load (to say "disable your ad blocker") see it load. Frames and video segments (media/xhr) come from any domain.
       // ponytail: name-based first-party test, add a filter list if a host's ads come from its own domain
       if (player && d.webContentsId === player.webContents.id && d.resourceType === 'script') {
+        if (d.url.startsWith('file:')) return cb({ cancel: false });
         const site = h => h.split('.').slice(-2)[0], frame = d.frame?.url || d.referrer;
         const own = [player.webContents.getURL(), frame].some(u => { try { return site(new URL(u).hostname) === site(host); } catch { return false; } });
         if (!own && !PLAYER_CDNS.test(host)) return cb({ redirectURL: 'data:text/javascript,' });
@@ -488,10 +513,15 @@ app.whenReady().then(() => {
     cb({ cancel });
   });
 
-  // YouTube embeds (trailers) refuse to play without a Referer ("Video player configuration error"), and a file://
-  // page sends none: present the site the trailer link came from
-  session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['*://www.youtube.com/embed/*', '*://www.youtube-nocookie.com/embed/*'] }, (d, cb) => {
-    if (!d.requestHeaders.Referer) d.requestHeaders.Referer = 'https://witanime.site/';
+  // Single onBeforeSendHeaders handler: YouTube trailer Referer + stripping file:// Origin for native HLS CDNs
+  session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://*/*'] }, (d, cb) => {
+    if (player && d.webContentsId === player.webContents.id && playerNativeSrc) {
+      const o = d.requestHeaders.Origin || d.requestHeaders.origin;
+      if (o === 'null' || o?.startsWith('file:')) { delete d.requestHeaders.Origin; delete d.requestHeaders.origin; }
+    }
+    if (/^https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\//.test(d.url) && !d.requestHeaders.Referer) {
+      d.requestHeaders.Referer = 'https://witanime.site/';
+    }
     cb({ requestHeaders: d.requestHeaders });
   });
 

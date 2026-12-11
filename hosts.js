@@ -67,6 +67,69 @@
     const quality = l => { const q = String(l.quality).toUpperCase(); return /4K|2160/.test(q) ? 0 : /FHD|1080/.test(q) ? 1 : /HD|720/.test(q) ? 2 : /SD|480|360/.test(q) ? 3 : 4; };
     return links.filter(l => !/^st(\s|$)|streamtape|streamta\.pe/.test(name(l))).sort((a, b) => reliable(a) - reliable(b) || quality(a) - quality(b));
   };
-  const api = {supports, host, resolve, downloadLinks, videoResponse, videoHtml, castOrder};
+  // Safe Dean Edwards p,a,c,k,e,d unpacker (regex substitution only, zero eval)
+  function unpack(html) {
+    let out = '';
+    for (const m of html.matchAll(/eval\(function\(p,a,c,k,e,[dr]\)\{[\s\S]*?return p\}\('((?:\\.|[^'\\])*)'\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*'((?:\\.|[^'\\])*)'\.split\('\|'\)/g)) {
+      let [, p, a, c, k] = m; a = +a; c = +c; k = k.split('|');
+      p = p.replace(/\\'/g, "'").replace(/\\\\/g, '\\');
+      const enc = n => (n < a ? '' : enc(Math.floor(n / a))) + ((n %= a) > 35 ? String.fromCharCode(n + 29) : n.toString(36));
+      while (c--) if (k[c]) p = p.replace(new RegExp('\\b' + enc(c) + '\\b', 'g'), k[c]);
+      out += '\n' + p;
+    }
+    return out;
+  }
+  const STREAM_HOSTS = /^(?:www\.)?(?:lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop|filemoon|streamhg|hgcloud|earnvids|vidhide)\.[a-z]+$/i;
+  // Extract direct .m3u8 / .mp4 from embed pages (for hosts that serve CORS-open HLS or direct MP4)
+  async function extractEmbed(url, request) {
+    const u = new URL(url);
+    if (!STREAM_HOSTS.test(u.hostname)) return null;
+    const html = await request(url);
+    const text = html + '\n' + unpack(html);
+    if (/^(?:www\.)?(?:mixdrop|m1xdrop)\./i.test(u.hostname)) {
+      const w = text.match(/MDCore\.wurl\s*=\s*["'](\/\/[^"']+|https?:\/\/[^"']+)/)?.[1];
+      return w ? (w.startsWith('//') ? 'https:' + w : w) : null;
+    }
+    return text.match(/https?:\/\/[^"'\\\s<>]+\.m3u8(?:\?[^"'\\\s<>]*)?/i)?.[0] || null;
+  }
+  const b64Bytes = s => {
+    const b = s.replace(/-/g, '+').replace(/_/g, '/');
+    return typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(b, 'base64')) : Uint8Array.from(atob(b), c => c.charCodeAt(0));
+  };
+  // Shared direct-stream extractor for Electron + Web: vidmoly, vidara, voe, byse, lulustream, uqload, mixdrop, filemoon, streamhg, MediaHosts.
+  // fetchText(url, opt?) returns text body.
+  async function resolveStream(url, fetchText, hostReq) {
+    const u = new URL(url);
+    if (/^(?:www\.)?vidmoly\.(?:org|to|net|me)$/i.test(u.hostname) && /^\/embed-\w+\.html$/.test(u.pathname))
+      return (await fetchText(url)).match(/https?:\/\/[^"'\\\s]+\.m3u8[^"'\\\s]*/)?.[0] || null;
+    const code = u.pathname.match(/^\/e\/(\w+)/)?.[1];
+    if (code && /^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(u.hostname))
+      return JSON.parse(await fetchText('https://vidara.to/api/stream', { method: 'POST', body: JSON.stringify({ filecode: code, device: 'web' }), headers: { 'Content-Type': 'application/json' } })).streaming_url || null;
+    if (code && u.hostname === 'voe.sx') {
+      let html = await fetchText(url);
+      const hop = html.match(/window\.location\.href = '(https:\/\/[^/']+\/e\/(\w+))'/);
+      if (hop && hop[2] === code) html = await fetchText(hop[1]);
+      let t = JSON.parse(html.match(/<script type="application\/json">([\s\S]*?)<\/script>/)[1])[0];
+      t = t.replace(/[a-zA-Z]/g, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26));
+      for (const junk of ['@$', '^^', '~@', '%?', '*~', '!!', '#&']) t = t.split(junk).join('');
+      const b64 = typeof Buffer !== 'undefined' ? Buffer.from(t, 'base64').toString('latin1') : atob(t);
+      t = [...b64].map(c => String.fromCharCode(c.charCodeAt(0) - 3)).reverse().join('');
+      return JSON.parse(new TextDecoder().decode(b64Bytes(t))).source || null;
+    }
+    if (code && /byse/.test(u.hostname)) {
+      const p = JSON.parse(await fetchText(`${u.origin}/api/videos/${code}`)).playback, parts = p.key_parts.map(b64Bytes).filter(k => k.length === 16);
+      const subtle = globalThis.crypto?.subtle;
+      if (subtle) for (const order of [parts, [...parts].reverse()]) try {
+        const key = await subtle.importKey('raw', new Uint8Array([...order[0], ...order[1]]), 'AES-GCM', false, ['decrypt']);
+        const out = JSON.parse(new TextDecoder().decode(await subtle.decrypt({ name: 'AES-GCM', iv: b64Bytes(p.iv) }, key, b64Bytes(p.payload))));
+        return out.sources.sort((a, b) => b.height - a.height)[0]?.url || null;
+      } catch {}
+    }
+    const emb = await extractEmbed(url, fetchText);
+    if (emb) return emb;
+    if (host(url) && hostReq) return resolve(url, hostReq);
+    return null;
+  }
+  const api = {supports, host, resolve, unpack, extractEmbed, resolveStream, downloadLinks, videoResponse, videoHtml, castOrder};
   if (typeof module !== 'undefined') module.exports = api; else root.MediaHosts = api;
 })(globalThis);

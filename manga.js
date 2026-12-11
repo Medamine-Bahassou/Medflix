@@ -295,10 +295,10 @@ async function mangaBrowse(force) {
     <div id="fres"><div class="center" style="min-height:200px"><div class="spin"></div></div></div></div>`;
   $('#msearch').onsubmit = e => { e.preventDefault(); const v = e.target.search.value.trim(); go(q => v ? q.set('search', v) : q.delete('search')); };
   $('.fchips').onclick = e => {
-    const k = e.target.closest('[data-k]')?.dataset.k;
+    const chip = e.target.closest('[data-k]'), k = chip?.dataset.k;
     if (!k) return;
     const [, name, opts] = chips.find(c => c[0] === k);
-    pickSheet(name, k === 'order_by' ? opts : [['', t('all')], ...opts], p.get(k) || '', v => go(q => v ? q.set(k, v) : q.delete(k)));
+    pickSheet(name, k === 'order_by' ? opts : [['', t('all')], ...opts], p.get(k) || '', v => go(q => v ? q.set(k, v) : q.delete(k)), chip);
   };
 
   const PER = 30, oq = olyQuery(p), seen = new Set();

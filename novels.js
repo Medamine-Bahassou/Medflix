@@ -69,7 +69,7 @@ async function novelsBrowse(force = false) {
     <div id="nv-results">${grid(j.data.map(nvCard))}</div>
     <button class="btn ghost nv-more" id="nv-more" ${j.meta?.hasMore?'':'hidden'}>${t('more')}</button></div>`;
   $('#nv-search').onsubmit = e => { e.preventDefault(); go('search',e.target.search.value.trim()); };
-  $('.nv-page .fchips').onclick = e => { const k=e.target.closest('[data-k]')?.dataset.k; if(!k)return;const [,name,opts]=filters.find(f=>f[0]===k);pickSheet(name,k==='genre'?[['',t('all')],...opts]:opts,q.get(k)|| (k==='sort'?'trending':''),v=>go(k,v)); };
+  $('.nv-page .fchips').onclick = e => { const chip=e.target.closest('[data-k]'), k=chip?.dataset.k; if(!k)return;const [,name,opts]=filters.find(f=>f[0]===k);pickSheet(name,k==='genre'?[['',t('all')],...opts]:opts,q.get(k)|| (k==='sort'?'trending':''),v=>go(k,v),chip); };
   pageRefresh = () => novelsBrowse(true);
   let cursor = j.meta?.nextCursor;
   const seen = new Set(j.data.map(o => o.id));

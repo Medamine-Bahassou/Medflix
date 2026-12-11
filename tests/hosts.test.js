@@ -62,3 +62,10 @@ test('casting: files a TV can fetch by itself, best first, and never streamtape'
   assert.deepEqual(order.map(x => x.label + ' ' + x.quality), ['Mediafire FHD', 'Krakenfiles FHD', 'Firestream FHD', 'Pixeldrain HD', 'Pixeldrain SD']);
   assert.equal(hosts.castOrder([{ label: 'x', quality: '', token: 'https://streamtape.com/v/1' }]).length, 0);
 });
+test('extractEmbed unpacks lulustream, uqload, and mixdrop direct streams', async () => {
+  const packed = `eval(function(p,a,c,k,e,d){while(c--)if(k[c])p=p.replace(new RegExp('\\\\b'+c.toString(a)+'\\\\b','g'),k[c]);return p}('0.1="//2.3/4.5?s=6";',7,7,'MDCore|wurl|cdn|mxcontent.net|v2/abc|mp4|tok'.split('|'),0,{}))`;
+  assert.equal(await hosts.extractEmbed('https://mixdrop.ag/e/abc', async () => packed), 'https://cdn.mxcontent.net/v2/abc.mp4?s=tok');
+  assert.equal(await hosts.extractEmbed('https://lulustream.com/e/abc', async () => 'sources:[{file:"https://s1.example/hls/master.m3u8?t=1"}]'), 'https://s1.example/hls/master.m3u8?t=1');
+  assert.equal(await hosts.extractEmbed('https://uqload.vc/embed-abc.html', async () => 'sources: ["https://s2.uqload.vc/hls2/master.m3u8"]'), 'https://s2.uqload.vc/hls2/master.m3u8');
+  assert.equal(await hosts.extractEmbed('https://unknown.example/e/abc', async () => 'https://s.example/a.m3u8'), null);
+});

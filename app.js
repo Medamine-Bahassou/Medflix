@@ -145,10 +145,51 @@ const navSvg = id => ICON[id === 'anime' ? 'series' : id === 'novels' ? 'novel' 
 const navItem = id => NAV.find(n => n.id === id);
 // series and movies were one section each before Anime held both
 const dockIds = () => [...new Set((store.prefs.dock?.length ? store.prefs.dock : DOCK_DEFAULT).map(id => id === 'series' || id === 'movies' ? 'anime' : id))].filter(id => navItem(id) && wants(id));
+// desktop hover sub-sections under the main nav tabs (Apple TV / macOS tactile popover with icons + separators)
+function navSub(id) {
+  if (id === 'anime') return [[
+    [t('أحدث الحلقات'), '#/section/' + encodeURIComponent('أحدث الحلقات'), 'timer'],
+    [t('أكثر الأنميات مشاهدة'), '#/section/' + encodeURIComponent('أكثر الأنميات مشاهدة'), 'star'],
+    [t('أشهر أنميات الموسم'), '#/section/' + encodeURIComponent('أشهر أنميات الموسم'), 'schedule'],
+    null,
+    [t('series'), '#/browse/1', 'series'],
+    [t('movies'), '#/movies/1', 'movies'],
+    [t('schedule'), '#/schedule', 'schedule'],
+    [t('filter'), '#/filter/1', 'filter'],
+  ]];
+  if (id === 'cinema' && typeof ECATS !== 'undefined') {
+    const pick = (ids, ico) => ids.map(k => eCat(k)).filter(Boolean).map(c => [eCatName(c), '#/cinema/browse/' + c[0], ico]);
+    return [
+      pick(['all', 'english', 'arabic', 'netflix', 'asian', 'cartoon'], 'movies'),
+      pick(['series', 'english-series', 'arabic-series', 'netflix-series', 'asian-series', 'turkish-series'], 'cinema'),
+    ];
+  }
+  if (id === 'manga') return [[
+    [t('homeHotManga'), '#/manga/browse/1?is_hot=true', 'star'],
+    [t('mPopular'), '#/manga/browse/1?order_by=-views_count', 'eye'],
+    [t('browseAll'), '#/manga/browse/1', 'manga'],
+    null,
+    ...(typeof MTYPES !== 'undefined' ? MTYPES.map(o => [mLabel(MTYPES, o[0]), '#/manga/browse/1?type=' + o[0], 'index']) : []),
+  ]];
+  if (id === 'novels') return [[
+    [t('homeNovels'), '#/novels/browse?sort=trending', 'star'],
+    [t('homeTopNovels'), '#/novels/browse?sort=views', 'eye'],
+    [t('browseAll'), '#/novels/browse', 'novel'],
+    null,
+    ...(typeof NV_GENRES !== 'undefined' ? NV_GENRES.slice(0, 4).map(([g]) => [nvGenre(g), '#/novels/browse?genre=' + g, 'bookmark']) : []),
+  ]];
+  return null;
+}
 function renderNav() {
   const dock = dockIds();
-  $('#links').innerHTML = navShown().map(n => `<a href="${n.href}" class="${dock.includes(n.id) ? 'dock' : ''}" style="--o:${dock.indexOf(n.id)}">${navSvg(n.id)}`
-      + (n.id === 'schedule' || n.id === 'cinema' ? `<span class="long">${t(n.id)}</span><span class="short">${dockLabel(n.id)}</span>` : `<span>${t(n.id)}</span>`) + '</a>').join('');
+  $('#links').innerHTML = navShown().map(n => {
+    const inDock = dock.includes(n.id), sub = navSub(n.id);
+    const label = n.id === 'schedule' || n.id === 'cinema' ? `<span class="long">${t(n.id)}</span><span class="short">${dockLabel(n.id)}</span>` : `<span>${t(n.id)}</span>`;
+    const itemHtml = x => !x ? '<div class="nav-sep"></div>' : `<a href="${x[1]}">${x[2] && ICON[x[2]] ? ICON[x[2]] : ''}<span>${esc(x[0])}</span>${CHECK}</a>`;
+    const menu = sub ? `<div class="nav-drop${sub.length > 1 ? ' cols' : ''}">${sub.map(col => `<div class="nav-col">${col.map(itemHtml).join('')}</div>`).join('')}</div>` : '';
+    return `<div class="nav-item${inDock ? ' dock' : ''}" style="--o:${dock.indexOf(n.id)}"><a href="${n.href}" class="${inDock ? 'dock' : ''}">${navSvg(n.id)}${label}${sub ? CHEVRON : ''}</a>${menu}</div>`;
+  }).join('');
+  $('#links').querySelectorAll('.nav-drop a').forEach(a => a.onclick = () => a.blur());
   $('#drawer').innerHTML = `<div class="dr-head"><a href="#/" class="logo">${ICON.logo}<span class="logo-word" aria-hidden="true">edFlix</span></a><button class="icon-btn" id="drClose" data-ta="close" aria-label="${t('close')}">${ICON.x}</button></div>
     <nav class="dr-links">${navShown().map(n => `<a href="${n.href}">${navSvg(n.id)}<span>${t(n.id)}</span></a>`).join('')}</nav>
     <div class="dr-sep"></div>
@@ -163,7 +204,8 @@ function renderNav() {
 function markActive() {
   let a = (location.hash.split('/')[1] || '').split('?')[0];
   if (a === 'browse' || a === 'movies' || a === 'section') a = 'anime'; // pages inside the Anime section
-  document.querySelectorAll('.links a, .dr-links a').forEach(l => l.classList.toggle('active', l.getAttribute('href').split('/')[1] === a));
+  document.querySelectorAll('.links > .nav-item > a, .dr-links a').forEach(l => l.classList.toggle('active', l.getAttribute('href').split('/')[1] === a));
+  document.querySelectorAll('.nav-drop a').forEach(l => l.classList.toggle('active', l.getAttribute('href') === location.hash));
 }
 const closeDrawer = () => document.body.classList.contains('drawer-open') && (document.body.classList.remove('drawer-open'), true);
 document.addEventListener('click', e => {
@@ -1239,48 +1281,58 @@ function heroPage(hero, rows, refresh) {
 const animeHero = d => d.hero.map(h => ({ ...h, info: '#/title' + h.path, play: h.watch && playHash(h.watch) }));
 // section chips under the slider
 const chips = links => `<div style="padding:0 4%"><div class="fchips">${links.map(([label, href]) => `<a class="fchip" href="${href}">${label}</a>`).join('')}</div></div>`;
-const animeRowList = d => d.rows.map(r => row(r.title, r.items, '#/section/' + encodeURIComponent(r.title), SECTIONS[r.title]?.includes('Most Viewed')));
+const animeRowList = d => {
+  let ranked = false;
+  const hasSeriesTop = d.rows.some(r => r.title === 'أكثر الأنميات مشاهدة');
+  return d.rows.map(r => {
+    const isMost = SECTIONS[r.title]?.includes('Most Viewed');
+    const top = isMost && !ranked && (!hasSeriesTop || r.title === 'أكثر الأنميات مشاهدة');
+    if (top) ranked = true;
+    return row(r.title, r.items, '#/section/' + encodeURIComponent(r.title), top);
+  });
+};
 const animeRows = d => animeRowList(d).sort((a, b) => Number(isTop(b)) - Number(isTop(a))).join('');
 // one row from each list in turn (anime, films, manga, novels, anime...), so no section buries the others.
-// a section's ranking (its Top 10) comes before its other rows
 const isTop = h => h.includes('class="row top10"');
-// (the first round takes two from each: its Top 10, then its first regular row; the rest follow one by one)
-const interleave = lists => { lists = lists.map(l => [...l.filter(isTop), ...l.filter(h => !isTop(h))]); const out = lists.flatMap(l => l.slice(0, 2)); for (let i = 2; lists.some(l => i < l.length); i++) lists.forEach(l => l[i] && out.push(l[i])); return out.join(''); };
+// interleave one row from each section in turn, keeping Top 10 rows spaced apart
+const interleave = lists => {
+  const out = [];
+  for (let i = 0; lists.some(l => i < l.length); i++) lists.forEach(l => l[i] && out.push(l[i]));
+  return out.join('');
+};
 
-// Home: a bit of every section. A site that doesn't answer just leaves its rows out.
+// Home: focused personal hub — resume, list, then 1–2 curated rows per section (full catalogs live in each tab).
 async function home(force) {
   const hash = location.hash;
-  const kinds = ['anime', 'manga', 'manga', 'cinema', 'manga', 'cinema', 'cinema', 'novels', 'manga', 'novels']; // each loader's section
-  // a section the user doesn't follow isn't asked (rejected: firstSections waits for a real answer), nor drawn from an earlier visit
-  const [d, hot, latest, films, oLatest, foreign, asian, novels, popular, readNovels] = (await firstSections([
+  const kinds = ['anime', 'manga', 'cinema', 'cinema', 'novels'];
+  const [d, hot, films, foreign, novels] = (await firstSections([
     () => scraper.home(force),
     () => load('mangaList', mUrl('series/', { is_hot:true, page_size:30 }), force),
-    () => load('mangaLatest', mUrl('chapters/', { page_size:60, order_by:'-created_at' }), force),
-    () => edList('all',1,force),
-    () => olyLatest(force),
+    () => edList('all', 1, force),
     () => edList('english', 1, force),
-    () => edList('asian', 1, force),
-    () => api.web ? nvLoad('/novels', { language: 'ar', limit: 24, sort: 'trending' }, force) : null, // the novels section is the website's
-    () => load('mangaList', mUrl('series/', { order_by: '-views_count', page_size: 30 }), force),
-    () => api.web ? nvLoad('/novels', { language: 'ar', limit: 24, sort: 'views' }, force) : null,
+    () => api.web ? nvLoad('/novels', { language: 'ar', limit: 24, sort: 'trending' }, force) : null,
   ].map((f, i) => wants(kinds[i]) ? f : () => Promise.reject(new Error('off'))))).map((v, i) => wants(kinds[i]) ? v : null);
-  // films have no most-viewed list: the best scored of the ones loaded
-  const scored = [...new Map([...films?.items || [], ...foreign?.items || [], ...asian?.items || []].map(c => [c.path, c])).values()].filter(c => +c.rating).sort((x, y) => y.rating - x.rating).slice(0, 10);
+  const scored = [...new Map([...films?.items || [], ...foreign?.items || []].map(c => [c.path, c])).values()].filter(c => +c.rating).sort((x, y) => y.rating - x.rating).slice(0, 10);
   if (location.hash !== hash) return;
-  // posters are already available on the cards: title-page requests must not hold up navigation.
-  const m = (hot?.items || []).slice(0,3).map(c=>({banner:c.poster,title:c.title,desc:c.desc || '',info:'#'+c.path}));
-  const f = (films?.items || []).slice(0,3).map(c=>({banner:c.poster,title:c.title,year:c.year,desc:c.desc || '',info:edHref(c.path.slice('/cinema/'.length))}));
-  // the slider takes turns: anime, manga, film, anime…
+  const m = (hot?.items || []).slice(0, 3).map(c => ({ banner: c.poster, title: c.title, desc: c.desc || '', info: '#' + c.path }));
+  const f = (films?.items || []).slice(0, 3).map(c => ({ banner: c.poster, title: c.title, year: c.year, desc: c.desc || '', info: edHref(c.path.slice('/cinema/'.length)) }));
   const a = d ? animeHero(d).slice(0, 3) : [];
   const hero = [...Array(3)].flatMap((_, i) => [a[i], m?.[i], f?.[i]]).filter(Boolean);
+  // Anime on Home: pick one Top 10 (preferring series over duplicate episodes) + one fresh regular row
+  const aTop = d?.rows.find(r => r.title === 'أكثر الأنميات مشاهدة') || d?.rows.find(r => SECTIONS[r.title]?.includes('Most Viewed'));
+  const aFresh = d?.rows.find(r => r !== aTop && !SECTIONS[r.title]?.includes('Most Viewed'));
+  const animeCurated = [
+    aTop ? row(aTop.title, aTop.items, '#/section/' + encodeURIComponent(aTop.title), true) : '',
+    aFresh ? row(aFresh.title, aFresh.items, '#/section/' + encodeURIComponent(aFresh.title)) : '',
+  ].filter(Boolean);
   heroPage(hero, `
       ${row(t('continueWatching'), continued(['anime', 'cinema', 'manga', 'novel'].filter(k => wants(k === 'novel' ? 'novels' : k))))}
       ${row(t('myList'), Object.values(store.list).sort((a, b) => b.at - a.at), '#/list')}
       ${interleave([
-        d ? animeRowList(d) : [],
-        [row(t('cinema'), dubbed(films?.items), '#/cinema'), scored.length > 4 ? row(t('homeTopMovies'), dubbed(scored), '#/cinema', true) : '', row(eCatName(eCat('english')), dubbed(foreign?.items), '#/cinema/browse/english'), row(eCatName(eCat('asian')), dubbed(asian?.items), '#/cinema/browse/asian')],
-        [row(t('homeHotManga'), hot?.items, '#/manga/browse/1?is_hot=true'), row(t('mPopular'), popular?.items, '#/manga/browse/1?order_by=-views_count', true), row(t('homeLatestManga'), mMerge([latest?.items, oLatest?.items]), '#/manga')],
-        [row(t('homeNovels'), novels?.data?.map(nvCard), '#/novels'), row(t('homeTopNovels'), readNovels?.data?.map(nvCard), '#/novels/browse?sort=views', true)]])}`, () => home(true));
+        animeCurated,
+        [row(t('cinema'), dubbed(films?.items), '#/cinema'), scored.length > 4 ? row(t('homeTopMovies'), dubbed(scored), '#/cinema', true) : ''].filter(Boolean),
+        [row(t('homeHotManga'), hot?.items, '#/manga/browse/1?is_hot=true')].filter(Boolean),
+        [row(t('homeNovels'), novels?.data?.map(nvCard), '#/novels')].filter(Boolean)])}`, () => home(true));
 }
 
 // Anime: witanime's series, films and schedule
@@ -2015,29 +2067,31 @@ const detHead = ({ list, banner, poster, blur = false, title, alt, meta = [], ki
   ${play ? `<a class="btn play det-fab" data-pane="eps" href="${esc(play.href)}">${play.icon || ICON.play} ${esc(play.label)}</a>` : ''}`;
 // the ⋮ menu: any tap closes it, on an entry too (toggled by its own button)
 document.addEventListener('click', e => e.target.closest('#det-dots') || $('.det-more.open')?.classList.remove('open'));
-// a show's seasons (or a franchise's parts) as chips over its episodes: [{ path, title, href }], the one open marked. a chip
-// opens its part with the episodes still open (the tab is kept per address), and back leaves the show rather than stepping
-// through every part looked at
-const partsStrip = (head, parts, path) => `<div class="section parts" data-pane="eps"><h2>${head}</h2><div class="fchips">${parts.map(s =>
-  `<a class="fchip ${s.path === path ? 'on' : ''}" href="${esc(s.href)}" dir="auto">${esc(s.title)}</a>`).join('')}</div></div>`;
-const wireParts = root => root.querySelectorAll('.parts .fchip').forEach(a => a.onclick = e => { e.preventDefault(); detTab = [new URL(a.href).hash, 'eps']; location.replace(a.href); });
+// a show's seasons (or a franchise's parts) as compact 2:3 cover posters over its episodes: [{ path, title, poster, href }],
+// the one open marked. tapping opens that part with episodes still showing, and back leaves the show in one tap
+const partsStrip = (head, parts, path) => `<div class="section parts" data-pane="eps"><h2>${head}</h2><div class="fchips parts-covers">${parts.map(s =>
+  `<a class="part-card${s.path === path ? ' on' : ''}" href="${esc(s.href)}"${s.path === path ? ' aria-current="page"' : ''}><div class="part-pic">${s.poster ? `<img src="${esc(img(s.poster))}" loading="lazy" decoding="async" alt="" draggable="false">` : ''}</div><span class="part-t" dir="auto" title="${esc(s.title)}">${esc(s.title)}</span></a>`).join('')}</div></div>`;
+const wireParts = root => {
+  root.querySelectorAll('.parts .part-card').forEach(a => a.onclick = e => { e.preventDefault(); detTab = [new URL(a.href).hash, 'eps']; location.replace(a.href); });
+  root.querySelector('.parts .part-card.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+};
 // every part of an anime's franchise (franchise()), found by its name: the sites list each season as its own show. in watching
 // order: the series, its seasons and parts by number, then specials, then films
 async function animeParts(d, path, root) {
   const key = franchise(d.title), found = (await scraper.search(key).catch(() => null))?.items || [], at = s => decodeURIComponent(s);
   // one per title, the open one first: a series' page that opens its first season ("s:+dr-stone") is that season again
-  const parts = [...new Map([{ path, title: d.title, type: path.startsWith('/movie') ? 'movie' : 'anime' }, ...found.filter(c => franchise(c.title) === key && c.path)]
+  const parts = [...new Map([{ path, title: d.title, poster: d.poster, type: path.startsWith('/movie') ? 'movie' : 'anime' }, ...found.filter(c => franchise(c.title) === key && c.path)]
     .reverse().map(c => [c.title.toLowerCase(), c])).values()];
   if (parts.length < 2 || !root.isConnected) return;
   const n = (s, re) => +(s.match(re)?.[1] || 0);
-  const base = parts.reduce((a, b) => b.title.length < a.title.length ? b : a).title; // the chip says what differs: "Season 2", "Lost Girls"
+  const base = parts.reduce((a, b) => b.title.length < a.title.length ? b : a).title; // the label says what differs: "Season 2", "Lost Girls"
   const label = c => c.title.toLowerCase().startsWith(base.toLowerCase()) && c.title.slice(base.length).replace(/^[\s:–-]+/, '') || c.title;
   // a part named by neither season nor part ("Lost Girls", "Ryuusui") is a special, after the seasons
   const order = c => { const s = c.title.toLowerCase(), extra = /\bova\b|\bona\b|special|\+$/.test(s) || c.title !== base && !/season|part|\d/i.test(label(c));
     return [c.type === 'movie' ? 2 : extra ? 1 : 0, n(s, /season\s*(\d+)/) || n(s, /(\d+)(?:st|nd|rd|th)\s+season/) || (/final season/.test(s) ? 90 : 1),
       n(s, /part\s*(\d+)/), n(s, /movie\s*(\d+)/)]; };
   const cmp = (a, b) => { const x = order(a), y = order(b); return x.reduce((r, v, i) => r || v - y[i], 0); };
-  const html = partsStrip(t('allParts'), parts.sort(cmp).map(c => ({ path: at(c.path), title: label(c), href: '#/title' + c.path })), at(path));
+  const html = partsStrip(t('allParts'), parts.sort(cmp).map(c => ({ path: at(c.path), title: label(c), poster: c.poster || d.poster, href: '#/title' + c.path })), at(path));
   (root.querySelector('[data-pane="eps"]') || root.querySelector('#title-cast')).insertAdjacentHTML('beforebegin', html);
   wireParts(root);
 }
@@ -2282,7 +2336,7 @@ async function play(epPath) {
   const place = () => {
     if (!stream) return;
     const r = stage.getBoundingClientRect();
-    api.player(stream.url, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, stream.referrer, stream.native);
+    api.player(stream.url, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, stream.referrer, stream.native, { lang, next: !!next, prev: !!prev });
   };
   playerObs = new ResizeObserver(place);
   playerObs.observe(stage);
@@ -2566,6 +2620,7 @@ const back = () => closeTour() || closeContextMenu() || closeSettings() || close
 window.androidBack = () => closeDrawer() || closeSheet() || closeSelect() || closeSearch() || closeMenu() || closeTrailer() || lockedBack();
 addEventListener('keydown', e => e.key === 'Escape' && back());
 api.onPlayerBack(back);
+api.onPlayerNav?.(dir => document.querySelector(dir === 'next' ? '.player #next' : '.player #prev')?.click());
 
 // ---------- pull to refresh (touch screens) ----------
 // Each view sets pageRefresh to reload itself from the site; dragging down at the top of the page runs it.

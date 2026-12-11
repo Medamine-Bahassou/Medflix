@@ -106,7 +106,7 @@ const Ratings = (() => {
   // one badge per source, its full name on hover: a percent for Rotten Tomatoes, Metacritic's score out of 100, the rest out of 10
   const badge = (source, value) => {
     const score = Number.isFinite(+value) ? String(+value) : String(value), percent = source === 'Rotten Tomatoes', scale = !percent && source !== 'Metacritic';
-    return `<span class="rb" role="img" aria-label="${esc(source + ': ' + score + (percent ? '%' : scale ? '/10' : '/100'))}"><img src="assets/ratings/${LOGO[source] || 'anilist'}.png" alt=""><span class="rb-name">${esc(source)}</span><span class="rb-score"><b>${esc(score)}${percent ? '%' : ''}</b>${scale ? '<small>/10</small>' : ''}</span></span>`;
+    return `<span class="rb" role="img" title="${esc(source)}" aria-label="${esc(source + ': ' + score + (percent ? '%' : scale ? '/10' : '/100'))}"><img src="assets/ratings/${LOGO[source] || 'anilist'}.png" alt=""><span class="rb-score"><b>${esc(score)}${percent ? '%' : ''}</b>${scale ? '<small>/10</small>' : ''}</span></span>`;
   };
   // ---------- the show page's graph: each episode's rating, as [season, episode, score] ----------
   // the sites spell a name their own way: "Shippuuden", "Shippūden", "Shippuden"

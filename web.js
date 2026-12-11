@@ -79,12 +79,8 @@ if (!window.api) (() => {
     document.head.append(s);
     setTimeout(() => ok(false), 8000); // it says nothing at all on some browsers: a tap on Cast must still get an answer
   }).then(on => { if (!on) castSdk = null; return on; }); // a slow connection, maybe: asked again next time
-  // a file we play ourselves: Plyr (vendor/, MIT) in its frame, in the theme, with what the Android player has. it fails to load: the video's own controls stay
-  const PLYR = 'vendor/plyr-3.8.5', playerHead = `<link rel="stylesheet" href="${PLYR}.css"><script src="${PLYR}.js"></script><style>
-    :root{--plyr-color-main:#e50914;--plyr-font-family:system-ui,sans-serif}.plyr{height:100%}.plyr video{object-fit:contain}
-    .plyr--loading::after{content:"";position:absolute;z-index:1;top:50%;left:50%;width:44px;height:44px;margin:-22px;border:3px solid #fff3;border-top-color:#e50914;border-radius:50%;animation:s .7s linear infinite;pointer-events:none}@keyframes s{to{transform:rotate(360deg)}}
-    .plyr--loading .plyr__control--overlaid{display:none}
-    .skip-intro{position:absolute;z-index:4;right:16px;bottom:72px;padding:10px 18px;border:0;border-radius:6px;background:#fff;color:#000;font:700 14px system-ui,sans-serif;cursor:pointer}.skip-intro[hidden]{display:none}</style>`;
+  const PLYR = 'vendor/plyr-3.8.5';
+  const playerHead = () => window.CustomPlayer?.headHtml() || `<link rel="stylesheet" href="${PLYR}.css"><script src="${PLYR}.js"></script>`;
   const streamPages = new Map(), deadStreams = new Set(); // a stream's host page, to ask it again; streams that page now plays instead (dressVideo)
   const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); // base64(url), padded or not
   // a host page's HLS stream, for the hosts that give it away. their links expire within hours, and are for the network that asked
@@ -112,6 +108,7 @@ if (!window.api) (() => {
         return out.sources.sort((a, b) => b.height - a.height)[0].url;
       } catch {}
     }
+    return MediaHosts.extractEmbed?.(url, u2 => http(u2).then(r => r.data));
   };
   const HLS = '<script src="vendor/hls-1.5.20.light.min.js"></script>', isHls = url => /\.m3u8(\?|$)/.test(url); // hls.js (vendor/, Apache-2.0): for Firefox and older Chrome, which don't play HLS themselves
   // a host's page is another site's: nothing in it can be read here. it's asked beside the frame instead: through the proxy for the
@@ -171,11 +168,25 @@ if (!window.api) (() => {
       load(f.dataset.src);
     }
     if (f.contentWindow.Plyr) new f.contentWindow.Plyr(v, f.contentWindow.JSON.parse(JSON.stringify({ // through the frame's JSON: Plyr ignores an object from another window. absolute: the frame's own address is about:srcdoc. blankVideo: it would ask Plyr's CDN
-      iconUrl: new URL(PLYR + '.svg', location.href).href, blankVideo: '', autoplay: true, seekTime: 10, keyboard: { focused: true, global: true }, tooltips: { controls: true, seek: true }, i18n: t('plyr'),
+      iconUrl: new URL(PLYR + '.svg', location.href).href, blankVideo: '', autoplay: true, seekTime: 10, keyboard: { focused: true, global: false }, tooltips: { controls: true, seek: true }, i18n: t('plyr'),
       controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'], settings: ['speed'], speed: { selected: 1, options: [.5, .75, 1, 1.25, 1.5, 2] } })));
     dressIntro(f, v);
-    // back from inside the frame: a remote or Esc would otherwise stop here. in its fullscreen, Esc is the browser's
-    f.contentDocument.addEventListener('keydown', e => { if (['Escape', 'GoBack', 'BrowserBack'].includes(e.key) && !f.contentDocument.fullscreenElement) { focus(); back(); } });
+    // If a direct MP4 stream refuses playback, fall back cleanly to the host's own embed page
+    if (!isHls(f.dataset.src)) v.addEventListener('error', () => {
+      const page = streamPages.get(f.dataset.src);
+      if (!page) return;
+      deadStreams.add(f.dataset.src);
+      window.api.player(f.dataset.src, box(f), '', true);
+    }, { once: true });
+    // Modern custom player layer: double-tap skip, hold 2x, Fit/Fill, touch gestures, lock, keyboard, auto-next
+    window.CustomPlayer?.enhance(f, v, {
+      lang: typeof lang === 'string' ? lang : 'en',
+      onBack: () => { focus(); back(); },
+      hasNext: () => { const b = document.querySelector('.player #next'); return !!(b && !b.disabled); },
+      onNext: () => document.querySelector('.player #next')?.click(),
+      hasPrev: () => { const b = document.querySelector('.player #prev'); return !!(b && !b.disabled); },
+      onPrev: () => document.querySelector('.player #prev')?.click(),
+    });
     // where it was left, per episode; finished, from the start again
     const saved = await window.api.get(key).catch(() => null);
     if (saved > 5 && f.isConnected) v.readyState ? v.currentTime = saved : v.addEventListener('loadedmetadata', () => { if (saved < v.duration * .95) v.currentTime = saved; }, { once: true });
@@ -189,8 +200,8 @@ if (!window.api) (() => {
   // voe, byse), anime4up1/2/3 and videa play ad-free in HD/FHD first; vk, ok.ru, mp4upload and mega are clean; share4max/megamax,
   // dood/playmogo, hgcloud/earnvids, uqload, lulustream, mixdrop and filemoon open popups nothing here can stop: last choice, never default
   const SERVER_RANK = { anime4up1: 0, anime4up2: 0, anime4up3: 0, vidara: 0, vidaraa: 0, vidmoly: 0, voe: 0, byse: 0, videa: 0,
-    vk: 1, vkvideo: 1, ok: 1, mp4upload: 1, mega: 1, mediafire: 1, firestream: 1, krakenfiles: 1,
-    share4max: 3, megamax: 3, leech: 3, dood: 3, doodstream: 3, d0o0d: 3, playmogo: 3, hgcloud: 3, earnvids: 3, streamhg: 3, uqload: 3, lulustream: 3, luluvdo: 3, mixdrop: 3, m1xdrop: 3, filemoon: 3 }; // share4max/megamax: see spread
+    lulustream: 1, luluvdo: 1, mixdrop: 1, m1xdrop: 1, vk: 1, vkvideo: 1, ok: 1, mp4upload: 1, mega: 1, mediafire: 1, firestream: 1, krakenfiles: 1,
+    share4max: 3, megamax: 3, leech: 3, dood: 3, doodstream: 3, d0o0d: 3, playmogo: 3, hgcloud: 3, earnvids: 3, streamhg: 3, uqload: 3, filemoon: 3 }; // share4max/megamax: see spread
   // the ad blocker: a page can't filter another site's frame, but a sandbox without allow-popups/allow-top-navigation stops its
   // popups, pop-unders and redirects. so every host plays in one, except those that refuse to play sandboxed (above; earnvids and
   // streamhg in mobile.js). ponytail: name match on the hostname, a host on a new domain that refuses one needs adding here
@@ -200,13 +211,17 @@ if (!window.api) (() => {
   kv('readonly', s => s.get('adsAllowed')).then(l => adsAllowed = new Set(l || [])).catch(() => {});
   const frameHost = () => { const f = frame(); return f && !f.hasAttribute('srcdoc') && f.dataset.src ? new URL(f.dataset.src).hostname : null; };
   const unblocked = host => UNSANDBOXABLE.test(host) || adsAllowed.has(host);
-  // a host's stream played in our own player (no host page, so no ads), for those that give it away (hostStream)
-  const ownPlayer = async url => { const s = await hostStream(url).catch(e => console.error(e)); if (s) { streamPages.set(s, url); return { url: s, referrer: '', native: true }; } };
+  // a host's stream played in our own player (no host page, so no ads), for those that give it away (hostStream / MediaHosts)
+  const ownPlayer = async url => {
+    let s = await hostStream(url).catch(e => console.error(e));
+    if (!s && MediaHosts.host?.(url)) s = await MediaHosts.resolve(url, hostRequest).catch(e => console.error(e));
+    if (s) { streamPages.set(s, url); return { url: s, referrer: '', native: true }; }
+  };
   // share4max/megamax: a page of other hosts. its ad script holds the video till its popup opens, so no sandbox stops it, and Brave's way
   // (blocking that script) is out of a page's reach: its frame is another site's, with no CORS for a cleaned copy. its hosts go in the menu
   // too, under their own names: those that play ad-free here (our own player, or a sandbox). the page itself stays, last (rank 3)
   const WRAPS = /^https:\/\/(share4max\.com|megamax\.me)\/iframe\/\w+$/;
-  const adFree = h => /^(voe\.sx|(?:www\.)?vidaraa?\.(?:to|cc|so)|(?:www\.)?vidmoly\.(?:org|to|net|me))$|byse/i.test(h) || !UNSANDBOXABLE.test(h);
+  const adFree = h => /^(voe\.sx|(?:www\.)?vidaraa?\.(?:to|cc|so)|(?:www\.)?vidmoly\.(?:org|to|net|me)|(?:www\.)?(?:lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop)\.[a-z]+)$|byse/i.test(h) || !UNSANDBOXABLE.test(h);
   const spread = async list => (await Promise.all(list.map(async s => {
     const url = s.token?.startsWith('ra:') && s.token.slice(3);
     if (!WRAPS.test(url)) return [s];
@@ -305,7 +320,7 @@ if (!window.api) (() => {
         if (!native && !open) f.sandbox = 'allow-scripts allow-same-origin allow-forms allow-presentation'; else f.removeAttribute('sandbox');
         f.dataset.guard = open ? '1' : '';
         f.onload = native ? () => dressVideo(f).catch(console.error) : null;
-        if (native) f.srcdoc = isHls(url) ? MediaHosts.videoHtml('', playerHead + HLS).replace(' src=""', '') : MediaHosts.videoHtml(url, playerHead); else f.src = url; // a stream: no src till hls.js has it (dressVideo), or the video fails at once
+        if (native) f.srcdoc = isHls(url) ? MediaHosts.videoHtml('', playerHead() + HLS).replace(' src=""', '') : MediaHosts.videoHtml(url, playerHead()); else f.src = url; // a stream: no src till hls.js has it (dressVideo), or the video fails at once
         f.dataset.playerKey = key;
         f.dataset.src = url;
         if (native) f.dataset.probe = 'ok'; else probe(f, url);

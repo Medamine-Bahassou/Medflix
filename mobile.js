@@ -243,7 +243,21 @@ if (!window.api && window.Capacitor) (() => {
       const key = `${native}:${url}`;
       if (f.dataset.playerKey !== key) {
         f.removeAttribute('srcdoc');
-        if (native) f.srcdoc = MediaHosts.videoHtml(url); else f.src = url;
+        f.onload = native ? () => {
+          const v = f.contentDocument?.querySelector('video');
+          if (!v) return;
+          if (f.contentWindow.Plyr) new f.contentWindow.Plyr(v, f.contentWindow.JSON.parse(JSON.stringify({
+            iconUrl: new URL('vendor/plyr-3.8.5.svg', location.href).href, blankVideo: '', autoplay: true, seekTime: 10,
+            controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'fullscreen'], settings: ['speed'], speed: { selected: 1, options: [.5, .75, 1, 1.25, 1.5, 2] } })));
+          window.CustomPlayer?.enhance(f, v, {
+            lang: typeof lang === 'string' ? lang : 'en',
+            hasNext: () => { const b = document.querySelector('.player #next'); return !!(b && !b.disabled); },
+            onNext: () => document.querySelector('.player #next')?.click(),
+            hasPrev: () => { const b = document.querySelector('.player #prev'); return !!(b && !b.disabled); },
+            onPrev: () => document.querySelector('.player #prev')?.click(),
+          });
+        } : null;
+        if (native) f.srcdoc = MediaHosts.videoHtml(url, window.CustomPlayer?.headHtml() || ''); else f.src = url;
         f.dataset.playerKey = key;
         f.dataset.src = url;
       }
