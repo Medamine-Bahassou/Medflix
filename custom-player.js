@@ -56,6 +56,21 @@
     .cp-next .go:hover{background:#e5e5e5}
     .cp-next .no{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#d4d4d8;font-size:15px;cursor:pointer;display:grid;place-items:center}
     .cp-next .no:hover{background:rgba(255,255,255,.18);color:#fff}
+    /* Timeline hover thumbnail preview (YouTube-style) */
+    .plyr__progress .plyr__tooltip{display:none!important}
+    .cp-preview{position:absolute;z-index:7;left:0;bottom:58px;display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0;transform:translateY(4px) scale(.97);transition:opacity .12s,transform .12s}
+    .cp-preview.on{opacity:1;transform:none}
+    .cp-pv-frame{position:relative;width:168px;height:95px;margin-bottom:6px;border-radius:10px;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 32px rgba(0,0,0,.78)}
+    .cp-pv-frame[hidden]{display:none}
+    .cp-pv-frame::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#18181c 25%,#26262c 50%,#18181c 75%);background-size:200% 100%;animation:cp-sh 1.1s linear infinite;transition:opacity .15s}
+    .cp-preview.has-frame .cp-pv-frame::before{opacity:0;animation:none}
+    @keyframes cp-sh{to{background-position:-200% 0}}
+    .cp-pv-v,.cp-pv-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .12s}
+    .cp-preview.has-frame .cp-pv-v{opacity:1}
+    .cp-preview.from-cache .cp-pv-v{opacity:0}
+    .cp-preview.from-cache .cp-pv-img{opacity:1}
+    .cp-pv-time{padding:3px 9px;border-radius:999px;background:rgba(16,16,20,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);box-shadow:0 4px 14px rgba(0,0,0,.55);color:#fff;font:700 12px/1.2 var(--plyr-font-family);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .cp-locked .cp-preview{opacity:0!important}
     @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   </style>`;
 
@@ -248,6 +263,155 @@
         showHud(`${Number(e.key) * 10}%`);
       }
     });
+
+    // Timeline hover thumbnail preview (YouTube-style synced frame scrub)
+    const prog = host.querySelector('.plyr__progress');
+    if (prog) {
+      const pvBox = mk('div', 'cp-preview', '<div class="cp-pv-frame"><video class="cp-pv-v" muted playsinline preload="auto"></video><img class="cp-pv-img" alt=""></div><span class="cp-pv-time">00:00</span>');
+      const pvFrame = pvBox.querySelector('.cp-pv-frame'), pvVid = pvBox.querySelector('.cp-pv-v'), pvImg = pvBox.querySelector('.cp-pv-img'), pvTime = pvBox.querySelector('.cp-pv-time');
+      host.append(pvBox);
+      const fmt = s => {
+        s = Math.max(0, Math.floor(s || 0));
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+      };
+      const cache = new Map(), MAX_CACHE = 80;
+      const cv = d.createElement('canvas'); cv.width = 168; cv.height = 95;
+      const ctx = cv.getContext('2d');
+      let pvSrc = '', pvHls = null, pvReady = false, pvFailed = false, canCache = true, pvStopped = false;
+      let seeking = false, wantSec = null, wantBucket = -1, seekBucket = -1, seekTimer = null, hoverOn = false;
+
+      const getSrc = () => opts.getSrc?.() || opts.src || v.currentSrc || v.src || '';
+      const destroyPreview = () => {
+        clearTimeout(seekTimer); seekTimer = null;
+        try { pvHls?.destroy(); } catch {}
+        pvHls = null;
+        pvVid.removeAttribute('src');
+        try { pvVid.load(); } catch {}
+        pvSrc = ''; pvReady = false; pvStopped = false; seeking = false; wantSec = null; wantBucket = -1; seekBucket = -1;
+        cache.clear();
+      };
+      const finishFrame = () => {
+        seeking = false;
+        if (pvFailed) return;
+        pvBox.classList.add('has-frame');
+        if (canCache && ctx && pvVid.videoWidth > 0 && seekBucket >= 0) {
+          try {
+            ctx.drawImage(pvVid, 0, 0, cv.width, cv.height);
+            const url = cv.toDataURL('image/jpeg', .65);
+            if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value);
+            cache.set(seekBucket, url);
+          } catch { canCache = false; }
+        }
+        if (hoverOn && wantSec != null && Math.abs(pvVid.currentTime - wantSec) > .5) {
+          const next = wantSec, b = wantBucket; wantSec = null;
+          doSeek(next, b);
+        }
+      };
+      const initPreview = src => {
+        if (!src || src === pvSrc) return;
+        destroyPreview();
+        pvSrc = src; pvFailed = false; canCache = true;
+        pvFrame.hidden = false;
+        pvBox.classList.remove('has-frame', 'from-cache');
+        const isHls = /\.m3u8(\?|$)/i.test(src);
+        if (isHls && w.Hls?.isSupported?.()) {
+          pvHls = new w.Hls(w.JSON.parse(JSON.stringify({
+            enableWorker: false, startLevel: 0,
+            maxBufferLength: 1, maxMaxBufferLength: 2, maxBufferSize: 2 * 1000 * 1000,
+          })));
+          pvHls.on(w.Hls.Events.MANIFEST_PARSED, () => {
+            pvHls.nextLevel = 0; pvHls.loadLevel = 0;
+          });
+          pvHls.on(w.Hls.Events.ERROR, (_, data) => {
+            if (data?.fatal) { pvFailed = true; pvFrame.hidden = true; seeking = false; }
+          });
+          pvHls.loadSource(src);
+          pvHls.attachMedia(pvVid);
+        } else {
+          pvVid.src = src;
+        }
+      };
+      pvVid.addEventListener('loadedmetadata', () => {
+        pvReady = true;
+        if (hoverOn && wantSec != null) { const s = wantSec, b = wantBucket; wantSec = null; doSeek(s, b); }
+        else if (!hoverOn && pvHls) { pvStopped = true; try { pvHls.stopLoad(); } catch {} }
+      });
+      pvVid.addEventListener('error', () => {
+        if (!pvSrc) return;
+        pvFailed = true; pvFrame.hidden = true; seeking = false;
+      });
+      const doSeek = (sec, bucket) => {
+        if (!pvReady || pvFailed) return;
+        const target = Math.max(.1, Math.min(Math.max(.1, v.duration - .2), sec));
+        if (Math.abs(pvVid.currentTime - target) < .05 && pvVid.readyState >= 2) {
+          pvBox.classList.remove('from-cache');
+          pvBox.classList.add('has-frame');
+          return;
+        }
+        seeking = true;
+        seekBucket = bucket;
+        pvBox.classList.remove('from-cache');
+        if (pvHls && pvStopped) { pvStopped = false; try { pvHls.startLoad(target); } catch {} }
+        try { pvVid.currentTime = target; } catch { seeking = false; }
+      };
+      pvVid.addEventListener('seeked', finishFrame);
+
+      const showAt = clientX => {
+        if (locked || !isFinite(v.duration) || v.duration <= 0) return;
+        const hr = host.getBoundingClientRect(), pr = prog.getBoundingClientRect();
+        if (!pr.width) return;
+        const frac = Math.max(0, Math.min(1, (clientX - pr.left) / pr.width));
+        const sec = frac * v.duration;
+        hoverOn = true;
+        pvTime.textContent = fmt(sec);
+        const bw = pvFrame.hidden ? Math.max(56, pvBox.offsetWidth || 56) : 168;
+        const x = Math.max(12, Math.min(hr.width - bw - 12, (clientX - hr.left) - bw / 2));
+        pvBox.style.left = `${Math.round(x)}px`;
+        pvBox.style.bottom = `${Math.max(46, Math.round(hr.bottom - pr.top + 12))}px`;
+        pvBox.classList.add('on');
+
+        const src = getSrc();
+        if (!src) { pvFrame.hidden = true; return; }
+        if (src !== pvSrc) initPreview(src);
+        if (pvFailed) return;
+
+        const step = v.duration > 3600 ? 5 : v.duration > 1200 ? 3 : 2;
+        const bucket = Math.round(sec / step) * step;
+        const cached = cache.get(bucket);
+        if (cached) {
+          pvImg.src = cached;
+          pvBox.classList.add('has-frame', 'from-cache');
+          clearTimeout(seekTimer);
+          wantSec = null;
+          return;
+        }
+        wantSec = bucket;
+        wantBucket = bucket;
+        if (seeking || !pvReady) return;
+        clearTimeout(seekTimer);
+        seekTimer = setTimeout(() => {
+          if (!hoverOn || wantSec == null || seeking || !pvReady) return;
+          const target = wantSec, b = wantBucket; wantSec = null;
+          doSeek(target, b);
+        }, 70);
+      };
+      const hidePreview = () => {
+        hoverOn = false;
+        wantSec = null;
+        clearTimeout(seekTimer);
+        pvBox.classList.remove('on');
+        if (pvHls && pvReady) { pvStopped = true; try { pvHls.stopLoad(); } catch {} }
+      };
+      prog.addEventListener('pointermove', e => showAt(e.clientX));
+      prog.addEventListener('pointerdown', e => showAt(e.clientX));
+      prog.addEventListener('pointerleave', hidePreview);
+      prog.addEventListener('pointercancel', hidePreview);
+      prog.addEventListener('touchmove', e => { if (e.touches[0]) showAt(e.touches[0].clientX); }, { passive: true });
+      prog.addEventListener('touchend', hidePreview, { passive: true });
+      w.addEventListener('pagehide', destroyPreview);
+    }
 
     // Auto-next episode countdown card
     if (opts.hasNext?.()) {

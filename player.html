@@ -25,7 +25,16 @@
       const fail = () => { if (fellBack) return; fellBack = true; window.medPlayer?.fallback?.(); };
       if (isHls) {
         if (window.Hls && Hls.isSupported()) {
-          const h = new Hls({ enableWorker: false });
+          const h = new Hls({
+            enableWorker: false,
+            startFragPrefetch: true,
+            maxBufferLength: 20,
+            backBufferLength: 30,
+            manifestLoadingTimeOut: 8000,
+            levelLoadingTimeOut: 8000,
+            fragLoadingTimeOut: 10000,
+          });
+          h.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
           h.on(Hls.Events.ERROR, (_, d) => d.fatal && fail());
           h.loadSource(src);
           h.attachMedia(v);
@@ -44,7 +53,7 @@
         settings: ['speed'], speed: { selected: 1, options: [.5, .75, 1, 1.25, 1.5, 2] },
       });
       CustomPlayer.enhance(window, v, {
-        lang,
+        lang, src,
         onBack: () => window.medPlayer?.back?.(),
         hasNext: () => hasNext,
         onNext: () => window.medPlayer?.nav?.('next'),

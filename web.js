@@ -24,7 +24,8 @@ if (!window.api) (() => {
   const http = async (url, opt = {}) => {
     for (let i = 0; ; i++) { // rate-limited bursts (429): wait and retry (see main.js)
       // a site's gateway timing out (502-504, novltime's API now and then) or the proxy failing to reach it: asked again, a plain read only (a POST may have landed)
-      const res = await viaProxy({ url, ...opt }).catch(e => { if (opt.method === 'POST' || i === 2) throw e; });
+      // a site that hung past the proxy's timeout hangs again: not asked three times
+      const res = await viaProxy({ url, ...opt }).catch(e => { if (opt.method === 'POST' || i === 2 || /timeout/i.test(e.message)) throw e; });
       if (res && ![429, 502, 503, 504].includes(res.status) || i === 3 || res && res.status >= 500 && (opt.method === 'POST' || i === 2)) return res;
       await sleep(res?.status === 429 ? (+res.headers['retry-after'] || 2 ** i) * 1000 : 800 * (i + 1));
     }
@@ -82,33 +83,23 @@ if (!window.api) (() => {
   const PLYR = 'vendor/plyr-3.8.5';
   const playerHead = () => window.CustomPlayer?.headHtml() || `<link rel="stylesheet" href="${PLYR}.css"><script src="${PLYR}.js"></script>`;
   const streamPages = new Map(), deadStreams = new Set(); // a stream's host page, to ask it again; streams that page now plays instead (dressVideo)
-  const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); // base64(url), padded or not
   // a host page's HLS stream, for the hosts that give it away. their links expire within hours, and are for the network that asked
-  // (the proxy's: vidara takes the visitor's IP from it; voe's, vidmoly's and byse's may refuse it there, then dressVideo falls back to the page)
+  // (the proxy's: vidara takes the visitor's IP from it; vidmoly's may refuse it there, then dressVideo falls back to the page)
+  // asked once: a busy host (vidara's API: "Too many requests" to Vercel's few addresses) held http()'s 429 backoff, 15s of nothing
+  // on screen, before its page played anyway
+  const once = (url, opt) => viaProxy({ url, ...opt });
   const hostStream = async url => {
     const u = new URL(url);
     if (/^(?:www\.)?vidmoly\.(?:org|to|net|me)$/i.test(u.hostname) && /^\/embed-\w+\.html$/.test(u.pathname)) // its embed page carries the 1080p HLS playlist directly (CORS *)
-      return (await http(url)).data.match(/https?:\/\/[^"'\\\s]+\.m3u8[^"'\\\s]*/)?.[0];
+      return (await once(url)).data.match(/https?:\/\/[^"'\\\s]+\.m3u8[^"'\\\s]*/)?.[0];
+    // voe's and byse's links are for the network that asked (their address carries its IP block and ASN, forwarded headers aside):
+    // asked from Vercel's, the visitor's browser is refused them, after 4-10s of retries. their own page plays them instead
+    if (/^voe\.sx$|byse/i.test(u.hostname)) return;
     const code = u.pathname.match(/^\/e\/(\w+)/)?.[1];
     if (!code) return;
     if (/^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(u.hostname)) // its open API (shared across vidara.to and vidaraa.cc)
-      return JSON.parse((await http('https://vidara.to/api/stream', { method: 'POST', body: JSON.stringify({ filecode: code, device: 'web' }), headers: { 'Content-Type': 'application/json' } })).data).streaming_url;
-    if (u.hostname === 'voe.sx') { // the page's one JSON string: rot13, junk markers, base64, every char shifted by 3, reversed, base64 again
-      let t = JSON.parse((await http(url)).data.match(/<script type="application\/json">([\s\S]*?)<\/script>/)[1])[0];
-      t = t.replace(/[a-zA-Z]/g, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26));
-      for (const junk of ['@$', '^^', '~@', '%?', '*~', '!!', '#&']) t = t.split(junk).join('');
-      t = [...atob(t)].map(c => String.fromCharCode(c.charCodeAt(0) - 3)).reverse().join('');
-      return JSON.parse(new TextDecoder().decode(bytes(t))).source;
-    }
-    if (/byse/.test(u.hostname)) { // its API's AES-GCM answer: the key is its two 16-byte parts among 30 decoys, in an order the tag tells
-      const p = JSON.parse((await http(`${u.origin}/api/videos/${code}`)).data).playback, parts = p.key_parts.map(bytes).filter(k => k.length === 16);
-      for (const order of [parts, [...parts].reverse()]) try {
-        const key = await crypto.subtle.importKey('raw', new Uint8Array([...order[0], ...order[1]]), 'AES-GCM', false, ['decrypt']);
-        const out = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(p.iv) }, key, bytes(p.payload))));
-        return out.sources.sort((a, b) => b.height - a.height)[0].url;
-      } catch {}
-    }
-    return MediaHosts.extractEmbed?.(url, u2 => http(u2).then(r => r.data));
+      return JSON.parse((await once('https://vidara.to/api/stream', { method: 'POST', body: JSON.stringify({ filecode: code, device: 'web' }), headers: { 'Content-Type': 'application/json' } })).data).streaming_url;
+    return MediaHosts.extractEmbed?.(url, u2 => once(u2).then(r => r.data));
   };
   const HLS = '<script src="vendor/hls-1.5.20.light.min.js"></script>', isHls = url => /\.m3u8(\?|$)/.test(url); // hls.js (vendor/, Apache-2.0): for Firefox and older Chrome, which don't play HLS themselves
   // a host's page is another site's: nothing in it can be read here. it's asked beside the frame instead: through the proxy for the
@@ -181,9 +172,10 @@ if (!window.api) (() => {
     // Modern custom player layer: double-tap skip, hold 2x, Fit/Fill, touch gestures, lock, keyboard, auto-next
     window.CustomPlayer?.enhance(f, v, {
       lang: typeof lang === 'string' ? lang : 'en',
+      getSrc: () => f.dataset.src,
       onBack: () => { focus(); back(); },
-      hasNext: () => { const b = document.querySelector('.player #next'); return !!(b && !b.disabled); },
-      onNext: () => document.querySelector('.player #next')?.click(),
+      hasNext: () => { const b = document.querySelector('.player #next, .player #nxt'); return !!(b && !b.disabled); },
+      onNext: () => document.querySelector('.player #next, .player #nxt')?.click(),
       hasPrev: () => { const b = document.querySelector('.player #prev'); return !!(b && !b.disabled); },
       onPrev: () => document.querySelector('.player #prev')?.click(),
     });
@@ -196,11 +188,12 @@ if (!window.api) (() => {
     ['pause', 'ended'].forEach(n => v.addEventListener(n, save));
   }
   const limit = (promise, ms) => Promise.race([promise, sleep(ms).then(() => { throw new Error('timed out'); })]);
-  // the popup ads of each host's player, measured in Chrome without an ad blocker: our own native-player hosts (vidara, vidmoly,
-  // voe, byse), anime4up1/2/3 and videa play ad-free in HD/FHD first; vk, ok.ru, mp4upload and mega are clean; share4max/megamax,
+  // the popup ads of each host's player, measured in Chrome without an ad blocker: our own native-player hosts (vidara, vidmoly),
+  // anime4up1/2/3 and videa play ad-free in HD/FHD first; vk, ok.ru, mp4upload and mega are clean, and voe's and byse's pages play
+  // (their streams can't be ours here: hostStream), popups and all; share4max/megamax,
   // dood/playmogo, hgcloud/earnvids, uqload, lulustream, mixdrop and filemoon open popups nothing here can stop: last choice, never default
-  const SERVER_RANK = { anime4up1: 0, anime4up2: 0, anime4up3: 0, vidara: 0, vidaraa: 0, vidmoly: 0, voe: 0, byse: 0, videa: 0,
-    lulustream: 1, luluvdo: 1, mixdrop: 1, m1xdrop: 1, vk: 1, vkvideo: 1, ok: 1, mp4upload: 1, mega: 1, mediafire: 1, firestream: 1, krakenfiles: 1,
+  const SERVER_RANK = { anime4up1: 0, anime4up2: 0, anime4up3: 0, vidara: 0, vidaraa: 0, vidmoly: 0, videa: 0,
+    voe: 1, byse: 1, lulustream: 1, luluvdo: 1, mixdrop: 1, m1xdrop: 1, vk: 1, vkvideo: 1, ok: 1, mp4upload: 1, mega: 1, mediafire: 1, firestream: 1, krakenfiles: 1,
     share4max: 3, megamax: 3, leech: 3, dood: 3, doodstream: 3, d0o0d: 3, playmogo: 3, hgcloud: 3, earnvids: 3, streamhg: 3, uqload: 3, filemoon: 3 }; // share4max/megamax: see spread
   // the ad blocker: a page can't filter another site's frame, but a sandbox without allow-popups/allow-top-navigation stops its
   // popups, pop-unders and redirects. so every host plays in one, except those that refuse to play sandboxed (above; earnvids and
@@ -220,7 +213,7 @@ if (!window.api) (() => {
   // share4max/megamax: a page of other hosts. its ad script holds the video till its popup opens, so no sandbox stops it, and Brave's way
   // (blocking that script) is out of a page's reach: its frame is another site's, with no CORS for a cleaned copy. its hosts go in the menu
   // too, under their own names: those that play ad-free here (our own player, or a sandbox). the page itself stays, last (rank 3)
-  const WRAPS = /^https:\/\/(share4max\.com|megamax\.me)\/iframe\/\w+$/;
+  const WRAPS = /^https:\/\/(share4max\.com|megamax\.me)\/iframe\/\w+$/, inertia = {}; // inertia: its page's version per site (mirrors)
   const adFree = h => /^(voe\.sx|(?:www\.)?vidaraa?\.(?:to|cc|so)|(?:www\.)?vidmoly\.(?:org|to|net|me)|(?:www\.)?(?:lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop)\.[a-z]+)$|byse/i.test(h) || !UNSANDBOXABLE.test(h);
   const spread = async list => (await Promise.all(list.map(async s => {
     const url = s.token?.startsWith('ra:') && s.token.slice(3);
@@ -257,8 +250,10 @@ if (!window.api) (() => {
     sources: async epPath => spread(await Risto.sources(epPath)),
     async mirrors(url) { // egydead's MegaMax player: the hosts it wraps (see main.js)
       if (!/^https:\/\/[^/]+\/iframe\/[A-Za-z0-9]+$/.test(url)) throw new Error('bad url');
-      const page = JSON.parse((await http(url)).data.match(/<script data-page="app" type="application\/json">([\s\S]*?)<\/script>/)[1]);
-      const res = await http(url, { headers: { 'X-Inertia': 'true', 'X-Inertia-Version': page.version, 'X-Inertia-Partial-Component': page.component, 'X-Inertia-Partial-Data': 'streams' } });
+      // its page is read only for its build's version, the same on every video till it deploys again (then a 409): kept, a request saved per episode
+      const origin = new URL(url).origin, ask = page => http(url, { headers: { 'X-Inertia': 'true', 'X-Inertia-Version': page.version, 'X-Inertia-Partial-Component': page.component, 'X-Inertia-Partial-Data': 'streams' } });
+      let res = inertia[origin] && await ask(inertia[origin]);
+      if (!res || res.status >= 400) res = await ask(inertia[origin] = JSON.parse((await http(url)).data.match(/<script data-page="app" type="application\/json">([\s\S]*?)<\/script>/)[1]));
       if (res.status >= 400) throw new Error(`HTTP ${res.status}`);
       return JSON.parse(res.data).props.streams;
     },
@@ -339,7 +334,8 @@ if (!window.api) (() => {
       window.api.player(url, box(f), '', false);
     },
     // our own video (app.js watchServer: one that can't play goes on to the next server; skip intro). a host's: only its probe
-    playerHealth: async () => { const v = frameVideo(), p = frame()?.dataset.probe; return !v ? (p === 'dead' ? 'dead' : p === '' ? 'waiting' : 'works') : v.dataset.dead || v.error && !v.dataset.stream ? 'dead' : v.readyState >= 2 ? 'works' : 'waiting'; },
+    // our own player's frame before its video is there: waiting, not working (a stream that never loads went unnoticed, and was never moved on from)
+    playerHealth: async () => { const v = frameVideo(), p = frame()?.dataset.probe; return !v ? (p === 'dead' ? 'dead' : p === '' || frame()?.hasAttribute('srcdoc') ? 'waiting' : 'works') : v.dataset.dead || v.error && !v.dataset.stream ? 'dead' : v.readyState >= 2 ? 'works' : 'waiting'; },
     playerTime: () => frameVideo()?.currentTime,
     playerSeek: at => { const v = frameVideo(); if (v) v.currentTime = at; },
     playerIntro(span, label) { intro = span && { from: span[0], to: span[1], label }; const v = frameVideo(); if (v) dressIntro(frame(), v); }, // null: a new episode, none known yet

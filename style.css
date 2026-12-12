@@ -409,14 +409,15 @@ body.tall-cards .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1
 .dd-skel span { display: block; width: 70%; height: 12px; border-radius: 6px; background: linear-gradient(110deg, #ffffff14 30%, #ffffff2b 50%, #ffffff14 70%) 0 0/300% 100%; animation: shimmer 1.4s infinite; }
 .dd-skel span + span { width: 45%; }
 .dd-group small { padding: 1px 8px; border-radius: 999px; background: #ffffff14; font-size: 11px; letter-spacing: 0; }
-.dd-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 8px; background: none; color: #ddd; font-size: 14px; text-align: start; transition: background .15s, color .15s; }
+.dd-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border-radius: 8px; background: none; color: #ddd; font-size: 14px; text-align: start; transition: background .15s, color .15s; }
 .dd-item:hover { background: #ffffff14; color: #fff; }
-.dd-item .host { flex: 1; text-transform: capitalize; }
+.dd-item .host { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
 .dd-item.bad .host { color: var(--muted); }
 .dd-item.bad .host::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-inline-start: 8px; border-radius: 50%; background: var(--red); vertical-align: middle; } /* failed this visit */
-.dd-item .q { padding: 2px 6px; border-radius: 4px; background: #ffffff1a; color: #bbb; font-size: 10px; font-weight: 800; }
+.dd-item .native { flex-shrink: 0; padding: 2px 6px; border-radius: 4px; background: #46d36924; color: #46d369; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.dd-item .q { flex-shrink: 0; padding: 2px 6px; border-radius: 4px; background: #ffffff1a; color: #bbb; font-size: 10px; font-weight: 800; }
 .dd-item .q[data-q="FHD"], .dd-item .q[data-q="4K"] { background: #e5091433; color: #ff6b73; }
-.dd-item .ck { width: 16px; height: 16px; color: #fff; visibility: hidden; }
+.dd-item .ck { flex-shrink: 0; width: 16px; height: 16px; color: #fff; visibility: hidden; }
 .dd-item .tag svg { width: 12px; height: 12px; vertical-align: -1px; }
 .dd-item.on { background: rgba(255, 255, 255, .13); color: #fff; font-weight: 600; }
 .dd-item.on .ck { visibility: visible; }
@@ -463,9 +464,11 @@ body.tall-cards .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1
 #sh .dls { margin-bottom: 24px; }
 .flt-page .rows { margin-inline: calc(-1 * var(--gutter)); padding-bottom: 10px; } /* full width, as on the search page */
 
-/* ---------- player iframe (Android) ---------- */
+/* ---------- player frame (Desktop webview + Web/Android iframe) ---------- */
 .player header { position: relative; z-index: 2; }
 .mplayer { position: absolute; z-index: 1; border: 0; background: #000; }
+webview.mplayer { display: inline-flex; }
+webview.mplayer:fullscreen { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; z-index: 9999 !important; }
 
 /* ---------- phones (and the Android app) ---------- */
 .links svg { display: none; }

@@ -29,7 +29,7 @@ const STR = {
     play: 'تشغيل', moreInfo: 'المزيد', details: 'التفاصيل', charactersCast: 'الشخصيات والممثلون', viewAllCast: 'عرض الكل', enlargeImage: 'عرض الصورة بحجم كامل', loadMoreCast: 'تحميل المزيد', castSearch: 'ابحث عن شخصية أو ممثل…', loadingCast: 'جارٍ تحميل الشخصيات…', noCast: 'لا تتوفر معلومات عن الشخصيات لهذا العنوان.', castUnavailable: 'تعذّر تحميل الشخصيات حالياً.', japaneseVoice: 'الصوت الياباني', actor: 'الممثل', prev: 'السابق', next: 'التالي',
     results: q => `نتائج البحث عن «${q}»`, listEmpty: 'قائمتك فارغة', listHint: 'اضغط + على أي بطاقة لتحفظها هنا، وتعود إليها متى شئت.',
     resume: e => `متابعة الحلقة ${e}`, inList: 'في قائمتي', sound: 'الصوت', homeNovels: 'روايات رائجة', homeTopNovels: 'أكثر الروايات قراءة', homeTopMovies: 'أفضل الأفلام تقييماً', homeTopSeries: 'أفضل المسلسلات تقييماً', trailer: 'الإعلان', episodes: 'الحلقات', loadingEpisodes: 'جارٍ تحميل بقية الحلقات…', moreEpisodes: 'عرض المزيد من الحلقات', holdOn: 'لحظة من فضلك، التحميل يستغرق وقتاً أطول من المعتاد…', episodesShown: (n, total) => `عرض ${n} من ${total} حلقة`, jump: 'انتقل إلى حلقة…', moreLike: 'أعمال مشابهة',
-    back: 'رجوع (Esc)', loadingServers: 'جارٍ تحميل السيرفرات…', openBrowser: 'فتح في المتصفح', adBlockOn: 'حظر الإعلانات: مفعّل', adBlockOff: 'حظر الإعلانات: متوقف', adBlockHint: 'إن رفض السيرفر العمل مع حظر الإعلانات، أوقفه له من هنا', adBlockStopped: 'أُوقف حظر الإعلانات لهذا السيرفر', adBlockStarted: 'حظر الإعلانات مفعّل لهذا السيرفر', openBrowserTip: 'إذا لم يعمل المشغّل داخل التطبيق', cast: 'عرض على التلفاز', casting: 'يُعرض الآن على التلفاز', plyr: { restart: 'من البداية', rewind: 'رجوع {seektime} ث', play: 'تشغيل', pause: 'إيقاف مؤقت', fastForward: 'تقديم {seektime} ث', seek: 'انتقال', seekLabel: '{currentTime} من {duration}', played: 'تم تشغيله', buffered: 'محمّل', currentTime: 'الوقت الحالي', duration: 'المدة', volume: 'الصوت', mute: 'كتم الصوت', unmute: 'تشغيل الصوت', pip: 'صورة داخل صورة', enterFullscreen: 'ملء الشاشة', exitFullscreen: 'إنهاء ملء الشاشة', settings: 'الإعدادات', menuBack: 'رجوع', speed: 'السرعة', normal: 'عادية' }, castLooking: 'جارٍ إرسال الفيديو إلى التلفاز…', castNoFile: 'لا يوجد ملف لهذه الحلقة يمكن تشغيله على التلفاز', castNoTv: 'لم يُعثر على تلفاز على هذه الشبكة', castBrowser: 'العرض على التلفاز يعمل في Chrome أو Edge', castPlayFirst: 'شغّل الفيديو هنا أولاً، ثم اعرضه على التلفاز', castHost: 'لا يمكن عرض هذا السيرفر على التلفاز من المتصفح، اختر سيرفراً آخر', castWifi: 'اتصل بشبكة الواي فاي نفسها التي يتصل بها التلفاز', castFailed: 'تعذّر التشغيل على التلفاز، جرّب سيرفراً آخر',
+    back: 'رجوع (Esc)', loadingServers: 'جارٍ تحميل السيرفرات…', builtIn: 'مدمج', builtInHint: 'يعمل في المشغّل المدمج', openBrowser: 'فتح في المتصفح', adBlockOn: 'حظر الإعلانات: مفعّل', adBlockOff: 'حظر الإعلانات: متوقف', adBlockHint: 'إن رفض السيرفر العمل مع حظر الإعلانات، أوقفه له من هنا', adBlockStopped: 'أُوقف حظر الإعلانات لهذا السيرفر', adBlockStarted: 'حظر الإعلانات مفعّل لهذا السيرفر', openBrowserTip: 'إذا لم يعمل المشغّل داخل التطبيق', cast: 'عرض على التلفاز', casting: 'يُعرض الآن على التلفاز', plyr: { restart: 'من البداية', rewind: 'رجوع {seektime} ث', play: 'تشغيل', pause: 'إيقاف مؤقت', fastForward: 'تقديم {seektime} ث', seek: 'انتقال', seekLabel: '{currentTime} من {duration}', played: 'تم تشغيله', buffered: 'محمّل', currentTime: 'الوقت الحالي', duration: 'المدة', volume: 'الصوت', mute: 'كتم الصوت', unmute: 'تشغيل الصوت', pip: 'صورة داخل صورة', enterFullscreen: 'ملء الشاشة', exitFullscreen: 'إنهاء ملء الشاشة', settings: 'الإعدادات', menuBack: 'رجوع', speed: 'السرعة', normal: 'عادية' }, castLooking: 'جارٍ إرسال الفيديو إلى التلفاز…', castNoFile: 'لا يوجد ملف لهذه الحلقة يمكن تشغيله على التلفاز', castNoTv: 'لم يُعثر على تلفاز على هذه الشبكة', castBrowser: 'العرض على التلفاز يعمل في Chrome أو Edge', castPlayFirst: 'شغّل الفيديو هنا أولاً، ثم اعرضه على التلفاز', castHost: 'لا يمكن عرض هذا السيرفر على التلفاز من المتصفح، اختر سيرفراً آخر', castWifi: 'اتصل بشبكة الواي فاي نفسها التي يتصل بها التلفاز', castFailed: 'تعذّر التشغيل على التلفاز، جرّب سيرفراً آخر',
     // witanime's row headings, always Arabic and vague: its heading stays the row's key (SECTIONS), this is what's shown
     'الأكثر مشاهدة': 'أكثر حلقات الأنمي مشاهدة',
     'أحدث الحلقات': 'أحدث حلقات الأنمي',
@@ -75,7 +75,7 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
     play: 'Play', moreInfo: 'More Info', details: 'Details', charactersCast: 'Characters & cast', viewAllCast: 'View all', enlargeImage: 'View image fullscreen', loadMoreCast: 'Load more', castSearch: 'Search characters or actors…', loadingCast: 'Loading characters…', noCast: 'Character and cast information is not available for this title.', castUnavailable: 'Character information could not be loaded right now.', japaneseVoice: 'Japanese voice', actor: 'Actor', prev: 'Prev', next: 'Next',
     results: q => `Results for “${q}”`, listEmpty: 'Your list is empty', listHint: 'Press + on any card to save it here and come back to it anytime.',
     resume: e => `Resume Ep ${e}`, inList: 'In My List', sound: 'Sound', homeNovels: 'Trending novels', homeTopNovels: 'Most read novels', homeTopMovies: 'Top rated movies', homeTopSeries: 'Top rated series', trailer: 'Trailer', episodes: 'Episodes', loadingEpisodes: 'Loading remaining episodes…', moreEpisodes: 'Show more episodes', holdOn: 'Hold on a little, this is taking longer than usual…', episodesShown: (n, total) => `Showing ${n} of ${total} episodes`, jump: 'Jump to ep…', moreLike: 'More Like This',
-    back: 'Back (Esc)', loadingServers: 'Loading servers…', openBrowser: 'Open in browser', adBlockOn: 'Ad blocker: on', adBlockOff: 'Ad blocker: off', adBlockHint: 'If a server refuses to play with the ad blocker, turn it off for it here', adBlockStopped: 'Ad blocker off for this server', adBlockStarted: 'Ad blocker on for this server', openBrowserTip: "If the in-app player won't load", cast: 'Cast to TV', casting: 'Playing on the TV', plyr: { restart: 'Restart', rewind: 'Back {seektime}s', play: 'Play', pause: 'Pause', fastForward: 'Forward {seektime}s', seek: 'Seek', seekLabel: '{currentTime} of {duration}', played: 'Played', buffered: 'Buffered', currentTime: 'Current time', duration: 'Duration', volume: 'Volume', mute: 'Mute', unmute: 'Unmute', pip: 'Picture in picture', enterFullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen', settings: 'Settings', menuBack: 'Back', speed: 'Speed', normal: 'Normal' }, castLooking: 'Sending the video to the TV…', castNoFile: 'No file of this episode can play on a TV', castNoTv: 'No TV found on this network', castBrowser: 'Casting works in Chrome or Edge', castPlayFirst: 'Start the video here first, then cast it', castHost: 'This server can’t be cast from the browser: pick another one', castWifi: 'Connect to the same Wi-Fi as the TV', castFailed: "Couldn't play it on the TV, try another server",
+    back: 'Back (Esc)', loadingServers: 'Loading servers…', builtIn: 'Built-in', builtInHint: 'Plays in the built-in player', openBrowser: 'Open in browser', adBlockOn: 'Ad blocker: on', adBlockOff: 'Ad blocker: off', adBlockHint: 'If a server refuses to play with the ad blocker, turn it off for it here', adBlockStopped: 'Ad blocker off for this server', adBlockStarted: 'Ad blocker on for this server', openBrowserTip: "If the in-app player won't load", cast: 'Cast to TV', casting: 'Playing on the TV', plyr: { restart: 'Restart', rewind: 'Back {seektime}s', play: 'Play', pause: 'Pause', fastForward: 'Forward {seektime}s', seek: 'Seek', seekLabel: '{currentTime} of {duration}', played: 'Played', buffered: 'Buffered', currentTime: 'Current time', duration: 'Duration', volume: 'Volume', mute: 'Mute', unmute: 'Unmute', pip: 'Picture in picture', enterFullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen', settings: 'Settings', menuBack: 'Back', speed: 'Speed', normal: 'Normal' }, castLooking: 'Sending the video to the TV…', castNoFile: 'No file of this episode can play on a TV', castNoTv: 'No TV found on this network', castBrowser: 'Casting works in Chrome or Edge', castPlayFirst: 'Start the video here first, then cast it', castHost: 'This server can’t be cast from the browser: pick another one', castWifi: 'Connect to the same Wi-Fi as the TV', castFailed: "Couldn't play it on the TV, try another server",
 homeHotManga: 'Trending manga', homeLatestManga: 'Latest manga chapters', homeHotNovels: 'Trending novels', homeLatestNovels: 'Latest novel chapters', epFinal: '(final)',
     prevEp: 'Previous', nextEp: 'Next', skipIntro: 'Skip intro', playback: 'Playback', heroTrailerSet: 'Auto-play trailers in the home carousel', cardStyle: 'Card style', cardStyleHint: 'Wide with a scene from the show, or tall with the full poster.', cardWide: 'Wide', cardTall: 'Tall', obHi: 'Welcome to Medflix', obHiSub: "Anime, manga, movies and series in Arabic. Let's set it up your way in two steps.", obGo: "Let's go", obInt: 'What do you follow?', obCards: 'How should cards look?', obDone: 'Start watching', obLater: 'You can change all of this later in Settings.', obSkip: 'Skip', skipIntroSet: 'Skip intro button', interests: 'My interests', interestsHint: 'Pick what you follow: unchecked sections leave the menu, home and search.', interestsMin: 'Keep at least one section', skipIntroHint: "Shows a button to skip an episode's opening while it plays.", chooseServer: 'Choose server', searchingServers: 'Searching servers…', searching: 'Searching…',
     server: 'Server', serverDown: "Didn't work", noneWorked: 'No server worked', noneWorkedHint: 'Try another one above, or open in browser.',
@@ -2422,7 +2422,7 @@ async function play(epPath) {
   const place = () => {
     if (!stream) return;
     const r = stage.getBoundingClientRect();
-    api.player(stream.url, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, stream.referrer, stream.native, { lang, next: !!next, prev: !!prev });
+    api.player(stream.url, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, stream.referrer, stream.native, { lang, next: !!next, prev: !!prev, patient: !!picked });
   };
   playerObs = new ResizeObserver(place);
   playerObs.observe(stage);
@@ -2471,82 +2471,167 @@ async function play(epPath) {
     if (inAppHost(l.label)) startDownload({ id: epPath, epPath, show, title: d.title, ep, poster: d.poster }, l.quality);
     else api.openDownloadPage(l.token).then(() => toast(t('openedBrowser')), () => toast(t('dlFailed'), true));
   };
-  // anime4up's, animerco's, WeCima's and ristoanime's servers for the same episode are looked up alongside and appended as backups
-  const backup = Promise.all([
+  // anime4up's, animerco's, WeCima's and ristoanime's servers for the same episode are looked up alongside and appended as backups,
+  // each as it answers: the slowest one (a site timing out) mustn't hold the others back when the main list had nothing that plays
+  const backups = [
     ...[scraper.anime4up, scraper.animerco, scraper.wecima, scraper.ristoanime, scraper.shahiid].filter(Boolean).map(f => // shahiid: website only
       f(d.title, d.alt, ep, epPath.startsWith('/watch/movie/')).catch(e => (console.error(e), []))),
     api.awSources(d.title, d.alt, ep).then(l => l.filter(s => !api.web || !/^pixeldrain/i.test(s.label)).sort((a, b) => QUALITY.indexOf(a.quality) - QUALITY.indexOf(b.quality)).map(s => ({ ...s, url: undefined }))).catch(e => (console.error(e), [])) // pixeldrain refuses a browser's video player (403 hotlink_detected): it's only for downloads there. sorted: each host keeps its first, which should be its best
-  ]).then(l => l.flat());
+  ], backup = Promise.all(backups);
   // witanime servers played before: the host's link they led to stays put (witanime's tokens die with the session), so they
   // play straight away and witanime's fresh list is only merged in behind them. Forgotten after STREAMS_KEEP.
-  const known = Object.fromEntries(Object.entries(store.streams[epPath]?.list || {}).filter(([k]) => !k.split('|')[0].endsWith(' · AW') && serverRank({ label: k.split('|')[0] }) < 3)), key = s => s.label + '|' + s.quality;
-  const fresh = api.sources(epPath).then(l => bestPerHost(l.sort((a, b) => QUALITY.indexOf(a.quality) - QUALITY.indexOf(b.quality)).sort((a, b) => serverRank(a) - serverRank(b))));
-  let servers = Object.entries(known).map(([k, st]) => ({ label: k.split('|')[0], quality: k.split('|')[1], st }));
+  // the website's own-player streams aren't: their links expire within hours, and a dead one cost a wait before the next server
+  const isBuiltIn = s => !!globalThis.MediaHosts?.canPlayNative?.(s, { web: !!api.web, mobile: !!globalThis.Capacitor });
+  const serverOrder = (a, b) => {
+    const ra = serverRank(a), rb = serverRank(b);
+    if ((ra >= 3) !== (rb >= 3)) return (ra >= 3) - (rb >= 3); // popup-heavy hosts (web) stay last
+    const na = isBuiltIn(a), nb = isBuiltIn(b);
+    if (na !== nb) return nb - na; // built-in player providers first
+    if (na) { // among built-in providers, keep pixeldrain last (it can 403 video players)
+      const pa = /^pixeldrain(?:\s|$)/i.test(a.label || ''), pb = /^pixeldrain(?:\s|$)/i.test(b.label || '');
+      if (pa !== pb) return pa - pb;
+    }
+    return ra - rb || QUALITY.indexOf(a.quality) - QUALITY.indexOf(b.quality);
+  };
+  const known = Object.fromEntries(Object.entries(store.streams[epPath]?.list || {}).filter(([k, st]) => {
+    const label = k.split('|')[0];
+    return !label.endsWith(' · AW') && serverRank({ label }) < 3 && !(api.web && st?.native) && (st?.native || !isBuiltIn({ label }));
+  })), key = s => s.label + '|' + s.quality;
+  const fresh = api.sources(epPath).then(l => bestPerHost(l.sort(serverOrder)));
+  let servers = Object.entries(known).map(([k, st]) => ({ label: k.split('|')[0], quality: k.split('|')[1], st })).sort(serverOrder);
   let limited = false, why = ''; // witanime is rate-limiting this session: say so instead of "no servers"; why: what refused it
-  if (servers.length) fresh.then(l => { // after the remembered ones, before animerco's
+  const mergeFresh = l => {
     const add = bestPerHost([...servers.filter(s => s.st), ...l]).filter(s => !s.st);
-    servers.splice(servers.filter(s => s.st).length, 0, ...add);
+    const merged = [...servers, ...add].sort((a, b) => (isBuiltIn(b) - isBuiltIn(a)) || serverOrder(a, b) || (!!a.url - !!b.url));
+    servers.splice(0, servers.length, ...merged);
+  };
+  if (servers.some(isBuiltIn)) fresh.then(l => {
+    mergeFresh(l);
     if (!here()) return;
     draw();
-    if (dead && add.length) tryFrom(servers.indexOf(add[0])); // the saved links all died before these came
+    if (dead && servers.length) tryFrom(null);
   }, e => console.error(e));
-  else try { servers = await fresh; } catch (e) { console.error(e); limited = /rate-limited/.test(e.message); why = noNames(e.message); }
+  else {
+    // Wait for witanime, but if a fast backup already delivers a built-in provider while witanime stalls (>800ms), start playing immediately!
+    const fastBackup = new Promise(resolve => {
+      let fastReady = null, waited800 = false, settled = false;
+      const done = list => { if (!settled) { settled = true; clearTimeout(tmr); resolve(list); } };
+      const tmr = setTimeout(() => { waited800 = true; if (fastReady) done(fastReady); }, 800);
+      backups.forEach(p => p.then(all => {
+        if (!all?.some(isBuiltIn)) return;
+        fastReady = all;
+        if (waited800) done(all);
+      }));
+      fresh.finally(() => clearTimeout(tmr));
+    });
+    const winner = await Promise.race([
+      fresh.then(l => ({ kind: 'fresh', list: l }), e => ({ kind: 'err', err: e })),
+      fastBackup.then(l => ({ kind: 'backup', list: l })),
+    ]);
+    if (winner.kind === 'fresh') mergeFresh(winner.list);
+    else if (winner.kind === 'backup') {
+      const extra = bestPerHost([...servers, ...winner.list]).filter(s => winner.list.includes(s));
+      servers.push(...extra.sort(serverOrder));
+      fresh.then(l => { mergeFresh(l); if (here()) { draw(); if (dead && servers.length) tryFrom(null); } }, e => console.error(e));
+    } else {
+      console.error(winner.err);
+      if (!servers.length) { limited = /rate-limited/.test(winner.err.message); why = noNames(winner.err.message); }
+    }
+  }
   if (!here()) return; // navigated away meanwhile
   const srv = $('#srv');
   let cur = null, busy = false, dead = !servers.length, more = true; // more: witanime's or the backups' answer still coming
   // animerco puts the quality in the label ("dood FHD"); split it out so both sites look the same
   const parts = s => { const [host, ...q] = (s.label || t('server')).split(' '); return { host, q: s.quality || q.join(' ') }; };
   const bad = new Set(); // servers that failed this visit: marked in the menu, still pickable
-  const item = (s, i) => { const { host, q } = parts(s); return `<button class="dd-item ${s === cur ? 'on' : ''}${bad.has(s) ? ' bad' : ''}" data-i="${i}"${bad.has(s) ? ` title="${t('serverDown')}"` : ''}><span class="host">${esc(host)}</span>${q ? `<span class="q" data-q="${esc(q)}">${esc(q)}</span>` : ''}${CHECK}</button>`; };
-  const group = (name, url) => {
-    const g = servers.map(item).filter((_, i) => !!servers[i].url === url);
-    return g.length ? `<div class="dd-group">${name}<small>${g.length}</small></div>${g.join('')}` : '';
-  };
+  const item = (s, i) => { const { host, q } = parts(s), builtIn = isBuiltIn(s); return `<button class="dd-item ${s === cur ? 'on' : ''}${bad.has(s) ? ' bad' : ''}" data-i="${i}"${bad.has(s) ? ` title="${t('serverDown')}"` : ''}><span class="host">${esc(host)}</span>${builtIn ? `<span class="native" title="${t('builtInHint')}">${t('builtIn')}</span>` : ''}${q ? `<span class="q" data-q="${esc(q)}">${esc(q)}</span>` : ''}${CHECK}</button>`; };
   const draw = () => {
     const { host, q } = cur ? parts(cur) : {};
     srv.className = 'dd ' + (busy ? 'busy' : cur ? 'live' : 'idle') + (srv.classList.contains('open') ? ' open' : '');
     showPlayBar(!busy && !!cur);
     srv.querySelector('.lbl').innerHTML = cur ? `${esc(host)}${q ? `<small>${esc(q)}</small>` : ''}` : servers.length ? t('chooseServer') : t('searchingServers');
-    srv.querySelector('.dd-menu').innerHTML = group(t('mainServers'), false) + group(t('backupServers'), true) + (more ? ddSkel() : '') || `<div class="dd-group">${t('noServers')}</div>`;
+    const sorted = servers.map((s, i) => [s, i]).sort(([a], [b]) => (isBuiltIn(b) - isBuiltIn(a)) || serverOrder(a, b) || (!!a.url - !!b.url));
+    srv.querySelector('.dd-menu').innerHTML = (sorted.length
+      ? `<div class="dd-group">${t('mainServers')}<small>${sorted.length}</small></div>${sorted.map(([s, i]) => item(s, i)).join('')}`
+      : !more ? `<div class="dd-group">${t('noServers')}</div>` : '') + (more ? ddSkel() : '');
   };
   draw();
   Promise.allSettled([fresh, backup]).then(() => { more = false; if (here()) draw(); });
-  // try the chosen server, falling through to the next ones (animerco's included) until one resolves
-  let seq = 0, picked = false; // picked: chosen in the menu, not given up on just for being slow
-  const tryFrom = async (i, n = 0, my = ++seq) => {
-    dead = n >= servers.length;
-    if (dead) { busy = false; draw(); stage.innerHTML = `<div class="empty"><b>${t('noneWorked')}</b>${t('noneWorkedHint')}</div>`; return; }
-    cur = servers[(i + n) % servers.length]; busy = true; draw();
+  // try the chosen server, then auto-switch to the highest-priority untried server (built-in providers first across main & backups)
+  let seq = 0, picked = false, started = false; // picked: chosen in the menu, not given up on just for being slow; started: current server is playing
+  const tried = new Set();
+  const nextUntried = () => servers.filter(s => !tried.has(s) && !bad.has(s))
+    .sort((a, b) => (isBuiltIn(b) - isBuiltIn(a)) || (!!a.url - !!b.url) || serverOrder(a, b))[0];
+  const tryFrom = async (i, my = ++seq, preStream = null) => {
+    let pick = i != null ? servers[i] : nextUntried();
+    // Parallel verified race when auto-picking among multiple untried built-in providers (desktop Electron)
+    if (!preStream && !picked && api.raceBuiltIn) {
+      const pool = servers.filter(s => !tried.has(s) && !bad.has(s) && isBuiltIn(s))
+        .sort((a, b) => (!!a.url - !!b.url) || serverOrder(a, b));
+      if (pool.length && (!pick || isBuiltIn(pick))) {
+        const ordered = pick && pool.includes(pick) ? [pick, ...pool.filter(s => s !== pick)] : pool;
+        cur = ordered[0]; busy = true; started = false; draw();
+        stream = null; api.player(null);
+        stage.innerHTML = '<div class="spin"></div>';
+        const res = await api.raceBuiltIn(ordered.map((s, idx) => ({
+          key: String(idx), url: s.url || undefined, token: s.st ? undefined : s.token, direct: s.st?.native ? s.st.url : undefined,
+        }))).catch(() => null);
+        if (!here() || my !== seq) return;
+        for (const fk of res?.failedKeys || []) {
+          const fs = ordered[+fk];
+          if (!fs) continue;
+          tried.add(fs); bad.add(fs);
+          if (store.streams[epPath]?.list[key(fs)]) { delete store.streams[epPath].list[key(fs)]; persist('streams'); }
+        }
+        if (res?.winner) {
+          pick = ordered[+res.winner.key];
+          preStream = res.winner.stream;
+        } else {
+          pick = nextUntried();
+        }
+      }
+    }
+    dead = !pick;
+    if (dead) { cur = null; busy = false; started = false; draw(); stage.innerHTML = `<div class="empty"><b>${t('noneWorked')}</b>${t('noneWorkedHint')}</div>`; return; }
+    cur = pick; tried.add(cur); busy = true; started = false; draw();
     stream = null; api.player(null); // drop the old video so the spinner shows while the new one loads
     stage.innerHTML = '<div class="spin"></div>';
-    let st;
+    let st = preStream;
     // a server's page, as is or unwrapped; on the website maybe its stream, for our own player ({ url, native })
-    try { st = cur.st || (cur.url ? await Promise.resolve(api.unwrap?.(cur.url) ?? cur.url).then(u => u.url ? u : { url: u, referrer: '' }) : await api.stream(cur.token)); } catch (e) { console.error(e); bad.add(cur); return my === seq && tryFrom(i, n + 1, my); }
-    if (cur.token) { Object.assign(store.streams[epPath] ||= { list: {} }, { at: Date.now() }).list[key(cur)] = st; persist('streams'); }
+    if (!st) {
+      try { st = cur.st || (cur.url ? await Promise.resolve(api.unwrap?.(cur.url) ?? cur.url).then(u => u.url ? u : { url: u, referrer: '' }) : await api.stream(cur.token)); } catch (e) { console.error(e); bad.add(cur); picked = false; return my === seq && tryFrom(null, my); }
+    }
+    if (cur.token && !(api.web && st.native)) { Object.assign(store.streams[epPath] ||= { list: {} }, { at: Date.now() }).list[key(cur)] = st; persist('streams'); }
     if (!here() || my !== seq) return;
     stream = st; busy = false; draw();
     place();
     const s = cur;
     watchServer(() => here() && my === seq, picked, () => {
-      bad.delete(s); draw();
+      started = true; bad.delete(s); draw();
       store.prefs.server = s.label; (store.prefs.showServer ||= {})[show] = s.label; persist('prefs');
     }, () => {
       if (store.streams[epPath]?.list[key(s)]) { delete store.streams[epPath].list[key(s)]; persist('streams'); } // its saved link is what died: the next visit asks for a fresh one
-      bad.add(s); picked = false; tryFrom(i, n + 1, my);
-    });
+      bad.add(s); picked = false; tryFrom(null, my);
+    }, !!st.native);
   };
   srv.querySelector('.dd-btn').onclick = () => srv.classList.contains('open') ? closeMenu(srv) : openMenu(srv);
 
-  srv.querySelector('.dd-menu').onclick = e => { const b = e.target.closest('.dd-item'); if (b) { closeMenu(); picked = true; tryFrom(+b.dataset.i); } };
-  if (servers.length) tryFrom([store.prefs.showServer?.[show], store.prefs.server].filter(l => serverRank({ label: l }) < 3).map(l => servers.findIndex(s => s.label === l)).find(i => i >= 0) ?? 0); // this show's, else the last one anywhere
+  srv.querySelector('.dd-menu').onclick = e => { const b = e.target.closest('.dd-item'); if (b) { closeMenu(); tried.clear(); picked = true; tryFrom(+b.dataset.i); } };
+  const hasNative = servers.some(isBuiltIn);
+  const pickIdx = [store.prefs.showServer?.[show], store.prefs.server]
+    .filter(l => l && serverRank({ label: l }) < 3 && (!hasNative || isBuiltIn(servers.find(s => s.label === l))))
+    .map(l => servers.findIndex(s => s.label === l)).find(i => i >= 0) ?? 0;
+  if (servers.length) tryFrom(pickIdx); // this show's, else the last compatible one (preferring built-in when available), else top ranked
   else stage.innerHTML = '<div class="spin"></div>'; // nothing on witanime: wait for animerco
-  const all = await backup, extra = bestPerHost([...servers, ...all]).filter(s => all.includes(s)); // a host already listed isn't offered twice
+  await Promise.all(backups.map(p => p.then(all => {
+    const extra = bestPerHost([...servers, ...all]).filter(s => all.includes(s)); // a host already listed isn't offered twice
+    if (!here() || !extra.length) return;
+    servers.push(...extra.sort(serverOrder));
+    draw();
+    if (dead || (!picked && !started && (!cur || !isBuiltIn(cur)) && extra.some(isBuiltIn))) tryFrom(null); // upgrade immediately when a built-in server arrives before an embed starts
+  })));
   if (!here()) return;
-  const from = servers.length;
-  servers.push(...extra.sort((a, b) => serverRank(a) - serverRank(b)));
-  draw();
-  if (dead && extra.length) tryFrom(from); // witanime had nothing that worked: switch to animerco
-  else if (!servers.length) stage.innerHTML = limited
+  if (!servers.length) stage.innerHTML = limited
     ? `<div class="empty"><b>${t('rateLimited')}</b>${t('rateLimitedHint')}<br><br><button class="btn red" id="again">${t('retry')}</button></div>`
     : `<div class="empty"><b>${t('noServers')}</b>${t('noServersHint')}${why ? `<small class="why" dir="ltr">${esc(why)}</small>` : ''}${api.unblock ? `<br><br><button class="btn red" id="verify">${t('verify')}</button>` : ''}</div>`;
   $('#again')?.addEventListener('click', route);
@@ -2555,17 +2640,22 @@ async function play(epPath) {
 let playerObs;
 // a server's video, watched until it's known how it went: works() once there's a video (only then is the server remembered),
 // dead() when its page says so or, unless picked by hand (patient), after 25s of nothing on screen. Some hosts wait for a click: one stops that clock
-const watchServer = (still, patient, works, dead) => {
+const watchServer = (still, patient, works, dead, fast = false) => {
   if (!api.playerHealth) return works();
-  let waited = 0;
+  let waited = 0, ticks = 0;
+  const limit = fast ? 10 : 25; // built-in direct streams fail fast (10s); third-party embeds get 25s
   const tick = async () => {
     if (!still()) return;
     const h = await api.playerHealth();
     if (!still()) return;
     if (h === 'works') return works();
     if (h === 'dead') return dead();
-    if (h !== 'clicked' && !patient && !document.hidden && ++waited >= 25) return dead();
-    setTimeout(tick, 1000);
+    const step = ticks++ < 7 ? 400 : 1000; // fast initial polling (400ms) catches broken streams right away
+    if (h !== 'clicked' && !patient && !document.hidden) {
+      waited += step / 1000;
+      if (waited >= limit) return dead();
+    }
+    setTimeout(tick, step);
   };
   tick();
 };
@@ -2706,7 +2796,7 @@ const back = () => closeTour() || closeContextMenu() || closeSettings() || close
 window.androidBack = () => closeDrawer() || closeSheet() || closeSelect() || closeSearch() || closeMenu() || closeTrailer() || lockedBack();
 addEventListener('keydown', e => e.key === 'Escape' && back());
 api.onPlayerBack(back);
-api.onPlayerNav?.(dir => document.querySelector(dir === 'next' ? '.player #next' : '.player #prev')?.click());
+api.onPlayerNav?.(dir => document.querySelector(dir === 'next' ? '.player #next, .player #nxt' : '.player #prev')?.click());
 
 // ---------- pull to refresh (touch screens) ----------
 // Each view sets pageRefresh to reload itself from the site; dragging down at the top of the page runs it.

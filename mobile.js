@@ -251,8 +251,9 @@ if (!window.api && window.Capacitor) (() => {
             controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'fullscreen'], settings: ['speed'], speed: { selected: 1, options: [.5, .75, 1, 1.25, 1.5, 2] } })));
           window.CustomPlayer?.enhance(f, v, {
             lang: typeof lang === 'string' ? lang : 'en',
-            hasNext: () => { const b = document.querySelector('.player #next'); return !!(b && !b.disabled); },
-            onNext: () => document.querySelector('.player #next')?.click(),
+            getSrc: () => f.dataset.src,
+            hasNext: () => { const b = document.querySelector('.player #next, .player #nxt'); return !!(b && !b.disabled); },
+            onNext: () => document.querySelector('.player #next, .player #nxt')?.click(),
             hasPrev: () => { const b = document.querySelector('.player #prev'); return !!(b && !b.disabled); },
             onPrev: () => document.querySelector('.player #prev')?.click(),
           });

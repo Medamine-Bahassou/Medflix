@@ -69,3 +69,24 @@ test('extractEmbed unpacks lulustream, uqload, and mixdrop direct streams', asyn
   assert.equal(await hosts.extractEmbed('https://uqload.vc/embed-abc.html', async () => 'sources: ["https://s2.uqload.vc/hls2/master.m3u8"]'), 'https://s2.uqload.vc/hls2/master.m3u8');
   assert.equal(await hosts.extractEmbed('https://unknown.example/e/abc', async () => 'https://s.example/a.m3u8'), null);
 });
+test('canPlayNative identifies providers supported by the built-in player per platform', () => {
+  // Desktop token/label servers (anime)
+  for (const label of ['Mediafire', 'Pixeldrain', 'Firestream', 'Streamtape', 'Vidmoly', 'Vidara', 'Voe', 'Byse', 'Lulustream', 'Uqload', 'Mixdrop'])
+    assert.equal(hosts.canPlayNative({ label }), true, label);
+  for (const label of ['Mega', 'Yonaplay', 'Ok', '4shared', 'Videa', 'Videos', 'Mp4upload', 'Hgcloud', 'Streamhg', 'Earnvids', 'Vidhide', 'Filemoon'])
+    assert.equal(hosts.canPlayNative({ label }), false, label);
+  // Movie/URL servers: Desktop vs Web vs Mobile
+  assert.equal(hosts.canPlayNative({ label: 'myseed', url: 'https://d.myseed.tv/player-gateway.php?t=1' }), false);
+  assert.equal(hosts.canPlayNative({ label: 'hgcloud', url: 'https://hgcloud.to/e/abc' }), false);
+  assert.equal(hosts.canPlayNative({ label: 'vidara', url: 'https://vidara.to/e/abc' }), true);
+  assert.equal(hosts.canPlayNative({ label: 'vidmoly', url: 'https://vidmoly.org/embed-abc.html' }), true);
+  assert.equal(hosts.canPlayNative({ label: 'voe', url: 'https://voe.sx/e/abc' }), true);
+  assert.equal(hosts.canPlayNative({ label: 'voe', url: 'https://voe.sx/e/abc' }, { web: true }), false);
+  assert.equal(hosts.canPlayNative({ label: 'byse', url: 'https://bysezejataos.com/e/abc' }), true);
+  assert.equal(hosts.canPlayNative({ label: 'byse', url: 'https://bysezejataos.com/e/abc' }, { web: true }), false);
+  // AW tokens play natively everywhere; cached st decides truth even when native property is omitted
+  assert.equal(hosts.canPlayNative({ label: 'MP4 · AW', token: 'aw:https://example.com/v.mp4' }, { mobile: true }), true);
+  assert.equal(hosts.canPlayNative({ label: 'vidara', url: 'https://vidara.to/e/abc' }, { mobile: true }), false);
+  assert.equal(hosts.canPlayNative({ label: 'Mega', st: { url: 'https://x/v.mp4', native: true } }), true);
+  assert.equal(hosts.canPlayNative({ label: 'Mediafire', st: { url: 'https://x/embed', referrer: '' } }), false);
+});

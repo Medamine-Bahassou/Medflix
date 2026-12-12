@@ -7,7 +7,7 @@ function setup({main,more}) {
   const ep=(title,n,path)=>({title,ep:String(n),type:'episode',path:path+'/'+n,showPath:path});
   const scraper={newEpisodes:async p=>({items:(more[p]||[]).map(x=>ep(...x)),pages:2})};
   const api={web:true};
-  const ctx={window:{api},api,scraper,parsers:{},AR_NTH:['الاول','الثاني','الثالث','الرابع'],Risto:{},URL,URLSearchParams,location:{hash:''},console,
+  const ctx={window:{api},api,scraper,parsers:{},AR_NTH:['الاول','الثاني','الثالث','الرابع'],Risto:{},URL,URLSearchParams,location:{hash:''},console,setTimeout:(f,ms,...a)=>setTimeout(f,ms,...a).unref(),
     load:async(_,url)=>({items:(url.includes('animee4up')?[]:main[/page\/2/.test(url)?2:1]||[]).map(x=>ep(...x)),pages:2})};
   vm.createContext(ctx);vm.runInContext(fs.readFileSync('shahiid.js','utf8'),ctx);
   scraper.ctx=ctx;
@@ -156,4 +156,21 @@ test('shahiid episode servers read both data-server-id and film data-frameserver
   assert.equal(epServers[0].quality,'FHD');
   assert.equal(epServers[1].url,'https://ok.ru/videoembed/123');
   assert.equal(ajaxCalls.length,2);
+});
+test('an episode\'s servers come straight from its guessed page, and from its show\'s list when the guess is wrong',async()=>{
+  const s=setup({main:{},more:{}}),c=s.ctx,pages=[],lists=[];
+  c.txt=el=>el?.textContent||'';c.hostName=u=>new URL(u).hostname.split('.')[0];c.remember=(_,f)=>f();c.setTimeout=setTimeout;
+  c.parse=html=>({querySelectorAll:()=>html==='EP'?[{dataset:{serverId:'1',post:'9',serv:'x'},textContent:'HD'}]:[]});
+  c.parsers.shPage=x=>x;
+  c.load=async(_,url)=>{lists.push(url);return {title:'Old',episodes:[{n:'7',url:'https://shahiid-anime.net/episodes/old-ep-07-x/'}],more:false};};
+  c.api.fetch=async url=>{
+    if(url.includes('admin-ajax'))return '<iframe src="https://voe.sx/e/abc"></iframe>';
+    if(url.includes('graphql'))return JSON.stringify({data:{Page:{media:[]}}});
+    pages.push(url);if(/new-show-ep-7|old-ep-07-x/.test(url))return 'EP';throw Error('HTTP 404');
+  };
+  const direct=await c.Risto.sources('/watch/s:new-show/7');
+  assert.equal(direct[0].token,'ra:https://voe.sx/e/abc');assert.deepEqual(pages,['https://shahiid-anime.net/episodes/new-show-ep-7/']);assert.equal(lists.length,0,'no list read');
+  pages.length=0;
+  const listed=await c.Risto.sources('/watch/s:renamed/7');
+  assert.equal(listed.length,1);assert.deepEqual(pages,['https://shahiid-anime.net/episodes/renamed-ep-7/','https://shahiid-anime.net/episodes/old-ep-07-x/']);
 });

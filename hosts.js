@@ -79,7 +79,7 @@
     }
     return out;
   }
-  const STREAM_HOSTS = /^(?:www\.)?(?:lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop|filemoon|streamhg|hgcloud|earnvids|vidhide)\.[a-z]+$/i;
+  const STREAM_HOSTS = /^(?:www\.)?(?:lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop)\.[a-z]+$/i;
   // Extract direct .m3u8 / .mp4 from embed pages (for hosts that serve CORS-open HLS or direct MP4)
   async function extractEmbed(url, request) {
     const u = new URL(url);
@@ -103,8 +103,16 @@
     if (/^(?:www\.)?vidmoly\.(?:org|to|net|me)$/i.test(u.hostname) && /^\/embed-\w+\.html$/.test(u.pathname))
       return (await fetchText(url)).match(/https?:\/\/[^"'\\\s]+\.m3u8[^"'\\\s]*/)?.[0] || null;
     const code = u.pathname.match(/^\/e\/(\w+)/)?.[1];
-    if (code && /^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(u.hostname))
-      return JSON.parse(await fetchText('https://vidara.to/api/stream', { method: 'POST', body: JSON.stringify({ filecode: code, device: 'web' }), headers: { 'Content-Type': 'application/json' } })).streaming_url || null;
+    if (code && /^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(u.hostname)) {
+      const ask = async origin => JSON.parse(await fetchText(`${origin}/api/stream`, { method: 'POST', body: JSON.stringify({ filecode: code, device: 'web' }), headers: { 'Content-Type': 'application/json' } })).streaming_url || null;
+      // vidara.to and vidaraa.cc share one rate limit, which can refuse an address for minutes ("Too many requests"); its own page then
+      // spins forever, calling the same API. that page names a mirror domain of its own (pioqthn.com...), with its own limit: asked there
+      return await ask('https://vidara.to').catch(async e => {
+        const mirror = (await fetchText(`https://vidara.to/e/${code}`)).match(/MIRROR_ORIGIN = '(https:\/\/[a-z0-9.-]+)'/)?.[1];
+        if (!mirror) throw e;
+        return ask(mirror);
+      });
+    }
     if (code && u.hostname === 'voe.sx') {
       let html = await fetchText(url);
       const hop = html.match(/window\.location\.href = '(https:\/\/[^/']+\/e\/(\w+))'/);
@@ -130,6 +138,29 @@
     if (host(url) && hostReq) return resolve(url, hostReq);
     return null;
   }
-  const api = {supports, host, resolve, unpack, extractEmbed, resolveStream, downloadLinks, videoResponse, videoHtml, castOrder};
+  const NATIVE_LABEL = /^(?:vidmoly|vidaraa?|lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop|mediafire|pixeldrain|krakenfiles|streamtape|firestream|mf|pd|kf|st)(?:\s|$)/i;
+  const DESKTOP_ONLY_LABEL = /^(?:voe|byse\w*)(?:\s|$)/i;
+  function canPlayNative(s, { web = false, mobile = false } = {}) {
+    if (!s) return false;
+    if (s.st) return !!s.st.native;
+    if (typeof s.token === 'string' && s.token.startsWith('aw:')) return true;
+    if (mobile) return false;
+    const url = s.url || (typeof s.token === 'string' && s.token.startsWith('ra:') ? s.token.slice(3) : '');
+    if (url) {
+      try {
+        const u = new URL(url), h = u.hostname, p = u.pathname;
+        if (/^(?:www\.)?vidmoly\.(?:org|to|net|me)$/i.test(h) && /^\/embed-\w+\.html$/.test(p)) return true;
+        const code = /^\/e\/\w+/.test(p);
+        if (code && /^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(h)) return true;
+        if (!web && code && (h === 'voe.sx' || /byse/i.test(h))) return true;
+        if (STREAM_HOSTS.test(h) && (!web || code)) return true;
+        if (host(url)) return true;
+      } catch {}
+      return false;
+    }
+    const label = String(s.label || '');
+    return NATIVE_LABEL.test(label) || (!web && DESKTOP_ONLY_LABEL.test(label));
+  }
+  const api = {supports, host, resolve, unpack, extractEmbed, resolveStream, canPlayNative, downloadLinks, videoResponse, videoHtml, castOrder};
   if (typeof module !== 'undefined') module.exports = api; else root.MediaHosts = api;
 })(globalThis);

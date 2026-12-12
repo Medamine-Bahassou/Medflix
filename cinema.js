@@ -140,12 +140,14 @@ Object.assign(parsers, {
 
 // MegaMax and ArabSeed's redirectors (/vid/?id=, /vids.php?t=) wrap video hosts: unwrap to the direct embed URLs
 // and order known fast, clean hosts first.
-const GOOD_HOSTS = ['myseed', 'vidara', 'vidmoly', 'voe', 'byse', 'earnvids', 'dsvplay'];
+const GOOD_HOSTS = ['vidara', 'vidmoly', 'voe', 'byse', 'myseed', 'earnvids', 'dsvplay'];
 // old films still list these long-gone hosts first. upstream.to's certificate is gone; m.arabseed.me's embed-x.html sends to some film page
 const DEAD_HOSTS = /(^|\.)(openload|oload|verystream|gounlimited|clipwatching|watchvideo|mystream|uptostream|streamango|rapidvideo|vidlox|vidoza|upstream)\.|^m\.arabseed\./;
 const LAST_HOSTS = new Set(['uqload', 'dood', 'playmogo', 'hgcloud', 'lulustream', 'luluvdo', 'mixdrop', 'm1xdrop']); // heavy popup ads: listed last and never picked by default
 const normHost = h => { h = String(h || '').toLowerCase(); return /byse/.test(h) ? 'byse' : /^vidaraa?$/.test(h) ? 'vidara' : h === 'vkvideo' ? 'vk' : /^(d[0o]+d|ds2play|playmogo|doodstream)$/.test(h) ? 'dood' : h; };
 const hostRank = h => LAST_HOSTS.has(normHost(h)) ? 100 : (r => r < 0 ? 99 : r)(GOOD_HOSTS.indexOf(normHost(h)));
+const cinemaNative = s => !!globalThis.MediaHosts?.canPlayNative?.(s, { web: !!api.web, mobile: !!globalThis.Capacitor });
+const cinemaRank = s => (LAST_HOSTS.has(normHost(s.label)) && !cinemaNative(s) ? 200 : 0) + (cinemaNative(s) ? 0 : 100) + hostRank(s.label);
 const hostName = u => { try { return normHost(new URL(u).hostname.replace(/^www\./, '').split('.')[0]); } catch { return ''; } };
 const b64Url = s => { try { return atob(s.replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; } };
 const myseedUrl = (tok, origin) => `https://d.myseed.tv/player-gateway.php?src=myseed&front=${new URL(origin).hostname}&t=${tok}`;
@@ -168,8 +170,8 @@ async function unwrapServer(s, origin) {
   }
   try {
     const st = await api.mirrors(s.url);
-    const list = (st?.data || []).flatMap(q => [...q.mirrors].sort((a, b) => hostRank(a.driver) - hostRank(b.driver)).map(m => ({ label: normHost(m.driver), quality: q.label.replace(/\s*\(.*\)/, ''),
-      url: m.link.startsWith('//') ? 'https:' + m.link : m.link }))).filter(m => m.url.startsWith('https://'));
+    const list = (st?.data || []).flatMap(q => q.mirrors.map(m => ({ label: normHost(m.driver), quality: q.label.replace(/\s*\(.*\)/, ''),
+      url: m.link.startsWith('//') ? 'https:' + m.link : m.link })).filter(m => m.url.startsWith('https://')).sort((a, b) => cinemaRank(a) - cinemaRank(b)));
     return list.length ? list : [s];
   } catch (e) { console.error(e); return [s]; }
 }
@@ -218,7 +220,7 @@ async function seedWatch(m, slug) {
     url: li.dataset.link || '',
   })), ...await otherQualities(m.origin, wHtml, doc)].filter(s => s.url && !DEAD_HOSTS.test(new URL(s.url, m.origin).hostname)); // gone hosts: not offered, nor unwrapped (MegaMax's lookup of one hangs till it times out)
   let servers = (await Promise.all(raw.map(s => unwrapServer(s, m.origin)))).flat()
-    .sort((a, b) => hostRank(a.label) - hostRank(b.label) || (parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)); // each host's best quality first
+    .sort((a, b) => cinemaRank(a) - cinemaRank(b) || (parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)); // built-in hosts first, then each host's best quality first
   // vidara gets new films before it has encoded them: its page then says "Waiting in queue" (.queue-card) or "Encoding your
   // video" (.processing-card), both with a .stage-badge, and plays nothing.
   // the website starts on the first server (it can't tell a player that plays from one that doesn't, unlike the desktop's
@@ -261,7 +263,7 @@ async function mcWatch(m) {
   const pages = await Promise.all(vids.map(v => Promise.all([api.fetch(`${MC}/play.php?vid=${v}`), api.fetch(`${MC}/downloads.php?vid=${v}`).catch(() => '')])));
   return {
     servers: pages.flatMap(([p]) => [...parse(p).querySelectorAll('.list_embedded li[data-embed]')].map(li => li.dataset.embed.match(/src=['"]([^'"]+)/)?.[1] || ''))
-      .filter(u => u.startsWith('https://')).map(backupServer(MC + '/')).sort((a, b) => hostRank(a.label) - hostRank(b.label)),
+      .filter(u => u.startsWith('https://')).map(backupServer(MC + '/')).sort((a, b) => cinemaRank(a) - cinemaRank(b)),
     downloads: pages.flatMap(([, d]) => d ? [...parse(d).querySelectorAll('.downloadlist a[href]')] : [])
       .map(a => ({ label: hostName(a.getAttribute('href')) || txt(a.querySelector('strong')), quality: '', url: a.getAttribute('href') })).filter(d => d.url.startsWith('https://')),
   };
@@ -276,7 +278,7 @@ async function wcWatch(m, slug) {
   const hit = (await wcSearch(ep ? m.title.match(/^.+?الحلقة\s+\d+/)[0] : m.title)).find(r => ep ? same(r) : sameFilm(m, r.title));
   if (!hit) return { servers: [], downloads: [] };
   const l = await wcLinks(hit.url);
-  return { servers: l.servers.map(backupServer('')).sort((a, b) => hostRank(a.label) - hostRank(b.label)), // its own player sends no referrer
+  return { servers: l.servers.map(backupServer('')).sort((a, b) => cinemaRank(a) - cinemaRank(b)), // its own player sends no referrer
     downloads: l.downloads.map(url => ({ label: hostName(url), quality: '', url })) };
 }
 
@@ -330,24 +332,31 @@ async function edWatch(m, slug, early) {
   const own = a.value || { servers: [], downloads: [] }, more = b.map(r => r.value).filter(Boolean);
   if (a.reason && !more.some(x => x.servers.length)) throw a.reason;
   const fresh = list => (have => x => !have.has(x.label) && have.add(x.label))(new Set(list.map(x => x.label)));
-  return { servers: [...own.servers, ...more.flatMap(x => x.servers).filter(fresh(own.servers))],
+  return { servers: [...own.servers, ...more.flatMap(x => x.servers).filter(fresh(own.servers)).sort((a, b) => cinemaRank(a) - cinemaRank(b))],
     downloads: [...own.downloads, ...more.flatMap(x => x.downloads).filter(fresh(own.downloads))] };
 }
 
 // Watch links are asked as soon as a title opens (and the next episode while this one plays).
 // Its answer is saved (store.streams) and played from at once next time, while the page is asked again behind it.
 const watches = new Map(); // slug -> { at, promise }: one ask per few minutes
+// Pre-warm the top built-in server's direct stream in main.js unwrapCache as soon as servers arrive (on title page or next episode)
+const warmCinemaTop = list => {
+  if (!api.unwrap || !list?.length) return;
+  const top = [...list].filter(cinemaNative).sort((a, b) => ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b))[0];
+  if (top?.url) api.unwrap(top.url).catch(() => {});
+};
 const edWatchSoon = (m, slug) => {
   const key = '/cinema/' + slug, saved = store.streams[key], w = watches.get(slug);
   if (!(w && Date.now() - w.at < 10 * 60e3)) {
     let early;
-    const promise = edWatch(m, slug, p => early = p).then(r => {
-      if (r.servers.length) { store.streams[key] = { at: Date.now(), w: r }; persist('streams'); }
+    const promise = edWatch(m, slug, p => { early = p; p.then(r => warmCinemaTop(r.servers), () => {}); }).then(r => {
+      if (r.servers.length) { store.streams[key] = { at: Date.now(), w: r }; persist('streams'); warmCinemaTop(r.servers); }
       return r;
     });
     watches.set(slug, { at: Date.now(), promise, early });
     promise.catch(() => watches.get(slug)?.promise === promise && watches.delete(slug));
   }
+  if (saved?.w?.servers) warmCinemaTop(saved.w.servers);
   return saved ? Promise.resolve(api.web ? { ...saved.w, servers: saved.w.servers.filter(s => s.label !== 'myseed') } : saved.w) : watches.get(slug).promise; // saved before the website left myseed's out (unwrapServer)
 };
 
@@ -488,7 +497,7 @@ async function cinemaPlay(slug) {
   store.seen['/cinema/' + slug] = 1;
   persist('history'); persist('seen');
   const eps = m.episodes.length ? m.episodes : ep && m.up ? (await load('edMovie', edUrl(m.up)).catch(() => null))?.episodes || [] : [];
-  const next = eps[eps.findIndex(e => e.slug === slug) + 1];
+  const idx = eps.findIndex(e => e.slug === slug), next = idx >= 0 ? eps[idx + 1] : null;
   castInfo = { links: () => edDownloads(slug), poster: m.poster };
   panelNames = null;
   view.innerHTML = `<div class="player">
@@ -508,12 +517,12 @@ async function cinemaPlay(slug) {
     ${playBar()}
   </div>`;
   const stage = $('.stage'), srv = $('#srv'), dlm = $('#dlm');
-  let stream = null, cur = null;
+  let stream = null, cur = null, curPatient = false, started = false;
   const place = () => {
     if (!stream) return;
     const r = stage.getBoundingClientRect();
     // the hosts only play when embedded by egydead (MegaMax's "allow_domain"): present its page as the referrer (the backups' own site's, or none)
-    api.player(stream.url || stream, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, cur?.ref ?? m.origin + '/', !!stream.native, { lang, next: !!next, prev: !!prev });
+    api.player(stream.url || stream, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, cur?.ref ?? m.origin + '/', !!stream.native, { lang, next: !!next, prev: false, patient: !!curPatient });
   };
   playerObs = new ResizeObserver(place);
   playerObs.observe(stage);
@@ -533,54 +542,90 @@ async function cinemaPlay(slug) {
   dlm.querySelector('.dd-menu').onclick = e => { const b = e.target.closest('.dd-item'); if (b) { closeMenu(); const l=w.downloads[b.dataset.i]; if(api.web)return WebDownloads.downloadVideo([{id:'/cinema/'+slug,kind:'cinema',slug,show:'/cinema/'+slug,title:m.title,ep:m.n||'',poster:m.poster,token:l.url,host:l.label,quality:l.quality}]); api.openExternal(l.url); toast(t('openedBrowser')); } };
   // the saved answer, else the site's own servers once they're in (if any), else everything: the other sites (egydead's
   // Cloudflare check can take a minute the first time) join the menu when they answer
+  const sortCinema = list => [...list].sort((a, b) => (cinemaNative(b) - cinemaNative(a)) || ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b) || (!!a.backup - !!b.backup));
   const { promise: fresh, early } = watches.get(slug) || {};
-  try { w = await (early ? Promise.race([watch, early.then(r => r.servers.length ? r : watch, () => watch)]) : watch); } catch (e) { console.error(e); why = noNames(e.message); }
+  try { w = await (early ? Promise.race([watch, early.then(r => r.servers.length ? r : watch, () => watch)]) : watch); w = { ...w, servers: sortCinema(w.servers) }; } catch (e) { console.error(e); why = noNames(e.message); }
   answered = true; drawDl();
   if (next) edWatchSoon(m, next.slug).catch(() => {});
   if (!here()) return;
   // the menu takes the full answer when it comes (servers gone, or the other sites'), the video playing on
   let more = !!fresh; // still asking: said at the end of the menu
   fresh?.then(f => {
+    f = { ...f, servers: sortCinema(f.servers) };
     const urls = l => l.servers.map(s => s.url).join(' ');
     if (!here() || !f.servers.length || urls(f) === urls(w)) return;
     const had = w.servers.length;
     w = f; cur = w.servers.find(s => s.url === cur?.url) || cur;
-    had ? (cur ? draw() : nextServer()) : route(); // "no servers" showing: drawn again with them; none of the old ones worked: on to these
+    if (!had) return route();
+    if (!cur || (!curPatient && !started && !cinemaNative(cur) && w.servers.some(s => !tried.has(s.url) && cinemaNative(s)))) nextServer();
+    else draw();
     drawDl();
   }, () => {}).finally(() => { more = false; here() && w.servers.length && draw(); });
   const draw = () => {
     srv.className = 'dd ' + (cur ? 'live' : 'idle') + (srv.classList.contains('open') ? ' open' : '');
     srv.querySelector('.lbl').innerHTML = cur ? `${esc(cur.label)}${cur.quality ? `<small>${esc(cur.quality)}</small>` : ''}` : t('chooseServer');
-    // one group per quality, as MegaMax lists them (best first), then MyCima's and WeCima's backups
-    const grp = s => s.backup ? t('backupServers') : s.quality || t('mainServers');
-    const groups = [...new Set(w.servers.map(grp))];
-    srv.querySelector('.dd-menu').innerHTML = groups.map(q => {
-      const g = w.servers.map((s, i) => [s, i]).filter(([s]) => grp(s) === q);
-      return `<div class="dd-group">${esc(q)}<small>${g.length}</small></div>`
-        + g.map(([s, i]) => `<button class="dd-item ${s === cur ? 'on' : ''}${bad.has(s) ? ' bad' : ''}" data-i="${i}"${bad.has(s) ? ` title="${t('serverDown')}"` : ''}><span class="host">${esc(s.label)}</span>${s.quality ? `<span class="q" data-q="${esc(s.quality)}">${esc(s.quality)}</span>` : ''}${CHECK}</button>`).join('');
-    }).join('') + (more ? ddSkel() : '');
+    // unified server list: built-in providers first (best quality first), then embed-only hosts, no separate backups category
+    const sorted = w.servers.map((s, i) => [s, i]).sort(([a], [b]) => (cinemaNative(b) - cinemaNative(a)) || ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b) || (!!a.backup - !!b.backup));
+    srv.querySelector('.dd-menu').innerHTML = (sorted.length
+      ? `<div class="dd-group">${t('mainServers')}<small>${sorted.length}</small></div>`
+        + sorted.map(([s, i]) => { const builtIn = cinemaNative(s); return `<button class="dd-item ${s === cur ? 'on' : ''}${bad.has(s) ? ' bad' : ''}" data-i="${i}"${bad.has(s) ? ` title="${t('serverDown')}"` : ''}><span class="host">${esc(s.label)}</span>${builtIn ? `<span class="native" title="${t('builtInHint')}">${t('builtIn')}</span>` : ''}${s.quality ? `<span class="q" data-q="${esc(s.quality)}">${esc(s.quality)}</span>` : ''}${CHECK}</button>`; }).join('')
+      : '') + (more ? ddSkel() : '');
   };
   const tried = new Set(), bad = new Set(); // bad: failed this visit, marked in the menu
-  const pick = async (i, patient) => {
-    const s = cur = w.servers[i]; draw();
+  let raceSeq = 0;
+  const pick = async (i, patient, preStream = null) => {
+    const myRace = ++raceSeq;
+    const s = cur = w.servers[i]; curPatient = !!patient; started = false; draw();
     tried.add(s.url);
     stream = null; api.player(null); stage.innerHTML = '<div class="spin"></div>'; showPlayBar(false);
-    let url = s.label === 'myseed' ? await myseedNow(m, slug, s.quality).catch(e => (console.error(e), s.url)) : s.url;
-    if (api.unwrap) url = await api.unwrap(url).catch(() => url); // a host's direct stream played ad-free in our own custom player ({ url, native })
-    if (cur !== s || !here()) return; // another server picked, or the page left, meanwhile
+    let url = preStream;
+    if (!url) {
+      url = s.label === 'myseed' ? await myseedNow(m, slug, s.quality).catch(e => (console.error(e), s.url)) : s.url;
+      // Speculatively pre-warm the next untried built-in server in parallel so fallback is 0ms if this one fails
+      if (api.unwrap) {
+        const standby = w.servers.find(x => x !== s && !tried.has(x.url) && !bad.has(x) && cinemaNative(x));
+        if (standby?.url) api.unwrap(standby.url).catch(() => {});
+        url = await api.unwrap(url).catch(() => url); // a host's direct stream played ad-free in our own custom player ({ url, native })
+      }
+    }
+    if (cur !== s || !here() || myRace !== raceSeq) return; // another server picked, or the page left, meanwhile
     stream = url; place(); showPlayBar(true);
-    watchServer(() => cur === s && here(), patient, () => {
-      bad.delete(s); draw();
+    watchServer(() => cur === s && here() && myRace === raceSeq, patient, () => {
+      started = true; bad.delete(s); draw();
       store.prefs.edServer = s.label; (store.prefs.showServer ||= {})[show] = s.label; persist('prefs');
-    }, () => { bad.add(s); nextServer(); });
+    }, () => { bad.add(s); nextServer(); }, !!url?.native);
   };
-  // the next one not tried yet; uqload only when it's all that's left
-  const nextServer = () => {
-    const rest = w.servers.filter(s => !tried.has(s.url)), n = rest.find(ok) || rest[0];
+  // Parallel verified race across untried built-in servers (picks first 100%-working built-in stream, falls back to embeds if none work)
+  const raceAndPick = async preferredIdx => {
+    const myRace = ++raceSeq;
+    const pool = w.servers.filter(s => !tried.has(s.url) && !bad.has(s) && cinemaNative(s))
+      .sort((a, b) => ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b) || (!!a.backup - !!b.backup));
+    if (api.raceBuiltIn && pool.length) {
+      const pref = preferredIdx != null ? w.servers[preferredIdx] : null;
+      const ordered = pref && pool.includes(pref) ? [pref, ...pool.filter(s => s !== pref)] : pool;
+      cur = ordered[0]; curPatient = false; started = false; draw();
+      stream = null; api.player(null); stage.innerHTML = '<div class="spin"></div>'; showPlayBar(false);
+      const res = await api.raceBuiltIn(ordered.map(s => ({ key: s.url, url: s.url }))).catch(() => null);
+      if (!here() || myRace !== raceSeq) return;
+      for (const fk of res?.failedKeys || []) {
+        const fs = ordered.find(s => s.url === fk);
+        if (fs) { tried.add(fs.url); bad.add(fs); }
+      }
+      if (res?.winner) {
+        const idx = w.servers.findIndex(s => s.url === res.winner.key);
+        if (idx >= 0) return pick(idx, false, res.winner.stream);
+      }
+    }
+    if (preferredIdx != null && !tried.has(w.servers[preferredIdx]?.url) && !bad.has(w.servers[preferredIdx])) return pick(preferredIdx);
+    const rest = w.servers.filter(s => !tried.has(s.url) && !bad.has(s))
+      .sort((a, b) => (cinemaNative(b) - cinemaNative(a)) || ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b) || (!!a.backup - !!b.backup));
+    const n = rest.find(ok) || rest[0];
     if (n) return pick(w.servers.indexOf(n));
     cur = stream = null; api.player(null); showPlayBar(false); draw();
     stage.innerHTML = `<div class="empty"><b>${t('noneWorked')}</b>${t('noneWorkedHint')}</div>`;
   };
+  // next untried server: built-in providers first (parallel verified race), then clean embeds, popup-heavy last
+  const nextServer = () => raceAndPick(null);
   srv.querySelector('.dd-btn').onclick = () => srv.classList.contains('open') ? closeMenu(srv) : openMenu(srv);
   srv.querySelector('.dd-menu').onclick = e => { const b = e.target.closest('.dd-item'); if (b) { closeMenu(); tried.clear(); pick(+b.dataset.i, true); } };
   if (!w.servers.length) {
@@ -589,7 +634,9 @@ async function cinemaPlay(slug) {
     $('#again').onclick = () => route();
     return;
   }
-  // the one that last played this show, else the last one used, else the first one; popup-heavy hosts only when that's all there is
-  const ok = s => !LAST_HOSTS.has(normHost(s.label)), mine = w.servers.findIndex(s => s.label === store.prefs.showServer?.[show]), saved = w.servers.findIndex(s => ok(s) && s.label === store.prefs.edServer);
-  pick(Math.max(0, mine >= 0 ? mine : saved >= 0 ? saved : w.servers.findIndex(ok)));
+  // prefer built-in providers over an older non-native saved preference when built-in servers exist
+  const ok = s => !LAST_HOSTS.has(normHost(s.label)) || cinemaNative(s), hasNative = w.servers.some(cinemaNative);
+  const mine = w.servers.findIndex(s => (!hasNative || cinemaNative(s)) && s.label === store.prefs.showServer?.[show]);
+  const saved = w.servers.findIndex(s => ok(s) && (!hasNative || cinemaNative(s)) && s.label === store.prefs.edServer);
+  raceAndPick(Math.max(0, mine >= 0 ? mine : saved >= 0 ? saved : w.servers.findIndex(ok)));
 }

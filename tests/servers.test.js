@@ -63,6 +63,7 @@ test('cinema host normalization, ranking, and free servers drop dead vidsrc.cc a
   assert.equal(vm.runInContext('hostName("https://playmogo.com/e/123")', ctx), 'dood');
   assert.equal(vm.runInContext('hostName("https://vkvideo.ru/video_ext.php")', ctx), 'vk');
   assert.ok(vm.runInContext('hostRank("vidara") < hostRank("byse") && hostRank("byse") < hostRank("dood") && hostRank("dood") === 100', ctx));
+  assert.ok(vm.runInContext('hostRank("vidara") < hostRank("myseed") && hostRank("byse") < hostRank("myseed")', ctx));
   const freeLabels = vm.runInContext('FREE.map(f => f[0])', ctx);
   assert.ok(!freeLabels.includes('vidsrc'), 'dead vidsrc.cc should be removed');
   for (const name of ['vidfast', 'anyembed', 'autoembed', 'vidrock', '2embed', 'vidsrcsu', 'vidnest']) {

@@ -1,5 +1,12 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+let playerKey = '';
+const playerView = () => document.querySelector('.player > webview.mplayer');
+ipcRenderer.on('player:show', () => {
+  const wv = playerView();
+  if (wv) { wv.style.opacity = ''; wv.style.pointerEvents = ''; }
+});
+
 contextBridge.exposeInMainWorld('api', {
   fetch: (url, form, asPlayer, background = false) => ipcRenderer.invoke('fetch', url, form, background),
   get: key => ipcRenderer.invoke('db:get', key),
@@ -17,9 +24,32 @@ contextBridge.exposeInMainWorld('api', {
   fileSrc: file => 'file://' + file.split('/').map(encodeURIComponent).join('/'),
   stream: token => ipcRenderer.invoke('stream', token),
   unwrap: url => ipcRenderer.invoke('unwrap', url),
-  player: (url, bounds, referrer, native, meta) => ipcRenderer.send('player', url, bounds, referrer, native, meta),
-  playerVisible: v => ipcRenderer.send('player:visible', v),
-  playerSnapshot: () => ipcRenderer.invoke('player:snapshot'),
+  raceBuiltIn: candidates => ipcRenderer.invoke('race-built-in', candidates),
+  player: (url, b, referrer, native = false, meta = {}) => {
+    let wv = playerView();
+    if (!url) { playerKey = ''; wv?.remove(); ipcRenderer.send('player', null); return; }
+    if (!url.startsWith('https://')) return;
+    const host = document.querySelector('.player');
+    if (!host) return;
+    const key = `${!!native}:${url}`;
+    if (!wv) {
+      wv = document.createElement('webview');
+      wv.className = 'mplayer';
+      wv.style.opacity = '0';
+      wv.style.pointerEvents = 'none';
+      host.append(wv);
+      wv.setAttribute('src', 'about:blank');
+    }
+    Object.assign(wv.style, { left: b.x + 'px', top: b.y + 'px', width: b.width + 'px', height: b.height + 'px' });
+    if (playerKey !== key) {
+      playerKey = key;
+      wv.style.opacity = '0';
+      wv.style.pointerEvents = 'none';
+      ipcRenderer.send('player', url, referrer, !!native, meta);
+    }
+  },
+  playerVisible: () => {}, // the <webview> sits under the menus in the DOM, so video stays live while menus are open
+  playerSnapshot: async () => '',
   playerTime: () => ipcRenderer.invoke('player:time'),
   playerHealth: () => ipcRenderer.invoke('player:health'),
   playerSeek: at => ipcRenderer.send('player:seek', at),

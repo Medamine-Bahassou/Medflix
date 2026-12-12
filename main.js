@@ -1,6 +1,11 @@
 const MediaHosts = require('./hosts');
-const hostRequest = async (url, form, headers = {}) => { const r = await session.defaultSession.fetch(url, form ? {method: 'POST', body: new URLSearchParams(form), headers} : {headers}); if (!r.ok) throw new Error(`host HTTP ${r.status}`); return r.text(); };
-const { app, BrowserWindow, Notification, WebContentsView, ipcMain, net, protocol, session, shell } = require('electron');
+const hostRequest = async (url, form, headers = {}, signal) => {
+  const sig = signal ? AbortSignal.any([AbortSignal.timeout(7000), signal]) : AbortSignal.timeout(8000);
+  const r = await session.defaultSession.fetch(url, { ...(form ? { method: 'POST', body: new URLSearchParams(form), headers } : { headers }), signal: sig });
+  if (!r.ok) throw new Error(`host HTTP ${r.status}`);
+  return r.text();
+};
+const { app, BrowserWindow, Notification, ipcMain, net, protocol, session, shell } = require('electron');
 const crypto = require('crypto');
 const dns = require('dns');
 const fs = require('fs');
@@ -174,40 +179,88 @@ async function serveImage(req) {
   catch { return new Response(null, { status: 502 }); }
 }
 
-// No popups/pop-unders from the site or its ad scripts.
-app.on('web-contents-created', (_, wc) => wc.setWindowOpenHandler(() => ({ action: 'deny' })));
+// No popups/pop-unders from the site or its ad scripts; attach player handlers to the embedded <webview>.
+app.on('web-contents-created', (_, wc) => {
+  wc.setWindowOpenHandler(() => ({ action: 'deny' }));
+  if (wc.getType() !== 'webview') return;
+  playerWc = wc;
+  playerReady = false;
+  wc.on('destroyed', () => { if (playerWc === wc) { playerWc = null; playerReady = false; playerNativeSrc = ''; playerFull = false; } });
+  // the embed may navigate itself or hop to a mirror domain keeping the same embed path (e.g. hgcloud.to/e/id -> mirror/e/id), but not off to ad landing pages
+  wc.on('will-navigate', (ev, to) => {
+    try {
+      const cur = wc.getURL();
+      if (!cur || cur === 'about:blank') return;
+      const a = new URL(cur), b = new URL(to);
+      if (b.origin !== a.origin && !(a.pathname.length > 1 && b.pathname === a.pathname)) ev.preventDefault();
+    } catch {}
+  });
+  wc.on('before-input-event', (ev, i) => { if (i.type === 'keyDown' && i.key === 'Escape' && !playerFull) playerOwner?.send('player:back'); });
+  // the host's page refused (not Cloudflare's check or a burst limit: those can pass), or can't be reached (-3: only replaced by another load)
+  wc.on('did-navigate', (ev, to, code) => { if (code >= 400 && ![403, 429, 503].includes(code)) playerFailed = true; });
+  wc.on('did-fail-load', (ev, code, why, to, main) => { if (main && code !== -3) playerFailed = true; });
+  wc.on('input-event', (ev, i) => { if (i.type === 'mouseDown') playerClicked = true; }); // it may be waiting for that (app.js watchServer)
+  wc.on('enter-html-full-screen', () => { playerFull = true; });
+  wc.on('leave-html-full-screen', () => { playerFull = false; });
+  wc.once('did-finish-load', () => {
+    if (playerWc !== wc) return;
+    playerReady = true;
+    if (pendingPlayer) loadPending(wc);
+  });
+});
 
 // --- player ---
 // The site resolves a server token to the video host's embed URL in three hops; we replay them
 // here and load the host's player straight into our view, so the witanime page never shows.
-// The API 404s unless it sees a client-hint header, and the gate only answers same-origin iframe loads.
+// The API 404s unless it sees a client-hint header (its version the user agent's), and since 2026-12 on any browser request
+// metadata too: Sec-Fetch-*, Referer, X-Requested-With. Chromium's stack (session.fetch, net.request) always adds Sec-Fetch-*, so
+// these go through node's own https, carrying the session's cookies by hand: its Cloudflare clearance and the site's session stay
+// the ones the check window and the rest of the app use
 const CH = { 'sec-ch-ua': `"Chromium";v="${CHROME}"` };
+const https = require('https');
+const witAgent = new https.Agent({ keepAlive: true, maxSockets: 8 });
+async function wit(url, { method = 'GET', headers = {}, stopAt, noBody = false } = {}) {
+  const jar = session.defaultSession.cookies, cookie = (await jar.get({ url })).map(c => `${c.name}=${c.value}`).join('; ');
+  const res = await new Promise((ok, fail) => {
+    const req = https.request(url, { method, agent: witAgent, timeout: 12e3, headers: { 'User-Agent': UA, ...CH, ...headers, ...(cookie && { Cookie: cookie }), ...(method === 'POST' && { 'Content-Length': 0 }) } }, ok);
+    req.on('error', fail).on('timeout', () => req.destroy(new Error('timed out'))).end();
+  });
+  await Promise.all([res.headers['set-cookie'] || []].flat().map(line => {
+    const [pair, ...attrs] = line.split(';'), i = pair.indexOf('='), a = Object.fromEntries(attrs.map(x => { const [k, ...v] = x.trim().split('='); return [k.toLowerCase(), v.join('=')]; }));
+    const expires = 'max-age' in a ? Date.now() / 1000 + +a['max-age'] : a.expires && Date.parse(a.expires) / 1000;
+    return jar.set({ url: SITE, name: pair.slice(0, i).trim(), value: pair.slice(i + 1).trim(), path: a.path || '/', secure: 'secure' in a, httpOnly: 'httponly' in a,
+      ...(a.domain && { domain: a.domain }), ...(expires && { expirationDate: expires }) }).catch(() => {});
+  }));
+  let body = '';
+  if (noBody && res.statusCode >= 300 && res.headers.location) {
+    res.resume();
+  } else {
+    res.setEncoding('utf8');
+    for await (const chunk of res) { body += chunk; if (stopAt?.test(body)) { res.destroy(); break; } } // the episode page's token is in its <head>
+  }
+  return { status: res.statusCode, ok: res.statusCode < 300, headers: { get: k => [res.headers[k.toLowerCase()]].flat()[0] ?? null }, text: async () => body, json: async () => JSON.parse(body) };
+}
 let csrf = '';
-const post = url => retry429(() => session.defaultSession.fetch(SITE + url, { method: 'POST', credentials: 'include', headers: { ...CH, Accept: 'application/json', 'X-CSRF-TOKEN': csrf } }));
+const post = url => retry429(() => wit(SITE + url, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf } }));
 
 // an episode's server list: { players: {FHD: [...]}, downloads: {FHD: [...]} }.
 // The site only answers for the episode whose page the session just loaded, and it rate-limits each session,
 // so the player and the download menu share one lookup of the episode being watched.
-let lastManifest = null; // { epPath, at, promise }
+// two lookups at once (the player and a download of another episode, or a quick next) loaded each other's page in between, and the
+// first one's call got a 404: one at a time, and a 404 asked again once (its page loaded afresh)
+let lastManifest = null, manifestQueue = Promise.resolve(); // { epPath, at, promise }
 function manifest(epPath) {
   if (lastManifest?.epPath === epPath && Date.now() - lastManifest.at < 5 * 60e3) return lastManifest.promise;
-  const m = lastManifest = { epPath, at: Date.now(), promise: loadManifest(epPath) };
+  const once = () => loadManifest(epPath).catch(e => /HTTP 404/.test(e.message) ? loadManifest(epPath) : Promise.reject(e));
+  const m = lastManifest = { epPath, at: Date.now(), promise: manifestQueue = manifestQueue.catch(() => {}).then(once) };
   m.promise.catch(() => lastManifest === m && (lastManifest = null));
   return m.promise;
 }
 async function loadManifest(epPath) {
   if (!/^\/watch\/[^?#]+$/.test(epPath)) throw new Error('bad path');
-  const page = await retry429(() => session.defaultSession.fetch(SITE + epPath, { credentials: 'include', headers: CH }));
+  const TOKEN = /name="csrf-token" content="([^"]+)"/, page = await retry429(() => wit(SITE + epPath, { stopAt: TOKEN })); // read up to it, not the whole page
   if (page.status === 429) throw new Error('rate-limited');
-  // the token is in <head>: stop reading there instead of pulling the whole ~3MB page
-  const reader = page.body.getReader(), dec = new TextDecoder();
-  let head = '';
-  for (let m; ;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    head += dec.decode(value, { stream: true });
-    if ((m = head.match(/name="csrf-token" content="([^"]+)"/))) { csrf = m[1]; reader.cancel(); break; }
-  }
+  csrf = (await page.text()).match(TOKEN)?.[1] || csrf;
   const res = await post(epPath + '/sources');
   if (res.status === 429) throw new Error('rate-limited');
   if (!res.ok) throw new Error(`sources HTTP ${res.status}`);
@@ -219,23 +272,15 @@ ipcMain.handle('aw-sources', (_, title, alt, ep) => aw.sources(title, alt, ep));
 ipcMain.handle('sources', async (_, epPath) => flat((await manifest(epPath)).players));
 ipcMain.handle('download-links', async (_, epPath) => { const m = await manifest(epPath); return MediaHosts.downloadLinks(flat(m.downloads), flat(m.players)); });
 
-// token -> the host's URL: the gate redirects there, but only for the kind of request the site's own page makes
-const gateOnce = (kind, token, dest) => new Promise((ok, fail) => {
-  const req = net.request({ url: `${SITE}/watch/${kind}-gate/${token}`, redirect: 'manual', useSessionCookies: true,
-    headers: { ...CH, 'Sec-Fetch-Dest': dest, 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'same-origin' } });
-  req.on('redirect', (_s, _m, to) => { req.abort(); ok({ status: 302, url: to }); });
-  req.on('response', r => ok({ status: r.statusCode, headers: { get: k => [r.headers[k]].flat()[0] } }));
-  req.on('error', fail);
-  req.end();
-});
-const gate = async (kind, token, dest) => {
-  const res = await retry429(() => gateOnce(kind, token, dest));
-  if (!res.url) throw new Error(`gate HTTP ${res.status}`);
-  return res.url;
+// token -> the host's URL: the gate redirects there (wit: node's https never follows it)
+const gate = async (kind, token) => {
+  const res = await retry429(() => wit(`${SITE}/watch/${kind}-gate/${token}`, { noBody: true })), to = res.status >= 300 && res.headers.get('location');
+  if (!to) throw new Error(`gate HTTP ${res.status}`);
+  return new URL(to, SITE).href;
 };
 
 async function probeVideo(url) {
-  const r = await session.defaultSession.fetch(url, { headers: { Range: 'bytes=0-3' }, signal: AbortSignal.timeout(20000) });
+  const r = await session.defaultSession.fetch(url, { headers: { Range: 'bytes=0-3' }, signal: AbortSignal.timeout(8000) });
   const reader = r.body?.getReader();
   try {
     const first = reader ? (await reader.read()).value || new Uint8Array() : new Uint8Array();
@@ -243,19 +288,131 @@ async function probeVideo(url) {
     return url;
   } finally { await reader?.cancel(); }
 }
-const streamPages = new Map();
-const fetchText = async (url, opt = {}) => {
-  const r = await session.defaultSession.fetch(url, { ...opt, headers: { 'User-Agent': UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(15000) });
+const streamPages = new Map(), unwrapCache = new Map(), verifiedCache = new Map(); // 8-min unwrap cache + 5-min verified-playable cache
+const fetchText = async (url, opt = {}, signal) => {
+  const sig = signal ? AbortSignal.any([AbortSignal.timeout(6500), signal]) : AbortSignal.timeout(8000);
+  const r = await session.defaultSession.fetch(url, { ...opt, headers: { 'User-Agent': UA, ...(opt.headers || {}) }, signal: sig });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.text();
 };
+const resolveCached = (url, signal) => {
+  const hit = unwrapCache.get(url);
+  if (hit && Date.now() - hit.at < 8 * 60e3) return hit.promise;
+  const ft = signal ? (u, o) => fetchText(u, o, signal) : fetchText;
+  const hr = signal ? (u, f, h) => hostRequest(u, f, h, signal) : hostRequest;
+  const promise = MediaHosts.resolveStream(url, ft, hr).then(direct => {
+    if (direct) { streamPages.set(direct, url); return { url: direct, referrer: '', native: true }; }
+    unwrapCache.delete(url);
+    return null;
+  }, () => { unwrapCache.delete(url); return null; });
+  unwrapCache.set(url, { at: Date.now(), promise });
+  if (unwrapCache.size > 80) unwrapCache.delete(unwrapCache.keys().next().value);
+  return promise;
+};
+// Lightweight 100%-playable check (zero video decoding / ~0% CPU):
+// HLS: reads only the first chunk and checks for #EXTM3U. Direct video: reads only bytes 0-3 and validates video magic bytes.
+async function verifyPlayable(url, signal) {
+  const isHls = /\.m3u8(\?|$)/i.test(url);
+  const sig = signal ? AbortSignal.any([AbortSignal.timeout(5500), signal]) : AbortSignal.timeout(6000);
+  const headers = isHls ? { 'User-Agent': UA } : { 'User-Agent': UA, Range: 'bytes=0-3', 'Sec-Fetch-Dest': 'video' };
+  const r = await session.defaultSession.fetch(url, { headers, signal: sig });
+  const reader = r.body?.getReader();
+  try {
+    const first = reader ? (await reader.read()).value || new Uint8Array() : new Uint8Array();
+    if (isHls) return r.ok && Buffer.from(first.slice(0, 32)).toString('utf8').trimStart().startsWith('#EXTM3U');
+    return MediaHosts.videoResponse(r.status, r.headers.get('content-type') || '', first);
+  } finally { await reader?.cancel().catch(() => {}); }
+}
+async function resolveTokenToNative(token, signal) {
+  if (token.startsWith('aw:')) {
+    const page = token.slice(3);
+    const direct = MediaHosts.host(page) ? await MediaHosts.resolve(page, (u, f, h) => hostRequest(u, f, h, signal)) : page;
+    return { url: direct, referrer: '', native: true };
+  }
+  if (!/^[a-f0-9]{64}$/.test(token)) return null;
+  const res = await post('/watch/stream-source/' + token);
+  if (!res.ok) return null;
+  await res.json().catch(() => ({}));
+  if (signal?.aborted) return null;
+  const page = await gate('stream', token);
+  if (signal?.aborted) return null;
+  return resolveCached(page, signal);
+}
+// Intelligent parallel racer for built-in player providers:
+// - Zero-network fast path if a candidate was already verified recently
+// - Bounded waves (max 3 concurrent, max 2 witanime tokens per wave to stay well under rate limits & ~0% CPU)
+// - 120ms priority grace window so #1 still wins if nearly tied, otherwise picks the first 100%-verified stream immediately
+// - Aborts all remaining in-flight probes the instant a winner is chosen
+ipcMain.handle('race-built-in', async (_, candidates = []) => {
+  if (!Array.isArray(candidates) || !candidates.length) return { winner: null, failedKeys: [] };
+  const now = Date.now(), failedKeys = [];
+  // Step 0: instant verified-cache fast path
+  for (const c of candidates) {
+    const ck = c.url || c.direct || c.token;
+    const hit = ck && verifiedCache.get(ck);
+    if (hit && now - hit.at < 5 * 60e3) return { winner: { key: c.key, stream: hit.stream }, failedKeys };
+  }
+  // Build up to 2 bounded waves (max 3 per wave, max 2 witanime hex tokens per wave)
+  const waves = [], rem = candidates.slice(0, 6);
+  while (rem.length && waves.length < 2) {
+    const wave = [];
+    let witCount = 0;
+    for (let i = 0; i < rem.length && wave.length < 3; ) {
+      const isWit = typeof rem[i].token === 'string' && /^[a-f0-9]{64}$/.test(rem[i].token);
+      if (isWit && witCount >= 2) { i++; continue; }
+      if (isWit) witCount++;
+      wave.push(rem.splice(i, 1)[0]);
+    }
+    if (!wave.length) break;
+    waves.push(wave);
+  }
+  for (const wave of waves) {
+    const ac = new AbortController();
+    const winner = await new Promise(resolve => {
+      let pending = wave.length, best = null, grace = null, done = false;
+      const finish = pick => {
+        if (done) return;
+        done = true;
+        clearTimeout(grace);
+        ac.abort();
+        resolve(pick);
+      };
+      wave.forEach((c, idx) => {
+        (async () => {
+          const ck = c.url || c.direct || c.token;
+          let st = null;
+          if (c.direct) st = { url: c.direct, referrer: '', native: true };
+          else if (c.url) st = await resolveCached(c.url, ac.signal);
+          else if (c.token) st = await resolveTokenToNative(c.token, ac.signal);
+          if (ac.signal.aborted) return;
+          if (!st?.url || !st.native) { failedKeys.push(c.key); return; }
+          const ok = await verifyPlayable(st.url, ac.signal).catch(() => false);
+          if (ac.signal.aborted) return;
+          if (!ok) {
+            if (c.url) unwrapCache.delete(c.url);
+            failedKeys.push(c.key);
+            return;
+          }
+          if (ck) {
+            verifiedCache.set(ck, { at: Date.now(), stream: st });
+            if (verifiedCache.size > 80) verifiedCache.delete(verifiedCache.keys().next().value);
+          }
+          const hit = { idx, key: c.key, stream: st };
+          if (!best || hit.idx < best.idx) best = hit;
+          if (best.idx === 0) return finish(best); // top-priority provider verified: pick immediately!
+          if (!grace) grace = setTimeout(() => finish(best), 120); // brief 120ms grace for #0
+        })().catch(() => { if (!ac.signal.aborted) failedKeys.push(c.key); }).finally(() => {
+          if (--pending === 0 && !done) finish(best);
+        });
+      });
+    });
+    if (winner) return { winner: { key: winner.key, stream: winner.stream }, failedKeys };
+  }
+  return { winner: null, failedKeys };
+});
 ipcMain.handle('unwrap', async (_, url) => {
   if (!/^https:\/\//.test(url)) return url;
-  try {
-    const direct = await MediaHosts.resolveStream(url, fetchText, hostRequest);
-    if (direct) { streamPages.set(direct, url); return { url: direct, referrer: '', native: true }; }
-  } catch {}
-  return url;
+  return (await resolveCached(url)) || url;
 });
 ipcMain.handle('stream', async (_, token) => {
   if (token.startsWith('aw:')) { const page = token.slice(3); return {url: await probeVideo(MediaHosts.host(page) ? await MediaHosts.resolve(page, hostRequest) : page), referrer: '', native: true}; }
@@ -263,9 +420,9 @@ ipcMain.handle('stream', async (_, token) => {
   const res = await post('/watch/stream-source/' + token);
   if (!res.ok) throw new Error(`server HTTP ${res.status}`);
   const { referrerPolicy } = await res.json();
-  const page = await gate('stream', token, 'iframe');
-  const direct = await MediaHosts.resolveStream(page, fetchText, hostRequest).catch(() => null);
-  if (direct) { streamPages.set(direct, page); return { url: direct, referrer: '', native: true }; }
+  const page = await gate('stream', token);
+  const direct = await resolveCached(page);
+  if (direct) return direct;
   return { url: page, referrer: referrerPolicy === 'origin' ? SITE + '/' : '' };
 });
 
@@ -336,7 +493,7 @@ ipcMain.handle('download', async (e, id, token, name, labels = {}) => {
     if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('bad token');
     const res = await post('/watch/' + kind + '-source/' + token);
     if (!res.ok) throw new Error(`server HTTP ${res.status}`);
-    page = await gate(kind, token, kind === 'stream' ? 'iframe' : 'document');
+    page = await gate(kind, token);
   }
   const direct = await MediaHosts.resolve(page, hostRequest);
 
@@ -372,7 +529,7 @@ ipcMain.handle('download-open', async (_, token) => {
   if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('bad token');
   const res = await post('/watch/download-source/' + token);
   if (!res.ok) throw new Error(`server HTTP ${res.status}`);
-  const url = await gate('download', token, 'document');
+  const url = await gate('download', token);
   if (!url.startsWith('https://')) throw new Error('bad url');
   await shell.openExternal(url);
 });
@@ -414,20 +571,15 @@ ipcMain.handle('download-pages', async (e, id, urls, folder, labels = {}) => {
 // a downloaded episode file or chapter folder; never anything outside the downloads folder
 ipcMain.handle('download:delete', (_, file) => file?.startsWith(DL_DIR + path.sep) && fs.promises.rm(file, { force: true, recursive: true }));
 
-ipcMain.on('player:visible', (_, v) => player?.setVisible(v));
-ipcMain.handle('player:snapshot', async () => {
-  const img = player && await player.webContents.capturePage();
-  return img && !img.isEmpty() ? img.toDataURL() : ''; // empty while the view isn't on screen yet
-});
 // the host's video is in some frame of the player view, of any site: only from here can they be reached (app.js skipIntro)
-const inPlayer = async js => (await Promise.allSettled((player?.webContents.mainFrame.framesInSubtree || []).map(async f => f.executeJavaScript(js)))).map(r => r.value);
-ipcMain.handle('player:time', async () => (await inPlayer(`[...document.querySelectorAll('video')].find(v => v.duration > 0)?.currentTime`)).find(Number.isFinite));
-ipcMain.on('player:seek', (_, at) => Number.isFinite(at) && inPlayer(`document.querySelectorAll('video').forEach(v => { if (v.duration > ${at}) v.currentTime = ${at}; })`)); // not a shorter ad's
+const inPlayer = async js => (await Promise.allSettled((playerWc && !playerWc.isDestroyed() ? playerWc.mainFrame.framesInSubtree : []).map(async f => f.executeJavaScript(js)))).map(r => r.value);
+ipcMain.handle('player:time', async () => (await inPlayer(`[...document.querySelectorAll('video:not(.cp-pv-v)')].find(v => v.duration > 0)?.currentTime`)).find(Number.isFinite));
+ipcMain.on('player:seek', (_, at) => Number.isFinite(at) && inPlayer(`document.querySelectorAll('video:not(.cp-pv-v)').forEach(v => { if (v.duration > ${at}) v.currentTime = ${at}; })`)); // not a shorter ad's or hover preview
 // how the server's video is doing (app.js watchServer). Dead: the view's page refused, the video's own error, or the host's "file deleted"
 // page, which most answer with a plain 200: short, with no video, in a frame as big as a player (not an ad's 404). Same words as PlaybackSession's frame script
 const DEAD_PAGE = /no longer available|(has been|been|was|got) (deleted|removed)|deleted by|expired|not found|не найден|غير موجود|تم حذف/i;
 ipcMain.handle('player:health', async () => {
-  const frames = (await inPlayer(`(() => { const v = [...document.querySelectorAll('video')], text = document.body?.innerText || ''; return { works: v.some(x => x.duration > 0), dead: v.some(x => x.error) || (!v.length && innerWidth > 300 && innerHeight > 150 && text.length < 600 && ${DEAD_PAGE}.test(text)) }; })()`)).filter(Boolean);
+  const frames = (await inPlayer(`(() => { const v = [...document.querySelectorAll('video:not(.cp-pv-v)')], text = document.body?.innerText || ''; return { works: v.some(x => x.duration > 0), dead: v.some(x => x.error) || (!v.length && innerWidth > 300 && innerHeight > 150 && text.length < 600 && ${DEAD_PAGE}.test(text)) }; })()`)).filter(Boolean);
   return frames.some(f => f.works) ? 'works' : playerFailed || frames.some(f => f.dead) ? 'dead' : playerClicked ? 'clicked' : '';
 });
 // the feedback form (app.js feedbackSheet), emailed on by web3forms. its access key is public by design
@@ -439,50 +591,45 @@ ipcMain.handle('feedback', async (_, { email = '', message = '' }) => {
 });
 ipcMain.on('open-external', (_, url) => /^https:\/\//.test(url) && shell.openExternal(url)); // site pages, and egydead's download hosts
 
-let player = null, playerBounds, playerFull = false, playerMediaKey = null, playerFailed = false, playerClicked = false, playerOwner = null, playerNativeSrc = '';
-const PLAYER_CDNS = /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com|jwpcdn\.com|jwplayer\.com|jquery\.com|googleapis\.com|gstatic\.com|unpkg\.com|bootstrapcdn\.com|fluidplayer\.com|videojs\.com|cloudflare\.com)$/;
+let playerWc = null, playerReady = false, pendingPlayer = null, playerFull = false, playerFailed = false, playerClicked = false, playerPatient = false, playerOwner = null, playerNativeSrc = '', playerReferrer = '';
+const PLAYER_CDNS = /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com|jwpcdn\.com|jwplayer\.com|jquery\.com|googleapis\.com|gstatic\.com|unpkg\.com|bootstrapcdn\.com|fluidplayer\.com|videojs\.com|cloudflare\.com|cdn-vk\.ru|okcdn\.ru|mycdn\.me|vk-cdn\.net|userapi\.com)$/;
+const loadPending = wc => {
+  const p = pendingPlayer;
+  if (!p || wc.isDestroyed()) return;
+  pendingPlayer = null;
+  playerFailed = playerClicked = false;
+  playerPatient = !!p.meta?.patient;
+  playerNativeSrc = p.native ? p.url : '';
+  playerReferrer = p.referrer || '';
+  let shown = false;
+  const reveal = () => { if (shown || playerWc !== wc || p.owner.isDestroyed()) return; shown = true; p.owner.send('player:show'); };
+  // Native player.html is local file:// — reveal immediately on dom-ready instead of waiting for external HLS/MP4 XHRs to settle did-stop-loading
+  wc.once(p.native ? 'dom-ready' : 'did-stop-loading', reveal);
+  setTimeout(reveal, p.native ? 1500 : 5000);
+  if (p.native) wc.loadFile(path.join(__dirname, 'player.html'), { query: { src: p.url, lang: p.meta?.lang || 'en', next: p.meta?.next ? '1' : '0', prev: p.meta?.prev ? '1' : '0' } });
+  else wc.loadURL(p.url, { httpReferrer: p.referrer || undefined });
+};
 ipcMain.on('player:back-req', () => { if (!playerFull) playerOwner?.send('player:back'); });
 ipcMain.on('player:nav-req', (_, dir) => playerOwner?.send('player:nav', dir));
 ipcMain.on('player:fallback', () => {
-  const orig = playerNativeSrc && streamPages.get(playerNativeSrc);
-  if (orig && player) { playerNativeSrc = ''; player.webContents.loadURL(orig); }
+  // Evict failed stream from unwrapCache & verifiedCache so retries resolve fresh.
+  const page = playerNativeSrc && streamPages.get(playerNativeSrc);
+  if (page) { unwrapCache.delete(page); verifiedCache.delete(page); }
+  if (playerNativeSrc) {
+    for (const [k, v] of verifiedCache) if (v.stream?.url === playerNativeSrc) verifiedCache.delete(k);
+  }
+  // When auto-switching, mark dead immediately so watchServer tries the next built-in provider instead of falling back to an embed page.
+  // When the user manually picked this server (patient), fall back to its own embed page.
+  const orig = playerPatient && page;
+  if (orig && playerWc && !playerWc.isDestroyed()) { playerNativeSrc = ''; playerWc.loadURL(orig, { httpReferrer: playerReferrer || undefined }); }
   else playerFailed = true;
 });
-ipcMain.on('player', (e, url, b, referrer, native = false, meta = {}) => {
-  const win = BrowserWindow.fromWebContents(e.sender);
+ipcMain.on('player', (e, url, referrer, native = false, meta = {}) => {
   playerOwner = e.sender;
-  if (!url) { playerMediaKey = null; playerNativeSrc = ''; if (player) { playerFull = false; win.contentView.removeChildView(player); player.webContents.close(); player = null; } return; }
+  if (!url) { pendingPlayer = null; playerReady = false; playerNativeSrc = ''; playerReferrer = ''; playerFull = false; return; }
   if (!url.startsWith('https://')) return;
-  if (!player) {
-    player = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'player-preload.js'), contextIsolation: true, nodeIntegration: false } });
-    player.setBackgroundColor('#000000');
-    const wc = player.webContents;
-    // the embed may navigate itself, but not off to another site
-    wc.on('will-navigate', (ev, to) => { try { if (new URL(to).origin !== new URL(wc.getURL()).origin) ev.preventDefault(); } catch {} });
-    wc.on('before-input-event', (ev, i) => { if (i.type === 'keyDown' && i.key === 'Escape' && !playerFull) e.sender.send('player:back'); });
-    // the host's page refused (not Cloudflare's check or a burst limit: those can pass), or can't be reached (-3: only replaced by another load)
-    wc.on('did-navigate', (ev, to, code) => { if (code >= 400 && ![403, 429, 503].includes(code)) playerFailed = true; });
-    wc.on('did-fail-load', (ev, code, why, to, main) => { if (main && code !== -3) playerFailed = true; });
-    wc.on('input-event', (ev, i) => { if (i.type === 'mouseDown') playerClicked = true; }); // it may be waiting for that (app.js watchServer)
-    // video fullscreen: stretch the view over the whole window, then put it back
-    wc.on('enter-html-full-screen', () => { playerFull = true; const { width, height } = win.getContentBounds(); player.setBounds({ x: 0, y: 0, width, height }); });
-    wc.on('leave-html-full-screen', () => { playerFull = false; player.setBounds(playerBounds); });
-    // only show the view once the host's page has loaded (or after 5s, some hosts never stop loading),
-    // so the renderer's spinner stays visible until then
-    const view = player, show = () => player === view && !win.contentView.children.includes(view) && win.contentView.addChildView(view);
-    wc.once('did-stop-loading', show);
-    setTimeout(show, 5000);
-  }
-  playerBounds = b;
-  if (!playerFull) player.setBounds(b);
-  const key = `${native}:${url}`;
-  if (playerMediaKey !== key) {
-    playerMediaKey = key;
-    playerFailed = playerClicked = false;
-    playerNativeSrc = native ? url : '';
-    if (native) player.webContents.loadFile(path.join(__dirname, 'player.html'), { query: { src: url, lang: meta?.lang || 'en', next: meta?.next ? '1' : '0', prev: meta?.prev ? '1' : '0' } });
-    else player.webContents.loadURL(url, { httpReferrer: referrer || undefined });
-  }
+  pendingPlayer = { url, referrer, native, meta, owner: e.sender };
+  if (playerReady && playerWc && !playerWc.isDestroyed()) loadPending(playerWc);
 });
 
 app.whenReady().then(() => {
@@ -503,10 +650,10 @@ app.whenReady().then(() => {
       // CDNs run. The others get an empty script instead of an error: hosts that check whether their ad script failed to
       // load (to say "disable your ad blocker") see it load. Frames and video segments (media/xhr) come from any domain.
       // ponytail: name-based first-party test, add a filter list if a host's ads come from its own domain
-      if (player && d.webContentsId === player.webContents.id && d.resourceType === 'script') {
+      if (playerWc && !playerWc.isDestroyed() && d.webContentsId === playerWc.id && d.resourceType === 'script') {
         if (d.url.startsWith('file:')) return cb({ cancel: false });
         const site = h => h.split('.').slice(-2)[0], frame = d.frame?.url || d.referrer;
-        const own = [player.webContents.getURL(), frame].some(u => { try { return site(new URL(u).hostname) === site(host); } catch { return false; } });
+        const own = [playerWc.getURL(), frame].some(u => { try { return site(new URL(u).hostname) === site(host); } catch { return false; } });
         if (!own && !PLAYER_CDNS.test(host)) return cb({ redirectURL: 'data:text/javascript,' });
       }
     } catch {}
@@ -515,7 +662,7 @@ app.whenReady().then(() => {
 
   // Single onBeforeSendHeaders handler: YouTube trailer Referer + stripping file:// Origin for native HLS CDNs
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://*/*'] }, (d, cb) => {
-    if (player && d.webContentsId === player.webContents.id && playerNativeSrc) {
+    if (playerWc && !playerWc.isDestroyed() && d.webContentsId === playerWc.id && playerNativeSrc) {
       const o = d.requestHeaders.Origin || d.requestHeaders.origin;
       if (o === 'null' || o?.startsWith('file:')) { delete d.requestHeaders.Origin; delete d.requestHeaders.origin; }
     }
@@ -531,7 +678,14 @@ app.whenReady().then(() => {
     // No title bar; the OS-native min/max/close buttons are drawn over our nav.
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#000000', symbolColor: '#ffffff', height: 44 }, // Linux ignores alpha, so the renderer keeps this in sync with the nav
-    webPreferences: { preload: path.join(__dirname, 'preload.js') },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), webviewTag: true },
+  });
+  win.webContents.on('will-attach-webview', (ev, wp, params) => {
+    delete wp.preloadURL;
+    wp.preload = path.join(__dirname, 'player-preload.js');
+    wp.nodeIntegration = false;
+    wp.contextIsolation = true;
+    if (params.src !== 'about:blank') ev.preventDefault();
   });
   win.loadFile(path.join(__dirname, 'index.html'));
 });

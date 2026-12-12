@@ -198,10 +198,24 @@ if (window.api?.web) (() => {
   const episodeUrl = async epPath => {
     const [, key, n] = epPath.match(/^\/watch\/(.+)\/([^/]+)$/) || [];
     if (!key) throw new Error('bad path');
-    const d = await shDetails(key === 'movie' ? `/movie/${n}` : `/anime/${key}`, false, true);
-    const e = d.episodes.find(e => e.path === epPath) || d.episodes.find(e => e.ep === n);
+    const path = key === 'movie' ? `/movie/${n}` : `/anime/${key}`, find = d => d.episodes.find(e => e.path === epPath) || d.episodes.find(e => e.ep === n);
+    // the page's first 20 episodes (already read to draw it), then the whole list (One Piece: dozens of pages), then the site
+    // asked again: a saved or Vercel-cached season page can lack an episode posted since
+    const e = find(await shDetails(path)) || find(await shDetails(path, false, true)) || find(await shDetails(path, true, true));
     if (!e) throw new Error('episode not found');
     return e.url;
+  };
+  // the episode's page without its show's list: a card's episode slug is it, a film's slug its page, and a season's episode is
+  // nearly always the season's slug plus "-ep-N" (older seasons' Arabic slugs aren't: their list finds those)
+  const directUrl = epPath => {
+    const [, key, n] = epPath.match(/^\/watch\/(.+)\/([^/]+)$/) || [];
+    if (key === 'movie') return n?.startsWith('s:') && `${SH}/anime/${encodeURIComponent(n.slice(2))}/`;
+    if (key?.startsWith('s:~')) return `${SH}/episodes/${encodeURIComponent(key.slice(3))}/`;
+    if (/^s:[a-z0-9-]+$/.test(key || '') && /^\d+$/.test(n)) return `${SH}/episodes/${key.slice(2)}-ep-${n}/`;
+  };
+  const onPage = async (read, epPath) => { // read: shServers or shDownloads
+    const guess = directUrl(epPath), list = guess && await read(guess).catch(() => null); // a wrong guess is a 404: one request lost
+    return list?.length ? list : read(await episodeUrl(epPath));
   };
 
   // a page's server tabs: a film's carry their own iframe (data-frameserver), an episode's are asked for by data-server-id (or legacy data-frameserver)
@@ -211,7 +225,8 @@ if (window.api?.web) (() => {
     const list = await Promise.all(tabs.map(async a => {
       const { frameserver, serverId, post, serv, is_film } = a.dataset;
       const q = { action: 'codecanal_ajax_request', post, ...(serverId ? { server_id: serverId } : { frameserver }), ...(is_film && { is_film }), serv };
-      const src = is_film === 'yes' && frameserver ? frame(frameserver) : frame(await api.fetch(`${SH}/wp-admin/admin-ajax.php?${new URLSearchParams(q)}`).catch(() => ''));
+      // a tab that hangs is left out after 6s: the list waits for its slowest tab, and the others answer in under 2
+      const src = is_film === 'yes' && frameserver ? frame(frameserver) : frame(await Promise.race([api.fetch(`${SH}/wp-admin/admin-ajax.php?${new URLSearchParams(q)}`).catch(() => ''), new Promise(r => setTimeout(r, 6e3, ''))]));
       if (!src) return null;
       const link = new URL(src, 'https://x').href.replace(/^http:/, 'https:'); // some are //ok.ru/...
       return { label: hostName(link), quality: txt(a).match(/\b(?:4K|FHD|HD|SD)\b/)?.[0] || '', url: link };
@@ -343,7 +358,7 @@ if (window.api?.web) (() => {
   });
   // web.js asks these for a page's own servers and downloads
   Object.assign(Risto, {
-    sources: async epPath => isMain(epPath) ? (await shServers(await episodeUrl(epPath))).map(s => ({ label: s.label, quality: s.quality, token: 'ra:' + s.url })) : r.sources(epPath),
-    downloads: async epPath => isMain(epPath) ? shDownloads(await episodeUrl(epPath)) : r.downloads(epPath),
+    sources: async epPath => isMain(epPath) ? (await onPage(shServers, epPath)).map(s => ({ label: s.label, quality: s.quality, token: 'ra:' + s.url })) : r.sources(epPath),
+    downloads: epPath => isMain(epPath) ? onPage(shDownloads, epPath) : r.downloads(epPath),
   });
 })();

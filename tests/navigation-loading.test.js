@@ -49,7 +49,7 @@ function playbackRoute(){
   store:{downloads:{},history:{},seen:{},streams:{},prefs:{}},$:sel=>sel==='#nav'?nav:nodes.get(sel)||null,console:{error:e=>errors.push(e)},failed:e=>errors.push(e),spinner:()=>view.innerHTML='<div class="center"><div class="spin"></div></div>',
   setTimeout:f=>{timers.set(++timerId,f);return timerId;},clearTimeout:id=>timers.delete(id),clearInterval(){},scrollTo(){},heroTimer:null,cardData:new Map(),pageRefresh:null,pagePress:null,picks:null,playerObs:null,
   closeContextMenu(){},CastInfo:{dispose(){}},closeSearch(){},closeDrawer(){},markActive(){},syncBar(){},immersed:false,
-  showOf:()=>'/anime/show',playHash:p=>'#/play/'+p.replace(/^\/watch\//,''),persist(){},esc:String,t:k=>k,ICON:{},skipBtn:'',playBar:()=>'',playerMore:()=>'<i id="dlm"></i><i id="ext"></i>',skipIntro(){},markFiller(){},showPlayBar(){},bestPerHost:l=>l,serverRank:()=>0,QUALITY:['4K','FHD','HD','SD'],CHECK:'',ddSkel:()=>'',watchServer(){},noNames:String,
+  showOf:()=>'/anime/show',playHash:p=>'#/play/'+p.replace(/^\/watch\//,''),persist(){},lang:'en',esc:String,t:k=>k,ICON:{},skipBtn:'',playBar:()=>'',playerMore:()=>'<i id="dlm"></i><i id="ext"></i>',skipIntro(){},markFiller(){},showPlayBar(){},bestPerHost:l=>l,serverRank:()=>0,QUALITY:['4K','FHD','HD','SD'],CHECK:'',ddSkel:()=>'',watchServer(){},noNames:String,
   ResizeObserver:class{observe(){}disconnect(){}},openMenu(){},closeMenu(){}};
  vm.createContext(c);
  vm.runInContext(app.slice(app.indexOf('async function play(epPath)'),app.indexOf('\nlet playerObs;',app.indexOf('async function play(epPath)'))),c);
@@ -91,4 +91,186 @@ test('episode background completion updates the live show without disposing or r
  vm.runInContext('titleLive=live;',s.c);
  await s.c.route(true);
  assert.equal(updates,1);assert.equal(newViews,0);assert.equal(s.players.length,0);assert.match(s.c.view.innerHTML,/Previous page/);
+});
+
+test('cinemaPlay hands resolved movie servers to api.player without throwing on missing prev',async()=>{
+ const hosts=require('../hosts.js');
+ const src=fs.readFileSync('cinema.js','utf8'),players=[];let html='',nodes=new Map(),playBarShown=false,watched=false,menuHtml='';
+ const node=()=>({style:{},className:'',classList:{contains:()=>false,toggle(){}},querySelector(sel){if(sel==='.dd-menu')return {set innerHTML(v){menuHtml=v;},get innerHTML(){return menuHtml;}};return node();},addEventListener(){},getBoundingClientRect:()=>({x:10,y:20,width:1280,height:720})});
+ const view={style:{},get innerHTML(){return html;},set innerHTML(s){html=s;nodes=new Map([...s.matchAll(/id="([^"]+)"/g)].map(m=>['#'+m[1],node()]));if(s.includes('class="stage"'))nodes.set('.stage',node());}};
+ const cinemaNative=s=>hosts.canPlayNative(s,{web:false,mobile:false});
+ const cinemaRank=s=>(cinemaNative(s)?0:100);
+ const c={
+  view,location:{hash:'#/cinema/john-doe-2026/watch',replace(){}},lang:'en',store:{downloads:{},history:{},seen:{},prefs:{}},
+  $:sel=>nodes.get(sel)||null,api:{player:(...a)=>players.push(a),unwrap:async u=>u.includes('vidara')?{url:'https://cdn.example/master.m3u8',referrer:'',native:true}:u,openExternal(){}},
+  load:async()=>({title:'John Doe',year:'2026',origin:'https://myseed.tv',poster:'',banner:'',episodes:[]}),
+  edUrl:slug=>`https://m.myseed.tv/${slug}/`,edHref:slug=>`#/cinema/${slug}`,
+  edWatchSoon:async()=>({servers:[{label:'myseed',quality:'1080',url:'https://d.myseed.tv/player-gateway.php?t=old'},{label:'vidara',quality:'1080',url:'https://vidara.to/e/abc'}],downloads:[]}),
+  myseedNow:async()=>'https://d.myseed.tv/player-gateway.php?src=myseed&front=myseed.tv&t=fresh',
+  edDownloads:async()=>[],watches:new Map(),LAST_HOSTS:new Set(),normHost:s=>s,cinemaNative,cinemaRank,
+  persist(){},esc:String,t:k=>k,ICON:{},playBar:()=>'',playerMore:()=>'<i id="dlm"></i><i id="ext"></i>',showPlayBar:on=>{playBarShown=on;},
+  watchServer:()=>{watched=true;},leavePlayer(){},openMenu(){},closeMenu(){},CHECK:'',ddSkel:()=>'',noNames:String,route(){},toast(){},offlineHash:s=>s,
+  ResizeObserver:class{observe(){}disconnect(){}},console,castInfo:null,panelNames:null,playerObs:null,
+ };
+ vm.createContext(c);
+ vm.runInContext(src.slice(src.indexOf('async function cinemaPlay(slug)')),c);
+ await c.cinemaPlay('john-doe-2026');
+ await tick();
+ const active=players.filter(([u])=>u);
+ assert.equal(active.length,1);
+ assert.equal(active[0][0],'https://cdn.example/master.m3u8');
+ assert.equal(active[0][2],'https://myseed.tv/');
+ assert.equal(active[0][3],true);
+ assert.deepEqual({...active[0][4]},{lang:'en',next:false,prev:false,patient:false});
+ assert.ok(menuHtml.indexOf('>vidara<') < menuHtml.indexOf('>myseed<'), 'built-in vidara should render before embed-only myseed');
+ assert.equal(playBarShown,true);
+ assert.equal(watched,true);
+});
+
+test('anime play prioritizes built-in player providers over embed-only hosts',async()=>{
+ const hosts=require('../hosts.js');
+ const s=playbackRoute();
+ s.c.MediaHosts=hosts;
+ s.c.api.web=false;
+ s.c.store.prefs.server='Mega';
+ const picked=[];
+ s.c.api.stream=async tok=>{picked.push(tok);return {url:'https://example.invalid/'+tok,native:tok==='mf'};};
+ const pending=s.c.route();
+ s.details.resolve({title:'Show',episodes:[{path:'/watch/show/1',ep:'1'}]});await tick();
+ s.sources.resolve([
+  {label:'Mega',quality:'FHD',token:'mega'},
+  {label:'Ok',quality:'FHD',token:'ok'},
+  {label:'Mediafire',quality:'FHD',token:'mf'},
+  {label:'Hgcloud',quality:'HD',token:'hg'},
+ ]);
+ await pending;await tick();
+ assert.deepEqual(picked,['mf']);
+});
+
+test('anime auto-switch exhausts all built-in providers (main then backup) before embed-only hosts',async()=>{
+ const hosts=require('../hosts.js');
+ const s=playbackRoute();
+ s.c.MediaHosts=hosts;
+ s.c.api.web=false;
+ s.c.scraper.animerco=async()=>[
+  {label:'Dood',quality:'FHD',url:'https://dood.to/e/1'},
+  {label:'Vidmoly',quality:'FHD',url:'https://vidmoly.org/embed-1234.html'},
+ ];
+ s.c.api.unwrap=async u=>u.includes('vidmoly')?{url:'https://cdn.example/v.m3u8',referrer:'',native:true}:u;
+ const tried=[];
+ s.c.api.stream=async tok=>{tried.push(tok);return {url:'https://example.invalid/'+tok,native:tok!=='mega'};};
+ s.c.watchServer=(still,patient,works,dead)=>{
+  // Mediafire and Firestream fail; Vidmoly (built-in backup) succeeds!
+  const lastUrl=s.players.at(-1)?.[0]||'';
+  if(lastUrl.includes('cdn.example')) return works();
+  setImmediate(()=>still() && dead());
+ };
+ const pending=s.c.route();
+ s.details.resolve({title:'Show',episodes:[{path:'/watch/show/1',ep:'1'}]});await tick();
+ s.sources.resolve([
+  {label:'Mega',quality:'FHD',token:'mega'},
+  {label:'Mediafire',quality:'FHD',token:'mf'},
+  {label:'Firestream',quality:'FHD',token:'fs'},
+ ]);
+ await pending;
+ for(let k=0;k<8;k++) await tick();
+ assert.deepEqual(tried,['mf','fs']);
+ assert.ok(s.players.some(([u])=>u==='https://cdn.example/v.m3u8'), 'should auto-switch to built-in backup Vidmoly before embed-only Mega');
+ assert.ok(!tried.includes('mega'), 'must not fall back to embed-only Mega while a built-in backup works');
+});
+
+test('anime play awaits fresh built-in servers even when non-native known streams exist and merges backups into one list',async()=>{
+ const hosts=require('../hosts.js');
+ const s=playbackRoute();
+ s.c.MediaHosts=hosts;
+ s.c.api.web=false;
+ s.c.store.streams['/watch/show/1']={at:Date.now(),list:{'Yonaplay|FHD':{url:'https://yonaplay.example/1',referrer:''}}};
+ s.c.store.prefs.showServer={'/anime/show':'Yonaplay'};
+ s.c.scraper.animerco=async()=>[
+  {label:'Dood',quality:'FHD',url:'https://dood.to/e/1'},
+  {label:'Vidmoly',quality:'FHD',url:'https://vidmoly.org/embed-1234.html'},
+ ];
+ let menuHtml='';
+ const origDollar=s.c.$;
+ s.c.$=sel=>{
+  const n=origDollar(sel);
+  if(sel==='#srv'&&n) n.querySelector=q=>q==='.dd-menu'?{set innerHTML(v){menuHtml=v;},get innerHTML(){return menuHtml;}}:{innerHTML:'',onclick:null};
+  return n;
+ };
+ const picked=[];
+ s.c.api.stream=async tok=>{picked.push(tok);return {url:'https://example.invalid/'+tok,native:true};};
+ const pending=s.c.route();
+ s.details.resolve({title:'Show',episodes:[{path:'/watch/show/1',ep:'1'}]});await tick();
+ s.sources.resolve([
+  {label:'Yonaplay',quality:'FHD',token:'yp'},
+  {label:'Mediafire',quality:'FHD',token:'mf'},
+ ]);
+ await pending;await tick();
+ assert.deepEqual(picked,['mf'], 'must start on built-in Mediafire rather than cached embed Yonaplay');
+ assert.doesNotMatch(menuHtml,/backupServers/, 'must not render a separate backupServers category');
+ assert.ok(menuHtml.indexOf('>Mediafire<') < menuHtml.indexOf('>Yonaplay<'));
+ assert.ok(menuHtml.indexOf('>Vidmoly<') < menuHtml.indexOf('>Yonaplay<'), 'built-in backup Vidmoly should sort above embed-only Yonaplay');
+});
+
+test('anime play drops stale non-native cache for built-in hosts and upgrades to arriving built-in backups',async()=>{
+ const hosts=require('../hosts.js');
+ // 1. Stale non-native Mediafire in store.streams is refreshed instead of blocking built-in playback
+ {
+  const s=playbackRoute();
+  s.c.MediaHosts=hosts;
+  s.c.api.web=false;
+  s.c.store.streams['/watch/show/1']={at:Date.now(),list:{'Mediafire|FHD':{url:'https://old.example/embed',referrer:''}}};
+  const called=[];
+  s.c.api.stream=async tok=>{called.push(tok);return {url:'https://download.mediafire.com/file.mp4',referrer:'',native:true};};
+  const pending=s.c.route();
+  s.details.resolve({title:'Show',episodes:[{path:'/watch/show/1',ep:'1'}]});await tick();
+  s.sources.resolve([{label:'Mediafire',quality:'FHD',token:'mf-fresh'}]);
+  await pending;await tick();
+  assert.deepEqual(called,['mf-fresh']);
+  assert.equal(s.players.at(-1)[3],true);
+ }
+ // 2. Main servers only have embed-only Ok; built-in backup Vidmoly arrives before Ok plays -> upgrades to Vidmoly
+ {
+  const s=playbackRoute(),b=deferred();
+  s.c.MediaHosts=hosts;
+  s.c.api.web=false;
+  s.c.scraper.animerco=()=>b.promise;
+  s.c.api.stream=async tok=>({url:'https://ok.ru/videoembed/1',referrer:''});
+  s.c.api.unwrap=async u=>u.includes('vidmoly')?{url:'https://cdn.example/v.m3u8',referrer:'',native:true}:u;
+  s.c.watchServer=()=>{}; // Ok hasn't started playing yet
+  const pending=s.c.route();
+  s.details.resolve({title:'Show',episodes:[{path:'/watch/show/1',ep:'1'}]});await tick();
+  s.sources.resolve([{label:'Ok',quality:'FHD',token:'ok'}]);await tick();
+  b.resolve([{label:'Vidmoly',quality:'FHD',url:'https://vidmoly.org/embed-1234.html'}]);
+  await pending;await tick();
+  assert.equal(s.players.at(-1)[0],'https://cdn.example/v.m3u8');
+  assert.equal(s.players.at(-1)[3],true);
+ }
+});
+
+test('anime play uses parallel raceBuiltIn to skip dead built-ins and immediately play verified winner',async()=>{
+ const hosts=require('../hosts.js');
+ const s=playbackRoute();
+ s.c.MediaHosts=hosts;
+ s.c.api.web=false;
+ let streamCalls=0;
+ s.c.api.stream=async()=>{streamCalls++;return {url:'https://should-not-be-called',native:false};};
+ s.c.api.raceBuiltIn=async cands=>{
+  assert.equal(cands.length,2); // Mediafire + Firestream (not Mega)
+  return {
+   winner:{key:'1',stream:{url:'https://cdn.firestream.to/verified.mp4',referrer:'',native:true}},
+   failedKeys:['0'],
+  };
+ };
+ const pending=s.c.route();
+ s.details.resolve({title:'Show',episodes:[{path:'/watch/show/1',ep:'1'}]});await tick();
+ s.sources.resolve([
+  {label:'Mega',quality:'FHD',token:'mega'},
+  {label:'Mediafire',quality:'FHD',token:'mf'},
+  {label:'Firestream',quality:'FHD',token:'fs'},
+ ]);
+ await pending;await tick();
+ assert.equal(streamCalls,0, 'verified race winner must play directly without re-calling api.stream');
+ assert.equal(s.players.at(-1)[0],'https://cdn.firestream.to/verified.mp4');
+ assert.equal(s.players.at(-1)[3],true);
 });

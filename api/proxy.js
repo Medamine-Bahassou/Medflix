@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
   const own = /^vidaraa?\.(to|cc|so)$/.test(u.hostname) && u.pathname === '/api/stream';
   const ip = own && (req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim());
   const live = own || STREAMS.test(u.hostname) || u.searchParams.has('a4sl_media'); // their stream links expire within hours: never kept for other visitors
-  const send = out => (out ? exitFetch : fetch)(u, { method, body, redirect, signal: AbortSignal.timeout(u.hostname === 'novltime.com' ? 10e3 : 55e3), ...(out && { dispatcher: exit }),
+  const send = out => (out ? exitFetch : fetch)(u, { method, body, redirect, signal: AbortSignal.timeout(u.hostname === 'novltime.com' ? 10e3 : 25e3), ...(out && { dispatcher: exit }), // a site answers in 1-3s, or hangs: no visitor waits a minute for it
     // node's fetch adds sec-fetch-mode: cors, and witanime's sources call 404s on that without the rest a browser sends with it
     headers: { 'User-Agent': UA, 'Accept-Language': 'ar,en;q=0.8', 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Dest': 'empty', ...headers, ...(ip && { 'X-Forwarded-For': ip }) } });
   try {

@@ -177,6 +177,7 @@ Object.assign(parsers, {
 
 const arPages = new Map(); // episode page URL -> { at, html (a promise) }
 async function animerco(title, alt, ep, movie) {
+  if (api.web) return []; // Cloudflare refuses it to Vercel's servers (without EXIT_PROXY): a lost request on every episode
   const parts = movie ? { base: title, season: 1 } : splitSeason(title);
   if (!parts) return [];
   const names = [parts.base, movie ? alt : alt && splitSeason(alt)?.base].filter(Boolean);
