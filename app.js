@@ -2558,16 +2558,18 @@ async function play(epPath) {
   Promise.allSettled([fresh, backup]).then(() => { more = false; if (here()) draw(); });
   // try the chosen server, then auto-switch to the highest-priority untried server (built-in providers first across main & backups)
   let seq = 0, picked = false, started = false; // picked: chosen in the menu, not given up on just for being slow; started: current server is playing
-  const tried = new Set();
+  const tried = new Set(), nativeFailed = new Set();
+  const canNativeNow = s => isBuiltIn(s) && !nativeFailed.has(s);
+  const hasEmbedFallback = s => !!(s.url || (typeof s.token === 'string' && s.token.startsWith('ra:')));
   const nextUntried = () => servers.filter(s => !tried.has(s) && !bad.has(s))
-    .sort((a, b) => (isBuiltIn(b) - isBuiltIn(a)) || (!!a.url - !!b.url) || serverOrder(a, b))[0];
+    .sort((a, b) => (canNativeNow(b) - canNativeNow(a)) || ((serverRank(a) >= 3) - (serverRank(b) >= 3)) || (!!a.url - !!b.url) || serverRank(a) - serverRank(b) || QUALITY.indexOf(a.quality) - QUALITY.indexOf(b.quality))[0];
   const tryFrom = async (i, my = ++seq, preStream = null) => {
     let pick = i != null ? servers[i] : nextUntried();
-    // Parallel verified race when auto-picking among multiple untried built-in providers (desktop Electron)
+    // Parallel verified race when auto-picking among untried built-in providers (Desktop + Web)
     if (!preStream && !picked && api.raceBuiltIn) {
-      const pool = servers.filter(s => !tried.has(s) && !bad.has(s) && isBuiltIn(s))
+      const pool = servers.filter(s => !tried.has(s) && !bad.has(s) && canNativeNow(s))
         .sort((a, b) => (!!a.url - !!b.url) || serverOrder(a, b));
-      if (pool.length && (!pick || isBuiltIn(pick))) {
+      if (pool.length && (!pick || canNativeNow(pick))) {
         const ordered = pick && pool.includes(pick) ? [pick, ...pool.filter(s => s !== pick)] : pool;
         cur = ordered[0]; busy = true; started = false; draw();
         stream = null; api.player(null);
@@ -2579,7 +2581,8 @@ async function play(epPath) {
         for (const fk of res?.failedKeys || []) {
           const fs = ordered[+fk];
           if (!fs) continue;
-          tried.add(fs); bad.add(fs);
+          if (hasEmbedFallback(fs)) nativeFailed.add(fs);
+          else { tried.add(fs); bad.add(fs); }
           if (store.streams[epPath]?.list[key(fs)]) { delete store.streams[epPath].list[key(fs)]; persist('streams'); }
         }
         if (res?.winner) {
@@ -2598,7 +2601,8 @@ async function play(epPath) {
     let st = preStream;
     // a server's page, as is or unwrapped; on the website maybe its stream, for our own player ({ url, native })
     if (!st) {
-      try { st = cur.st || (cur.url ? await Promise.resolve(api.unwrap?.(cur.url) ?? cur.url).then(u => u.url ? u : { url: u, referrer: '' }) : await api.stream(cur.token)); } catch (e) { console.error(e); bad.add(cur); picked = false; return my === seq && tryFrom(null, my); }
+      const skip = nativeFailed.has(cur) ? { skipNative: true } : undefined;
+      try { st = cur.st || (cur.url ? await Promise.resolve(api.unwrap?.(cur.url, skip) ?? cur.url).then(u => u.url ? u : { url: u, referrer: '' }) : await api.stream(cur.token, skip)); } catch (e) { console.error(e); bad.add(cur); picked = false; return my === seq && tryFrom(null, my); }
     }
     if (cur.token && !(api.web && st.native)) { Object.assign(store.streams[epPath] ||= { list: {} }, { at: Date.now() }).list[key(cur)] = st; persist('streams'); }
     if (!here() || my !== seq) return;
@@ -2615,7 +2619,7 @@ async function play(epPath) {
   };
   srv.querySelector('.dd-btn').onclick = () => srv.classList.contains('open') ? closeMenu(srv) : openMenu(srv);
 
-  srv.querySelector('.dd-menu').onclick = e => { const b = e.target.closest('.dd-item'); if (b) { closeMenu(); tried.clear(); picked = true; tryFrom(+b.dataset.i); } };
+  srv.querySelector('.dd-menu').onclick = e => { const b = e.target.closest('.dd-item'); if (b) { closeMenu(); tried.clear(); nativeFailed.clear(); picked = true; tryFrom(+b.dataset.i); } };
   const hasNative = servers.some(isBuiltIn);
   const pickIdx = [store.prefs.showServer?.[show], store.prefs.server]
     .filter(l => l && serverRank({ label: l }) < 3 && (!hasNative || isBuiltIn(servers.find(s => s.label === l))))
@@ -2627,7 +2631,7 @@ async function play(epPath) {
     if (!here() || !extra.length) return;
     servers.push(...extra.sort(serverOrder));
     draw();
-    if (dead || (!picked && !started && (!cur || !isBuiltIn(cur)) && extra.some(isBuiltIn))) tryFrom(null); // upgrade immediately when a built-in server arrives before an embed starts
+    if (dead || (!picked && !started && (!cur || !canNativeNow(cur)) && extra.some(canNativeNow))) tryFrom(null); // upgrade immediately when a built-in server arrives before an embed starts
   })));
   if (!here()) return;
   if (!servers.length) stage.innerHTML = limited

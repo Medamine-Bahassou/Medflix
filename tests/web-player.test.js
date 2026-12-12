@@ -9,7 +9,7 @@ function setup(fetchImpl = async () => ({ ok: true, json: async () => ({ status:
     addEventListener(){},fetch:fetchImpl,
     document:{querySelector:s=>s==='.player'?host:host.frame||null,createElement:()=>f}};
   vm.createContext(ctx);vm.runInContext(fs.readFileSync('web.js','utf8'),ctx);
-  return {api:ctx.window.api,f};
+  return {api:ctx.window.api,f,ctx};
 }
 test('only hosts that play on in a sandbox get one, and it goes before the next load',()=>{
   const {api,f}=setup(),b={x:0,y:0,width:1,height:1};
@@ -31,35 +31,43 @@ test('hosts without popups come first, hosts whose popups cannot be stopped last
   assert.equal(rank('hgcloud'),3);
   assert.equal(rank('share4max'),3);
 });
-test('vidmoly and vidaraa.cc unwrap to native ad-free streams',async()=>{
+test('vidmoly plays its own page on the website (segments bound to the asker), vidaraa.cc unwraps to a native stream',async()=>{
   const calls=[];
   const {api}=setup(async url=>{
-    calls.push(url);
     const u=new URL(url,'https://medflix.test');
     const target=u.searchParams.get('url')||'';
-    if(target.includes('vidmoly.org'))return {ok:true,json:async()=>({status:200,headers:{},data:'sources:[{file:"https://cdn.vmptp.online/hls2/master.m3u8?t=1"}]'})};
+    calls.push(target);
     if(target.includes('vidara.to/api/stream'))return {ok:true,json:async()=>({status:200,headers:{},data:JSON.stringify({streaming_url:'https://cdn.example/hls/master.m3u8'})})};
     return {ok:true,json:async()=>({status:200,headers:{},data:''})};
   });
-  const vmStream=await api.unwrap('https://vidmoly.org/embed-abc123.html');
-  assert.equal(vmStream.native,true);
-  assert.equal(vmStream.url,'https://cdn.vmptp.online/hls2/master.m3u8?t=1');
+  assert.equal(await api.unwrap('https://vidmoly.org/embed-abc123.html'),'https://vidmoly.org/embed-abc123.html');
+  assert.ok(!calls.some(c=>c.includes('vidmoly')),'vidmoly is not asked through the proxy');
   const vdStream=await api.unwrap('https://vidaraa.cc/e/doUaBFAycZNJf');
   assert.equal(vdStream.native,true);
   assert.equal(vdStream.url,'https://cdn.example/hls/master.m3u8');
 });
-test('web unwrap resolves mp4upload and 4shared and raceBuiltIn verifies HLS in parallel',async()=>{
+// vidara's API keyed by the filecode in the proxied POST body: dead (429), ok (plays), bound (playlist answers, segments 403: vidmoly's way)
+const vidaraApi=u=>{
+  const code=JSON.parse(u.searchParams.get('b')||'{}').filecode;
+  if(code==='dead')return {ok:true,json:async()=>({status:429,headers:{},data:'Too many requests'})};
+  return {ok:true,json:async()=>({status:200,headers:{},data:JSON.stringify({streaming_url:`https://cdn.${code}.test/master.m3u8`})})};
+};
+const hlsFiles=url=>{
+  if(/^https:\/\/cdn\.\w+\.test\/master\.m3u8$/.test(url))return {ok:true,text:async()=>'#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nv/index.m3u8'};
+  if(/^https:\/\/cdn\.\w+\.test\/v\/index\.m3u8$/.test(url))return {ok:true,text:async()=>'#EXTM3U\n#EXTINF:10,\nseg-1.ts'};
+  if(/^https:\/\/cdn\.ok\w*\.test\/v\/seg-1\.ts$/.test(url))return {ok:true,status:206};
+  if(/^https:\/\/cdn\.\w+\.test\/v\/seg-1\.ts$/.test(url))return {ok:false,status:403};
+};
+test('web unwrap resolves mp4upload and 4shared and raceBuiltIn verifies HLS down to a segment',async()=>{
   const {api}=setup(async url=>{
     const u=new URL(url,'https://medflix.test');
     if(u.pathname==='/api/proxy'){
       const target=u.searchParams.get('url')||'';
       if(target.includes('mp4upload.com'))return {ok:true,json:async()=>({status:200,headers:{},data:'<video src="https://a3.mp4upload.com:183/d/tok/video.mp4"></video>'})};
       if(target.includes('4shared.com'))return {ok:true,json:async()=>({status:200,headers:{},data:'<source src="https://dc.4shared.com/v/1/video.mp4">'})};
-      if(target.includes('vidmoly.org'))return {ok:true,json:async()=>({status:200,headers:{},data:'sources:[{file:"https://cdn.vmptp.online/master.m3u8"}]'})};
-      if(target.includes('vidara.to/api/stream'))return {ok:true,json:async()=>({status:429,headers:{},data:'Too many requests'})};
+      if(target.includes('vidara.to/api/stream'))return vidaraApi(u);
     }
-    if(url==='https://cdn.vmptp.online/master.m3u8')return {ok:true,text:async()=>'#EXTM3U\n#EXT-X-VERSION:3'};
-    return {ok:false,status:404,text:async()=>'',json:async()=>({status:404,headers:{},data:''})};
+    return hlsFiles(url)||{ok:false,status:404,text:async()=>'',json:async()=>({status:404,headers:{},data:''})};
   });
   const mp=await api.unwrap('https://mp4upload.com/embed-abc123.html');
   assert.equal(mp.native,true);
@@ -69,11 +77,13 @@ test('web unwrap resolves mp4upload and 4shared and raceBuiltIn verifies HLS in 
   assert.equal(fs4.url,'https://dc.4shared.com/v/1/video.mp4');
   const raced=await api.raceBuiltIn([
     {key:'vd',url:'https://vidara.to/e/dead'},
-    {key:'vm',url:'https://vidmoly.org/embed-ok123.html'},
+    {key:'bound',url:'https://vidara.to/e/bound'},
+    {key:'ok',url:'https://vidara.to/e/ok'},
   ]);
-  assert.equal(raced.winner?.key,'vm');
+  assert.equal(raced.winner?.key,'ok');
   assert.equal(raced.winner?.stream?.native,true);
   assert.ok(raced.failedKeys.includes('vd'));
+  assert.ok(raced.failedKeys.includes('bound'),'a playlist whose segments refuse the visitor must not win');
 });
 test('probe skips proxy for non-proxyable hosts and marks 5xx/unreachable dead',async()=>{
   const calls=[];
@@ -91,4 +101,49 @@ test('probe skips proxy for non-proxyable hosts and marks 5xx/unreachable dead',
   await new Promise(r=>setTimeout(r,10));
   assert.equal(calls.some(c=>String(c.url).startsWith('/api/proxy')),true);
   assert.equal(f.dataset.probe,'dead');
+});
+test('probe keeps Cloudflare-challenged embeds alive, skipNative returns embed, and raceBuiltIn rejects dead MP4 via video metadata check',async()=>{
+  let proxyCalls=0;
+  const {api,f,ctx}=setup(async url=>{
+    const s=String(url);
+    if(s.startsWith('/api/proxy')){
+      proxyCalls++;
+      const t=new URL(s,'https://medflix.test').searchParams.get('url');
+      if(t.includes('voe.sx'))return {ok:true,json:async()=>({status:503,headers:{'cf-mitigated':'challenge'},data:'cf'})};
+      if(t.includes('mp4upload.com'))return {ok:true,json:async()=>({status:200,headers:{},data:'<video src="https://dead.mp4upload.com:183/d/x/video.mp4"></video>'})};
+      if(t.includes('vidara.to/api/stream'))return vidaraApi(new URL(s,'https://medflix.test'));
+    }
+    const h=hlsFiles(s);if(h)return h;
+    throw new Error('unexpected '+s);
+  });
+  // Simulate browser <video> metadata probe: dead.mp4upload triggers onerror
+  const origCreate=ctx.document.createElement;
+  ctx.document.createElement=tag=>{
+    if(tag==='video'){
+      const v={preload:'',muted:false,onloadedmetadata:null,onerror:null,removeAttribute(){},load(){}};
+      Object.defineProperty(v,'src',{set(u){setTimeout(()=>u.includes('dead.mp4upload')?v.onerror?.():v.onloadedmetadata?.(),5);}});
+      return v;
+    }
+    return origCreate(tag);
+  };
+  const b={x:0,y:0,width:1,height:1};
+  api.player('https://voe.sx/e/cf123',b);
+  await new Promise(r=>setTimeout(r,15));
+  assert.equal(f.dataset.probe,'ok','Cloudflare 503 on Vercel proxy must not kill working visitor embed');
+
+  // skipNative skips proxy extraction and opens embed immediately
+  const before=proxyCalls;
+  const skipped=await api.stream('ra:https://vidara.to/e/abc123',{skipNative:true});
+  assert.equal(skipped.url,'https://vidara.to/e/abc123');
+  assert.equal(skipped.native,undefined);
+  assert.equal(proxyCalls,before);
+
+  // raceBuiltIn rejects dead MP4 and picks verified HLS winner
+  const raced=await api.raceBuiltIn([
+    {key:'mp4',url:'https://mp4upload.com/embed-dead123.html'},
+    {key:'vm',url:'https://vidara.to/e/ok'},
+  ]);
+  assert.equal(raced.winner?.key,'vm');
+  assert.equal(raced.winner?.stream?.url,'https://cdn.ok.test/master.m3u8');
+  assert.ok(raced.failedKeys.includes('mp4'));
 });

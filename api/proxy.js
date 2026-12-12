@@ -10,10 +10,10 @@ const { fetch: exitFetch, ProxyAgent } = require('undici');
 const SITES = ['novltime.com', 'witanime.site', 'shahiid-anime.net', 'ww3.okanime.xyz', 'animee4up.com', 'appswat.com', 'animeschedule.net', 'cima.my-cima.net', 'olympustaff.com',
   'sparkmanga.net', 'manga-starz.net', 'graphql.anilist.co', 'api.tvmaze.com', 'api.jikan.moe', 'www.wikidata.org', 'kitsu.io', 'v3.sg.media-imdb.com', 'www.imdb.com',
   'caching.graphql.imdb.com', 'api.aniskip.com', 'myanimelist.net', 'www.rottentomatoes.com', 'backend.metacritic.com', 'www.animefillerlist.com',
-  'vidara.to', 'vidaraa.cc', // vidara: a film's embed asked whether it's still queued for encoding (cinema.js seedWatch)
+  'vidara.to', 'vidaraa.cc', 'vidara.so', // vidara: a film's embed asked whether it's still queued for encoding (cinema.js seedWatch)
   'ok.ru', 'www.ok.ru']; // ok.ru: its embed page read for a taken-down video's notice (web.js probe)
 const HOPPERS = /(^|\.)(egydead|myseed|arabseed|ristoanime|wecima|animerco|animee?4up)\.[a-z]+$/; // sites that hop TLDs or subdomains
-const STREAMS = /^(voe\.sx|[a-z]*byse[a-z]*\.com|(?:www\.)?vidmoly\.(?:org|to|net|me)|(?:www\.)?mp4upload\.com|(?:www\.)?(?:lulustream|luluvdo|luluvid)\.(?:com|to|cc)|(?:www\.)?uqload\.[a-z]+|(?:www\.)?(?:mixdrop|m1xdrop)\.[a-z]+|(?:www\.)?(?:filemoon|streamhg|hgcloud|earnvids|vidhide)\.[a-z]+)$/; // direct-stream hosts for our custom player (web.js hostStream)
+const STREAMS = /^(voe\.sx|[a-z]*byse[a-z]*\.com|(?:www\.)?vidmoly\.[a-z]+|(?:www\.)?mp4upload\.com|(?:www\.)?(?:lulustream|luluvdo|luluvid)\.[a-z]+|(?:www\.)?uqload\.[a-z]+|(?:www\.)?(?:mixdrop|m1xdrop)\.[a-z]+|(?:www\.)?(?:filemoon|streamhg|hgcloud|earnvids|vidhide)\.[a-z]+)$/; // direct-stream hosts for our custom player (web.js hostStream)
 const allowed = u => u.protocol === 'https:' && (SITES.includes(u.hostname) || HOPPERS.test(u.hostname)
   || MediaHosts.host(u.href) || (/(^|\.)(megamax\.me|share4max\.com)$/.test(u.hostname) && /^\/iframe\/[A-Za-z0-9]+$/.test(u.pathname))
   || (/^(?:www\.)?4shared\.com$/.test(u.hostname) && /^\/web\/embed\/file\//.test(u.pathname))
@@ -56,12 +56,19 @@ module.exports = async (req, res) => {
     let r = await send(exit && viaExit.has(u.hostname), useMirror ? new URL(`${vidaraMirror.origin}/api/stream`) : u);
     // wecima's own server (nginx, not Cloudflare) answers Vercel's addresses with a bare 403: the exit too
     if (exit && (r.headers.get('cf-mitigated') || r.status === 403 && /(^|\.)wecima\./.test(u.hostname)) && !viaExit.has(u.hostname)) { viaExit.add(u.hostname); r.body?.cancel(); r = await send(true); }
-    // vidara.to/api/stream rate-limits Vercel's shared IPs (429): ask its own embed page for MIRROR_ORIGIN and retry there with the visitor's IP
-    if (own && (r.status === 429 || useMirror && r.status >= 400)) {
+    // vidara.to/api/stream rate-limits or blocks Vercel's shared IPs (429/403/5xx): ask its own embed page for MIRROR_ORIGIN and retry there with the visitor's IP
+    if (own && (r.status === 429 || r.status === 403 || r.status >= 500 || useMirror && r.status >= 400)) {
       try {
         const fc = JSON.parse(body || '{}').filecode;
         if (/^[\w-]+$/.test(fc || '')) {
-          const mirror = (await (await fetch(`https://vidara.to/e/${fc}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(8e3) })).text()).match(/MIRROR_ORIGIN = '(https:\/\/[a-z0-9.-]+)'/)?.[1];
+          let mirror = null;
+          for (const host of ['https://vidara.to', 'https://vidaraa.cc']) {
+            try {
+              const html = await (await fetch(`${host}/e/${fc}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(8e3) })).text();
+              mirror = html.match(/MIRROR_ORIGIN = '(https:\/\/[a-z0-9.-]+)'/)?.[1];
+              if (mirror) break;
+            } catch {}
+          }
           if (mirror) { vidaraMirror = { origin: mirror, at: Date.now() }; r.body?.cancel(); r = await send(false, new URL(`${mirror}/api/stream`)); }
         }
       } catch {}

@@ -23,7 +23,7 @@ contextBridge.exposeInMainWorld('api', {
   imgSrc: url => 'medimg://i/?u=' + encodeURIComponent(url), // disk-cached copy (main.js)
   fileSrc: file => 'file://' + file.split('/').map(encodeURIComponent).join('/'),
   stream: token => ipcRenderer.invoke('stream', token),
-  unwrap: url => ipcRenderer.invoke('unwrap', url),
+  unwrap: (url, opt) => ipcRenderer.invoke('unwrap', url, opt),
   raceBuiltIn: candidates => ipcRenderer.invoke('race-built-in', candidates),
   player: (url, b, referrer, native = false, meta = {}) => {
     let wv = playerView();

@@ -90,10 +90,9 @@ if (!window.api) (() => {
   const once = (url, opt) => viaProxy({ url, ...opt });
   const hostStream = async url => {
     const u = new URL(url);
-    if (/^(?:www\.)?vidmoly\.(?:org|to|net|me)$/i.test(u.hostname) && /^\/embed-[\w-]+\.html$/i.test(u.pathname)) // its embed page carries the 1080p HLS playlist directly (CORS *)
-      return (await once(url)).data.match(/https?:\/\/[^"'\\\s]+\.m3u8[^"'\\\s]*/)?.[0];
-    // voe's, byse's, and ok.ru's links are bound to the requesting socket IP (Vercel's, not the visitor's): their own page plays them on Web
-    if (/^(?:voe\.sx|(?:www\.)?ok\.ru)$|byse/i.test(u.hostname)) return;
+    // voe's, byse's, ok.ru's and vidmoly's links are bound to the requesting socket's IP or ASN (Vercel's, not the visitor's): their own page plays them on Web
+    // (vidmoly: its playlist answers anyone, its segments 403 elsewhere)
+    if (/^(?:voe\.sx|(?:www\.)?ok\.ru|(?:www\.)?vidmoly\.[a-z]+)$|byse/i.test(u.hostname)) return;
     if (/^(?:www\.)?mp4upload\.com$/i.test(u.hostname) && /^\/embed-[\w-]+\.html$/i.test(u.pathname)) {
       const html = (await once(url)).data, text = html + '\n' + (MediaHosts.unpack?.(html) || '');
       return text.match(/<video[^>]+src=["'](https?:\/\/[^"']+\.mp4(?:\?[^"']*)?)["']/i)?.[1]
@@ -119,7 +118,8 @@ if (!window.api) (() => {
     let canProxy = false;
     try { const u = new URL(url); canProxy = PROBE_PROXY.test(u.hostname) || !!MediaHosts.host?.(url); } catch {}
     // ok.ru answers 200 for a video it took down, with its notice in the page ("blocked for copyright")
-    (canProxy ? viaProxy({ url }).then(r => r.status === 404 || r.status === 410 || r.status >= 500 || /vp_video_stub_txt/.test(r.data || ''), direct) : direct())
+    // Never mark a working embed dead just because Vercel's proxy IP hit a Cloudflare challenge (cf-mitigated)
+    (canProxy ? viaProxy({ url }).then(r => r.status === 404 || r.status === 410 || (r.status >= 500 && !r.headers?.['cf-mitigated']) || /vp_video_stub_txt/.test(r.data || ''), direct) : direct())
       .then(dead => { if (f.dataset.src === url) f.dataset.probe = dead ? 'dead' : 'ok'; }); // another server loaded meanwhile: not its answer
   };
   const frameVideo = () => { const f = frame(); try { return f?.hasAttribute('srcdoc') ? f.contentDocument?.querySelector('video:not(.cp-pv-v)') : null; } catch { return null; } }; // a host's player is another site's page
@@ -139,8 +139,9 @@ if (!window.api) (() => {
   async function dressVideo(f) {
     const v = f.contentDocument?.querySelector('video'), key = 'video:' + location.hash;
     if (!v) return;
-    if (isHls(f.dataset.src) && !v.src) { // a stream: Safari and Android (and new Chrome) play it themselves, elsewhere hls.js feeds the video
-      const H = f.contentWindow.Hls, own = v.canPlayType('application/vnd.apple.mpegurl') || !H?.isSupported(), page = streamPages.get(f.dataset.src);
+    if (isHls(f.dataset.src) && !v.src) { // a stream: hls.js feeds the video
+      // hls.js wherever it runs: Chrome's own HLS (148+) refuses segments in disguise (vidara's .woff2: error 4), hls.js reads the bytes. the browser's own only without it (older iOS)
+      const H = f.contentWindow.Hls, own = !H?.isSupported(), page = streamPages.get(f.dataset.src);
       let h, tries = 0, last = 0;
       v.addEventListener('timeupdate', () => { if (v.currentTime) last = v.currentTime; }); // a failed load may have reset it
       const load = src => {
@@ -154,7 +155,9 @@ if (!window.api) (() => {
       // its token plays from one IP only, and some networks hand each new connection another one (a few minutes apart, or mid-film):
       // a new one, from where it was. still refused (voe's and byse's, maybe: the proxy's network): the host's own page plays it instead, ads and all
       const again = async () => {
-        const at = v.currentTime || last, s = tries++ < 2 && page && (await window.api.unwrap(page).catch(() => null))?.url;
+        const at = v.currentTime || last;
+        if (page) { webUnwrapCache.delete(page); webVerifiedCache.delete(page); webVerifiedCache.delete('ra:' + page); }
+        const s = tries++ < 2 && page && (await window.api.unwrap(page).catch(() => null))?.url;
         if (!s || !isHls(s)) {
           if (!page) return v.dataset.dead = 1;
           deadStreams.add(f.dataset.src);
@@ -176,6 +179,7 @@ if (!window.api) (() => {
       const fallback = () => {
         const page = streamPages.get(f.dataset.src);
         if (!page) return;
+        webUnwrapCache.delete(page); webVerifiedCache.delete(page); webVerifiedCache.delete('ra:' + page);
         deadStreams.add(f.dataset.src);
         window.api.player(f.dataset.src, box(f), '', true);
       };
@@ -221,7 +225,11 @@ if (!window.api) (() => {
   const webUnwrapCache = new Map(), webVerifiedCache = new Map();
   const ownPlayer = async url => {
     const hit = webUnwrapCache.get(url);
-    if (hit && Date.now() - hit.at < 8 * 60e3) return hit.promise;
+    if (hit && Date.now() - hit.at < 8 * 60e3) {
+      const res = await hit.promise;
+      if (res && !deadStreams.has(res.url)) return res;
+      webUnwrapCache.delete(url);
+    }
     const promise = (async () => {
       let s = await hostStream(url).catch(e => console.error(e));
       if (!s && MediaHosts.host?.(url)) s = await MediaHosts.resolve(url, hostRequest).catch(e => console.error(e));
@@ -235,11 +243,42 @@ if (!window.api) (() => {
   // Verify HLS playlists directly from the visitor's browser (checks both 200 #EXTM3U and CORS/IP match)
   const verifyWebHls = async (url, signal) => {
     const sig = typeof AbortSignal !== 'undefined' && AbortSignal.any ? AbortSignal.any([AbortSignal.timeout(5500), signal]) : signal;
-    const r = await fetch(url, { referrerPolicy: 'no-referrer', signal: sig });
-    if (!r.ok) return false;
-    const txt = await r.text();
-    return txt.trimStart().startsWith('#EXTM3U');
+    const get = async u => { const r = await fetch(u, { referrerPolicy: 'no-referrer', signal: sig }); if (!r.ok) throw 0; return r.text(); };
+    const first = (txt, base) => { const l = txt.split('\n').map(x => x.trim()).find(x => x && !x.startsWith('#')); return l && new URL(l, base).href; };
+    let at = url, txt = await get(url);
+    if (!txt.trimStart().startsWith('#EXTM3U')) return false;
+    if (/#EXT-X-STREAM-INF/.test(txt)) { at = first(txt, at); if (!at) return false; txt = await get(at); } // a master playlist: its first variant
+    // a playlist can answer anyone while its segments are bound to who asked for it (vidmoly's): one segment's first byte, as hls.js would ask
+    const seg = first(txt, at);
+    if (!seg) return false;
+    const r = await fetch(seg, { referrerPolicy: 'no-referrer', signal: sig, headers: { Range: 'bytes=0-0' } });
+    r.body?.cancel();
+    return r.ok;
   };
+  // Verify direct non-HLS video (MP4/etc.) from the visitor's browser without CORS restrictions using a detached <video preload="metadata">
+  const verifyWebVideo = (url, signal) => new Promise(resolve => {
+    if (signal?.aborted) return resolve(false);
+    const v = typeof document !== 'undefined' && document.createElement?.('video');
+    if (!v || typeof v.load !== 'function') return resolve(true); // non-browser unit-test DOM
+    let settled = false;
+    const done = ok => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(tmr);
+      signal?.removeEventListener?.('abort', onAbort);
+      v.onloadedmetadata = v.onerror = null;
+      try { v.removeAttribute('src'); v.load(); } catch {}
+      resolve(ok);
+    };
+    const onAbort = () => done(false);
+    const tmr = setTimeout(() => done(false), 5500);
+    signal?.addEventListener?.('abort', onAbort, { once: true });
+    v.preload = 'metadata';
+    v.muted = true;
+    v.onloadedmetadata = () => done(true);
+    v.onerror = () => done(false);
+    v.src = url;
+  });
   // share4max/megamax: a page of other hosts. its ad script holds the video till its popup opens, so no sandbox stops it, and Brave's way
   // (blocking that script) is out of a page's reach: its frame is another site's, with no CORS for a cleaned copy. its hosts go in the menu
   // too, under their own names: those that play ad-free here (our own player, or a sandbox). the page itself stays, last (rank 3)
@@ -288,17 +327,19 @@ if (!window.api) (() => {
       return JSON.parse(res.data).props.streams;
     },
     downloadLinks: epPath => Risto.downloads(epPath),
-    async stream(token) {
-      if (token.startsWith('ra:')) return await ownPlayer(token.slice(3)) || { url: token.slice(3), referrer: '' }; // RistoAnime's and Shahiid's: the host's embed itself
+    async stream(token, opt) {
+      if (token.startsWith('ra:')) return (!opt?.skipNative && await ownPlayer(token.slice(3))) || { url: token.slice(3), referrer: '' }; // RistoAnime's and Shahiid's: the host's embed itself
       if (!token.startsWith('aw:')) throw new Error('bad token');
       const page = token.slice(3);
       return { url: MediaHosts.host(page) ? await MediaHosts.resolve(page, hostRequest) : page, referrer: '', native: true };
     },
     // animerco's /player/ pages refuse to be framed by other sites; most just wrap the host's own embed, so use that
     // vidara's, vidmoly's, mp4upload's, 4shared's, uqload's, etc.: the stream itself, played in our own player (no host page, so no ads).
-    async unwrap(url) {
-      const own = await ownPlayer(url);
-      if (own) return own;
+    async unwrap(url, opt) {
+      if (!opt?.skipNative) {
+        const own = await ownPlayer(url);
+        if (own) return own;
+      }
       if (!/^https:\/\/([a-z0-9-]+\.)*animerco\.[a-z]+\/player\//.test(url)) return url;
       const inner = (await http(url)).data.match(/<iframe[^>]+src=["']([^"']+)["']/i)?.[1];
       if (!inner) throw new Error('not embeddable');
@@ -329,10 +370,15 @@ if (!window.api) (() => {
               else if (typeof c.token === 'string' && c.token.startsWith('aw:')) st = await window.api.stream(c.token);
               if (ac.signal.aborted) return;
               if (!st?.url || !st.native || deadStreams.has(st.url)) { failedKeys.push(c.key); return; }
-              if (isHls(st.url)) {
-                const ok = await verifyWebHls(st.url, ac.signal).catch(() => false);
-                if (ac.signal.aborted) return;
-                if (!ok) { if (c.url) webUnwrapCache.delete(c.url); failedKeys.push(c.key); return; }
+              const ok = isHls(st.url)
+                ? await verifyWebHls(st.url, ac.signal).catch(() => false)
+                : await verifyWebVideo(st.url, ac.signal).catch(() => false);
+              if (ac.signal.aborted) return;
+              if (!ok) {
+                const pageUrl = c.url || (typeof c.token === 'string' && c.token.startsWith('ra:') ? c.token.slice(3) : null);
+                if (pageUrl) webUnwrapCache.delete(pageUrl);
+                failedKeys.push(c.key);
+                return;
               }
               if (ck) {
                 webVerifiedCache.set(ck, { at: Date.now(), stream: st });
@@ -341,7 +387,7 @@ if (!window.api) (() => {
               const hit = { idx, key: c.key, stream: st };
               if (!best || hit.idx < best.idx) best = hit;
               if (best.idx === 0) return finish(best);
-              if (!grace) grace = setTimeout(() => finish(best), 120);
+              if (!grace) grace = setTimeout(() => finish(best), 250);
             })().catch(() => { if (!ac.signal.aborted) failedKeys.push(c.key); }).finally(() => {
               if (--pending === 0 && !done) finish(best);
             });

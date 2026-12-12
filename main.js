@@ -419,8 +419,9 @@ ipcMain.handle('race-built-in', async (_, candidates = []) => {
   }
   return { winner: null, failedKeys };
 });
-ipcMain.handle('unwrap', async (_, url) => {
+ipcMain.handle('unwrap', async (_, url, opt) => {
   if (!/^https:\/\//.test(url)) return url;
+  if (opt?.skipNative) return url;
   return (await resolveCached(url)) || url;
 });
 ipcMain.handle('stream', async (_, token) => {

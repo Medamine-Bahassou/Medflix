@@ -571,7 +571,8 @@ async function cinemaPlay(slug) {
         + sorted.map(([s, i]) => { const builtIn = cinemaNative(s); return `<button class="dd-item ${s === cur ? 'on' : ''}${bad.has(s) ? ' bad' : ''}" data-i="${i}"${bad.has(s) ? ` title="${t('serverDown')}"` : ''}><span class="host">${esc(s.label)}</span>${builtIn ? `<span class="native" title="${t('builtInHint')}">${t('builtIn')}</span>` : ''}${s.quality ? `<span class="q" data-q="${esc(s.quality)}">${esc(s.quality)}</span>` : ''}${CHECK}</button>`; }).join('')
       : '') + (more ? ddSkel() : '');
   };
-  const tried = new Set(), bad = new Set(); // bad: failed this visit, marked in the menu
+  const tried = new Set(), bad = new Set(), nativeFailed = new Set(); // bad: failed this visit; nativeFailed: direct extraction failed, still playable as embed
+  const canNativeNow = s => cinemaNative(s) && !nativeFailed.has(s.url);
   let raceSeq = 0;
   const pick = async (i, patient, preStream = null) => {
     const myRace = ++raceSeq;
@@ -583,9 +584,10 @@ async function cinemaPlay(slug) {
       url = s.label === 'myseed' ? await myseedNow(m, slug, s.quality).catch(e => (console.error(e), s.url)) : s.url;
       // Speculatively pre-warm the next untried built-in server in parallel so fallback is 0ms if this one fails
       if (api.unwrap) {
-        const standby = w.servers.find(x => x !== s && !tried.has(x.url) && !bad.has(x) && cinemaNative(x));
+        const standby = w.servers.find(x => x !== s && !tried.has(x.url) && !bad.has(x) && canNativeNow(x));
         if (standby?.url) api.unwrap(standby.url).catch(() => {});
-        url = await api.unwrap(url).catch(() => url); // a host's direct stream played ad-free in our own custom player ({ url, native })
+        const skip = !patient && nativeFailed.has(s.url) ? { skipNative: true } : undefined;
+        url = await api.unwrap(url, skip).catch(() => url); // a host's direct stream played ad-free in our own custom player ({ url, native })
       }
     }
     if (cur !== s || !here() || myRace !== raceSeq) return; // another server picked, or the page left, meanwhile
@@ -598,7 +600,7 @@ async function cinemaPlay(slug) {
   // Parallel verified race across untried built-in servers (picks first 100%-working built-in stream, falls back to embeds if none work)
   const raceAndPick = async preferredIdx => {
     const myRace = ++raceSeq;
-    const pool = w.servers.filter(s => !tried.has(s.url) && !bad.has(s) && cinemaNative(s) && s.label !== 'myseed')
+    const pool = w.servers.filter(s => !tried.has(s.url) && !bad.has(s) && canNativeNow(s) && s.label !== 'myseed')
       .sort((a, b) => ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b) || (!!a.backup - !!b.backup));
     if (api.raceBuiltIn && pool.length) {
       const pref = preferredIdx != null ? w.servers[preferredIdx] : null;
@@ -609,16 +611,16 @@ async function cinemaPlay(slug) {
       if (!here() || myRace !== raceSeq) return;
       for (const fk of res?.failedKeys || []) {
         const fs = ordered.find(s => s.url === fk);
-        if (fs) { tried.add(fs.url); bad.add(fs); }
+        if (fs) nativeFailed.add(fs.url); // keep embed-backed server playable as fallback if no native stream works
       }
       if (res?.winner) {
         const idx = w.servers.findIndex(s => s.url === res.winner.key);
         if (idx >= 0) return pick(idx, false, res.winner.stream);
       }
     }
-    if (preferredIdx != null && !tried.has(w.servers[preferredIdx]?.url) && !bad.has(w.servers[preferredIdx])) return pick(preferredIdx);
+    if (preferredIdx != null && !tried.has(w.servers[preferredIdx]?.url) && !bad.has(w.servers[preferredIdx]) && ok(w.servers[preferredIdx])) return pick(preferredIdx);
     const rest = w.servers.filter(s => !tried.has(s.url) && !bad.has(s))
-      .sort((a, b) => (cinemaNative(b) - cinemaNative(a)) || ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b) || (!!a.backup - !!b.backup));
+      .sort((a, b) => (canNativeNow(b) - canNativeNow(a)) || ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || hostRank(a.label) - hostRank(b.label) || (!!a.backup - !!b.backup));
     const n = rest.find(ok) || rest[0];
     if (n) return pick(w.servers.indexOf(n));
     cur = stream = null; api.player(null); showPlayBar(false); draw();
@@ -627,7 +629,7 @@ async function cinemaPlay(slug) {
   // next untried server: built-in providers first (parallel verified race), then clean embeds, popup-heavy last
   const nextServer = () => raceAndPick(null);
   srv.querySelector('.dd-btn').onclick = () => srv.classList.contains('open') ? closeMenu(srv) : openMenu(srv);
-  srv.querySelector('.dd-menu').onclick = e => { const b = e.target.closest('.dd-item'); if (b) { closeMenu(); tried.clear(); pick(+b.dataset.i, true); } };
+  srv.querySelector('.dd-menu').onclick = e => { const b = e.target.closest('.dd-item'); if (b) { closeMenu(); tried.clear(); nativeFailed.clear(); pick(+b.dataset.i, true); } };
   if (!w.servers.length) {
     draw();
     stage.innerHTML = `<div class="empty"><b>${t('noServers')}</b>${t('noServersEdHint')}${why ? `<small class="why" dir="ltr">${esc(why)}</small>` : ''}<br><br><button class="btn red" id="again">${t('retry')}</button></div>`;
@@ -635,7 +637,7 @@ async function cinemaPlay(slug) {
     return;
   }
   // prefer built-in providers over an older non-native saved preference when built-in servers exist
-  const ok = s => !LAST_HOSTS.has(normHost(s.label)) || cinemaNative(s), hasNative = w.servers.some(cinemaNative);
+  const ok = s => !LAST_HOSTS.has(normHost(s.label)) || canNativeNow(s), hasNative = w.servers.some(cinemaNative);
   const mine = w.servers.findIndex(s => (!hasNative || cinemaNative(s)) && s.label === store.prefs.showServer?.[show]);
   const saved = w.servers.findIndex(s => ok(s) && (!hasNative || cinemaNative(s)) && s.label === store.prefs.edServer);
   raceAndPick(Math.max(0, mine >= 0 ? mine : saved >= 0 ? saved : w.servers.findIndex(ok)));

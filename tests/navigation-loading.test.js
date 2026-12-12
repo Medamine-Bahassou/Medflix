@@ -274,3 +274,26 @@ test('anime play uses parallel raceBuiltIn to skip dead built-ins and immediatel
  assert.equal(s.players.at(-1)[0],'https://cdn.firestream.to/verified.mp4');
  assert.equal(s.players.at(-1)[3],true);
 });
+
+test('anime play falls back to clean embed page (with skipNative) when raceBuiltIn native extraction fails on Web',async()=>{
+ const hosts=require('../hosts.js');
+ const s=playbackRoute();
+ s.c.MediaHosts=hosts;
+ s.c.api.web=true;
+ s.c.serverRank=x=>({vidara:0,uqload:3}[String(x.label).toLowerCase()]??2);
+ const streamArgs=[];
+ s.c.api.stream=async (tok,opt)=>{streamArgs.push({tok,opt});return {url:tok.slice(3),referrer:''};};
+ s.c.api.raceBuiltIn=async cands=>({winner:null,failedKeys:cands.map(c=>c.key)});
+ const pending=s.c.route();
+ s.details.resolve({title:'Show',episodes:[{path:'/watch/show/1',ep:'1'}]});await tick();
+ s.sources.resolve([
+  {label:'uqload',quality:'FHD',token:'ra:https://uqload.vc/embed-123.html'},
+  {label:'vidara',quality:'FHD',token:'ra:https://vidara.to/e/abc456'},
+ ]);
+ await pending;await tick();
+ assert.equal(streamArgs.length,1);
+ assert.equal(streamArgs[0].tok,'ra:https://vidara.to/e/abc456','clean Vidara embed must play before popup-heavy uqload');
+ assert.equal(streamArgs[0].opt?.skipNative,true,'embed fallback must pass skipNative to avoid re-running failed extraction');
+ assert.equal(s.players.at(-1)[0],'https://vidara.to/e/abc456');
+ assert.ok(!s.players.at(-1)[3]);
+});

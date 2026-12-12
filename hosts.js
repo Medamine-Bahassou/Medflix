@@ -57,7 +57,8 @@
     const prefix = String.fromCharCode(...first.slice(0, 4)).trimStart();
     return !/^[{[<]/.test(prefix) && prefix !== 'PK\x03\x04';
   };
-  const videoHtml = (url, head = '') => '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{height:100%;margin:0;overflow:hidden;background:#000}video{display:block;width:100%;height:100%}</style>' + head + '<video controls autoplay playsinline src="' + url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"></video>';
+  // no-referrer: a srcdoc frame sends the site's address, and mp4upload's files answer 400 to any referrer
+  const videoHtml = (url, head = '') => '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><style>html,body{height:100%;margin:0;overflow:hidden;background:#000}video{display:block;width:100%;height:100%}</style>' + head + '<video controls autoplay playsinline src="' + url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"></video>';
   // what a TV can fetch by itself, best first. tried as a Chromecast's player asks (no cookies, no referrer): mediafire answered with the mp4
   // every time, firestream about half the time, streamtape never (its page needs a session: the TV would get html). pixeldrain refuses
   // video players on purpose (403 hotlink_detected to Sec-Fetch-Dest: video), so it's the last hope
@@ -115,7 +116,7 @@
   // fetchText(url, opt?) returns text body.
   async function resolveStream(url, fetchText, hostReq) {
     const u = new URL(url);
-    if (/^(?:www\.)?vidmoly\.(?:org|to|net|me)$/i.test(u.hostname) && /^\/embed-[\w-]+\.html$/i.test(u.pathname))
+    if (/^(?:www\.)?vidmoly\.[a-z]+$/i.test(u.hostname) && /^\/embed-[\w-]+\.html$/i.test(u.pathname))
       return (await fetchText(url)).match(/https?:\/\/[^"'\\\s]+\.m3u8[^"'\\\s]*/)?.[0] || null;
     // ok.ru: public data-options JSON carries direct MP4 qualities (full/hd/sd) and/or hlsManifestUrl
     if (/^(?:www\.)?ok\.ru$/i.test(u.hostname) && /^\/videoembed\/\d+/.test(u.pathname)) {
@@ -185,8 +186,8 @@
     if (host(url) && hostReq) return resolve(url, hostReq);
     return null;
   }
-  const NATIVE_LABEL = /^(?:vidmoly|vidaraa?|mp4upload|4shared|lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop|mediafire|pixeldrain|krakenfiles|streamtape|firestream|mf|pd|kf|st)(?:\s|$)/i;
-  const DESKTOP_ONLY_LABEL = /^(?:voe|byse\w*|ok|myseed)(?:\s|$)/i;
+  const NATIVE_LABEL = /^(?:vidaraa?|mp4upload|4shared|lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop|mediafire|pixeldrain|krakenfiles|streamtape|firestream|mf|pd|kf|st)(?:\s|$)/i;
+  const DESKTOP_ONLY_LABEL = /^(?:vidmoly|voe|byse\w*|ok|myseed)(?:\s|$)/i;
   function canPlayNative(s, { web = false, mobile = false } = {}) {
     if (!s) return false;
     if (s.st) return !!s.st.native;
@@ -196,7 +197,7 @@
     if (url) {
       try {
         const u = new URL(url), h = u.hostname, p = u.pathname;
-        if (/^(?:www\.)?vidmoly\.(?:org|to|net|me)$/i.test(h) && /^\/embed-[\w-]+\.html$/i.test(p)) return true;
+        if (!web && /^(?:www\.)?vidmoly\.[a-z]+$/i.test(h) && /^\/embed-[\w-]+\.html$/i.test(p)) return true; // its segments are bound to the asker's ASN (asn=): Vercel's, never the visitor's
         const code = /^\/e\/[\w-]+/.test(p);
         if (code && /^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(h)) return true;
         if (!web && code && (h === 'voe.sx' || /byse/i.test(h))) return true;
