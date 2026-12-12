@@ -193,6 +193,7 @@ input:focus-visible, select:focus-visible { outline: none; }
 @keyframes img-late { to { opacity: 1 } }
 .card img { position: relative; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; transition: opacity .35s var(--ease); opacity: 0; }
 .card img.ok { opacity: 1; }
+.card img.art { position: absolute; inset: 0; transition-duration: .7s; } /* a show's wide still over its poster (app.js cardArt): a slower fade, as a crossfade */
 @media (hover: hover) { .card:hover .img { filter: brightness(1.1); } }
 .card .meta { position: static; padding: 8px 2px 0; background: none; }
 .card .t { font-size: 13.5px; font-weight: 600; color: #f5f5f5; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -206,6 +207,11 @@ input:focus-visible, select:focus-visible { outline: none; }
 .card .fav::after { content: ""; position: absolute; inset: -8px; } /* bigger tap area than the visible circle */
 .card .fav.on { background: rgba(0, 0, 0, .82); color: #fff; }
 .card .prog { position: absolute; inset-inline-start: 0; bottom: 0; height: 3px; background: var(--red); }
+/* tall cards (settings, app.js cardShape): the whole 2:3 poster, narrower so a row still holds as many. the top 10 keeps its own size */
+body.tall-cards .card .img { aspect-ratio: 2/3; }
+body.tall-cards .card img.art { display: none; } /* a still laid on before the switch: gone at the next redraw anyway */
+body.tall-cards .row:not(.top10) .track .card { width: 176px; contain-intrinsic-size: 176px 310px; }
+body.tall-cards .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 /* the most viewed row (app.js row): a ranking. tall 2:3 posters beside quiet hollow numbers */
 .top10 .track { counter-reset: top; }
 .row.top10 .card { counter-increment: top; width: 280px; padding-inline-start: 96px; background: none; contain-intrinsic-size: 280px 276px; }
@@ -511,6 +517,8 @@ input:focus-visible, select:focus-visible { outline: none; }
   .card .meta { padding: 6px 2px 0; }
   .card .t { font-size: 12.5px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
+  body.tall-cards .row:not(.top10) .track .card { width: 120px; contain-intrinsic-size: 120px 220px; }
+  body.tall-cards .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   .det-hero { min-height: 0; padding: calc(env(safe-area-inset-top, 0px) + 80px) var(--gutter) 24px; }
   .det { flex-direction: column; align-items: center; gap: 18px; text-align: center; }
@@ -1422,3 +1430,52 @@ body.tv .stage:focus ~ .mplayer { outline:3px solid #fff; outline-offset:-3px; }
 .nv-wait { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: #0006; pointer-events: none; }
 .nv-wait .spin { width: 36px; height: 36px; border-width: 3px; }
 .eg-body .fchips { flex: none; margin: 0 0 14px; padding: 2px; flex-wrap: wrap; overflow: visible; } /* the ratings sheet's source buttons: they shrank to a sliver in the sheet's flex column, and the page-wide chip row's negative margin cut their edges */
+
+/* ---------- first launch (app.js onboard): full-screen black, one question per step ---------- */
+.ob { position: fixed; inset: 0; z-index: 95; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+  padding: calc(env(safe-area-inset-top, 0px) + 32px) 24px calc(env(safe-area-inset-bottom, 0px) + 170px); overflow-y: auto; transition: opacity .4s var(--ease); }
+.ob.out { opacity: 0; }
+.ob:has(.ob-splash) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); } /* no footer yet: the logo on the true center */
+/* the splash (app.js onboard): on plain black, the logo sharpens out of a blur, the name comes in under it, all of it lifts away */
+.ob-splash { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.ob-splash.out { opacity: 0; transform: scale(1.06); }
+.ob-splash-logo svg { position: relative; width: 112px; height: auto; display: block; animation: ob-logo 1.1s cubic-bezier(.16, 1, .3, 1) both; }
+.ob-word { position: relative; display: flex; font-size: 26px; font-weight: 900; letter-spacing: .32em; margin-inline-end: -.32em; color: #fff; }
+.ob-word span { animation: ob-letter .8s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(.55s + var(--i) * 60ms); }
+@keyframes ob-logo { from { opacity: 0; transform: scale(.55); filter: blur(14px); } }
+@keyframes ob-letter { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+.ob-skip { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 18px); inset-inline-end: 20px; padding: 8px 14px; border-radius: 8px; background: none; border: 0; color: var(--muted); font-size: 14px; font-weight: 600; transition: color .18s; }
+.ob-skip:hover, .ob-skip:focus-visible { color: #fff; }
+.ob-step { width: min(560px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ob-step.enter { animation: fade .8s var(--ease); } /* a new step fades in (app.js onboard); a pick redrawing the same one doesn't */
+.ob-logo svg { width: 76px; height: auto; margin-bottom: 26px; }
+.ob h1 { font-size: clamp(26px, 5vw, 38px); font-weight: 800; letter-spacing: -.02em; margin: 0 0 10px; }
+.ob p { color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 440px; margin: 0 0 30px; }
+.ob-lang { width: 260px; }
+.ob-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; width: 100%; }
+.ob-pick { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 12px 18px; border-radius: 14px; background: var(--card); border: 2px solid transparent; color: var(--muted);
+  transition: border-color .18s, color .18s, background-color .18s, transform .18s var(--ease); }
+.ob-pick:hover { color: #fff; }
+.ob-pick:active { transform: scale(.97); }
+.ob-pick.on { border-color: #fff; color: #fff; background: #222226; }
+.ob-pick > i svg { width: 30px; height: 30px; }
+.ob-pick b { font-size: 14px; font-weight: 600; }
+.ob-tick { position: absolute; top: 8px; inset-inline-end: 8px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #000; opacity: 0; transform: scale(.6); transition: opacity .18s, transform .18s var(--ease); }
+.ob-tick svg { width: 12px; height: 12px; }
+.ob-pick.on .ob-tick { opacity: 1; transform: none; }
+.ob-shapes { grid-template-columns: 1fr 1fr; }
+/* the two shapes, drawn as rows of blank cards */
+.ob-mock { display: flex; gap: 6px; height: 92px; align-items: center; }
+.ob-mock i { border-radius: 5px; background: linear-gradient(160deg, #3a3a40, #26262a); }
+.ob-mock.wide i { width: 58px; aspect-ratio: 16/10; }
+.ob-mock.tall i { width: 38px; aspect-ratio: 2/3; }
+.ob-pick.on .ob-mock i { background: linear-gradient(160deg, var(--red), #7a050b); }
+.ob-foot { position: absolute; inset-inline: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); display: flex; flex-direction: column; align-items: center; gap: 16px; } /* pinned: steps of different heights don't move the buttons */
+.ob-foot small { color: var(--muted); font-size: 12.5px; }
+.ob-foot small.off { visibility: hidden; } /* its room is kept on every step */
+.ob-dots { display: flex; gap: 6px; }
+.ob-dots i { width: 6px; height: 6px; border-radius: 3px; background: #ffffff33; transition: width .3s var(--ease), background-color .3s; }
+.ob-dots i.on { width: 22px; background: #fff; }
+.ob-btns { display: flex; gap: 10px; }
+.ob-btns .btn { min-width: 132px; justify-content: center; }
+@media (max-width: 760px) { .ob-mock { height: 70px; } .ob-mock.wide i { width: 40px; } .ob-mock.tall i { width: 26px; } }

@@ -39,7 +39,7 @@ const STR = {
     'أشهر أنميات الموسم': 'أشهر أنميات الموسم',
     genreRow: g => `أنمي ${g}`, becauseWatched: n => `لأنك شاهدت «\u2068${n}\u2069»`, // the website's feed (risto.js)
 homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصول المانجا', homeHotNovels: 'الروايات الرائجة', homeLatestNovels: 'أحدث فصول الروايات', epFinal: 'والأخيرة',
-    prevEp: 'الحلقة السابقة', nextEp: 'الحلقة التالية', skipIntro: 'تخطي المقدمة', playback: 'تشغيل الفيديو', heroTrailerSet: 'تشغيل المقطع الدعائي تلقائياً في الواجهة', skipIntroSet: 'زر تخطي المقدمة', interests: 'اهتماماتي', interestsHint: 'اختر ما تتابعه: الأقسام غير المحددة تختفي من القائمة والرئيسية والبحث.', interestsMin: 'اترك قسمًا واحدًا على الأقل', skipIntroHint: 'يظهر زر لتخطي مقدمة الحلقة أثناء عرضها.', chooseServer: 'اختر سيرفرًا', searchingServers: 'جارٍ البحث عن سيرفرات…', searching: 'جارٍ البحث…',
+    prevEp: 'الحلقة السابقة', nextEp: 'الحلقة التالية', skipIntro: 'تخطي المقدمة', playback: 'تشغيل الفيديو', heroTrailerSet: 'تشغيل المقطع الدعائي تلقائياً في الواجهة', cardStyle: 'شكل البطاقات', cardStyleHint: 'عريضة بمشهد من العمل، أو طويلة بالملصق كاملاً.', cardWide: 'عريضة', cardTall: 'طويلة', obHi: 'أهلاً بك في Medflix', obHiSub: 'أنمي ومانجا وأفلام ومسلسلات بالعربية. لنجهّزه على ذوقك في خطوتين.', obGo: 'لنبدأ', obInt: 'ماذا تتابع؟', obCards: 'كيف تحب أن تبدو البطاقات؟', obDone: 'ابدأ المشاهدة', obLater: 'يمكنك تغيير كل هذا لاحقًا من الإعدادات.', obSkip: 'تخطي', skipIntroSet: 'زر تخطي المقدمة', interests: 'اهتماماتي', interestsHint: 'اختر ما تتابعه: الأقسام غير المحددة تختفي من القائمة والرئيسية والبحث.', interestsMin: 'اترك قسمًا واحدًا على الأقل', skipIntroHint: 'يظهر زر لتخطي مقدمة الحلقة أثناء عرضها.', chooseServer: 'اختر سيرفرًا', searchingServers: 'جارٍ البحث عن سيرفرات…', searching: 'جارٍ البحث…',
     server: 'سيرفر', serverDown: 'لم يعمل', noneWorked: 'لم يعمل أي سيرفر', noneWorkedHint: 'جرّب سيرفرًا آخر من القائمة أو افتح الحلقة في المتصفح.',
     rateLimited: 'الموقع يطلب الانتظار قليلًا', rateLimitedHint: 'طلبات كثيرة في وقت قصير. انتظر دقيقة أو دقيقتين ثم أعد المحاولة.', noServers: 'لا توجد سيرفرات لهذه الحلقة', noServersHint: 'لم يتم العثور عليها في أي مصدر.', noServersEdHint: 'لم يتم العثور عليها في المصدر.', verify: 'التحقق من الوصول', verifyFailed: 'لم يكتمل التحقق', today: 'اليوم',
     downloads: 'التنزيلات', download: 'تحميل الحلقة', dlPreparing: 'جارٍ تجهيز التحميل…', dlStarted: 'بدأ التحميل', dlFinished: n => `اكتمل تحميل «\u2068${n}\u2069»`,
@@ -77,7 +77,7 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
     resume: e => `Resume Ep ${e}`, inList: 'In My List', sound: 'Sound', homeNovels: 'Trending novels', homeTopNovels: 'Most read novels', homeTopMovies: 'Top rated movies', homeTopSeries: 'Top rated series', trailer: 'Trailer', episodes: 'Episodes', loadingEpisodes: 'Loading remaining episodes…', moreEpisodes: 'Show more episodes', holdOn: 'Hold on a little, this is taking longer than usual…', episodesShown: (n, total) => `Showing ${n} of ${total} episodes`, jump: 'Jump to ep…', moreLike: 'More Like This',
     back: 'Back (Esc)', loadingServers: 'Loading servers…', openBrowser: 'Open in browser', adBlockOn: 'Ad blocker: on', adBlockOff: 'Ad blocker: off', adBlockHint: 'If a server refuses to play with the ad blocker, turn it off for it here', adBlockStopped: 'Ad blocker off for this server', adBlockStarted: 'Ad blocker on for this server', openBrowserTip: "If the in-app player won't load", cast: 'Cast to TV', casting: 'Playing on the TV', plyr: { restart: 'Restart', rewind: 'Back {seektime}s', play: 'Play', pause: 'Pause', fastForward: 'Forward {seektime}s', seek: 'Seek', seekLabel: '{currentTime} of {duration}', played: 'Played', buffered: 'Buffered', currentTime: 'Current time', duration: 'Duration', volume: 'Volume', mute: 'Mute', unmute: 'Unmute', pip: 'Picture in picture', enterFullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen', settings: 'Settings', menuBack: 'Back', speed: 'Speed', normal: 'Normal' }, castLooking: 'Sending the video to the TV…', castNoFile: 'No file of this episode can play on a TV', castNoTv: 'No TV found on this network', castBrowser: 'Casting works in Chrome or Edge', castPlayFirst: 'Start the video here first, then cast it', castHost: 'This server can’t be cast from the browser: pick another one', castWifi: 'Connect to the same Wi-Fi as the TV', castFailed: "Couldn't play it on the TV, try another server",
 homeHotManga: 'Trending manga', homeLatestManga: 'Latest manga chapters', homeHotNovels: 'Trending novels', homeLatestNovels: 'Latest novel chapters', epFinal: '(final)',
-    prevEp: 'Previous', nextEp: 'Next', skipIntro: 'Skip intro', playback: 'Playback', heroTrailerSet: 'Auto-play trailers in the home carousel', skipIntroSet: 'Skip intro button', interests: 'My interests', interestsHint: 'Pick what you follow: unchecked sections leave the menu, home and search.', interestsMin: 'Keep at least one section', skipIntroHint: "Shows a button to skip an episode's opening while it plays.", chooseServer: 'Choose server', searchingServers: 'Searching servers…', searching: 'Searching…',
+    prevEp: 'Previous', nextEp: 'Next', skipIntro: 'Skip intro', playback: 'Playback', heroTrailerSet: 'Auto-play trailers in the home carousel', cardStyle: 'Card style', cardStyleHint: 'Wide with a scene from the show, or tall with the full poster.', cardWide: 'Wide', cardTall: 'Tall', obHi: 'Welcome to Medflix', obHiSub: "Anime, manga, movies and series in Arabic. Let's set it up your way in two steps.", obGo: "Let's go", obInt: 'What do you follow?', obCards: 'How should cards look?', obDone: 'Start watching', obLater: 'You can change all of this later in Settings.', obSkip: 'Skip', skipIntroSet: 'Skip intro button', interests: 'My interests', interestsHint: 'Pick what you follow: unchecked sections leave the menu, home and search.', interestsMin: 'Keep at least one section', skipIntroHint: "Shows a button to skip an episode's opening while it plays.", chooseServer: 'Choose server', searchingServers: 'Searching servers…', searching: 'Searching…',
     server: 'Server', serverDown: "Didn't work", noneWorked: 'No server worked', noneWorkedHint: 'Try another one above, or open in browser.',
     rateLimited: 'The site asks to slow down', rateLimitedHint: 'Too many requests in a short time. Wait a minute or two, then retry.', noServers: 'No servers for this episode', noServersHint: 'Not found on any source.', noServersEdHint: 'Not found on the source.', verify: 'Verify access', verifyFailed: 'Check not passed', today: 'Today',
     downloads: 'Downloads', download: 'Download episode', dlPreparing: 'Preparing download…', dlStarted: 'Download started', dlFinished: n => `Downloaded “\u2068${n}\u2069”`,
@@ -283,6 +283,58 @@ async function drawStorage() {
 document.addEventListener('visibilitychange', () => !document.hidden && ($('#stor') ? drawStorage() : checkStorage()));
 // Android takes the permission away on uninstall, so a fresh install has nothing until it's granted again:
 // ask right away (once per install) instead of leaving it to be found in Settings
+// the first launch: a black full-screen welcome (like a browser's first run) that asks the interests and the card shape, once.
+// resolves when it's done, so the storage and update sheets wait their turn behind it
+function onboard() {
+  const w = document.createElement('div'), off = new Set(store.prefs.off || []);
+  let step = 0, shape = cardShape(), shown = -1; // shown: the step last drawn, so a pick redraws it without fading again
+  w.className = 'ob'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+  document.body.append(w);
+  const draw = () => {
+    const body = [
+      `<i class="ob-logo">${ICON.logo}</i><h1>${t('obHi')}</h1><p>${t('obHiSub')}</p>
+        <div class="lang set-lang ob-lang" role="group" aria-label="${t('interfaceLang')}">${['ar', 'en'].map(l => `<button type="button" data-ol="${l}" lang="${l}" class="${lang === l ? 'on' : ''}" aria-pressed="${lang === l}">${l === 'ar' ? 'العربية' : 'English'}</button>`).join('')}</div>`,
+      `<h1>${t('obInt')}</h1><p>${t('interestsHint')}</p>
+        <div class="ob-picks">${INTERESTS.map(id => `<button type="button" class="ob-pick ${off.has(id) ? '' : 'on'}" data-oi="${id}" aria-pressed="${!off.has(id)}"><i>${navSvg(id)}</i><b>${t(id)}</b><span class="ob-tick">${ICON.check}</span></button>`).join('')}</div>`,
+      // each choice drawn as a small row of its cards
+      `<h1>${t('obCards')}</h1><p>${t('cardStyleHint')}</p>
+        <div class="ob-picks ob-shapes">${['wide', 'tall'].map(k => `<button type="button" class="ob-pick ${shape === k ? 'on' : ''}" data-oc="${k}" aria-pressed="${shape === k}"><span class="ob-mock ${k}">${'<i></i>'.repeat(k === 'wide' ? 3 : 4)}</span><b>${t(k === 'wide' ? 'cardWide' : 'cardTall')}</b><span class="ob-tick">${ICON.check}</span></button>`).join('')}</div>`,
+    ][step];
+    w.innerHTML = `<button type="button" class="ob-skip" data-ob="skip">${t('obSkip')}</button><div class="ob-step${shown === step ? '' : ' enter'}" dir="${document.dir}">${body}</div>
+      <div class="ob-foot"><div class="ob-dots">${[0, 1, 2].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>
+        <small class="${step === 2 ? '' : 'off'}">${t('obLater')}</small>
+        <div class="ob-btns">${step ? `<button type="button" class="btn ghost" data-ob="back">${t('prev')}</button>` : ''}<button type="button" class="btn red" data-ob="next">${t(step === 0 ? 'obGo' : step === 2 ? 'obDone' : 'next')}</button></div></div>`;
+    shown = step;
+    w.querySelector('[data-ob="next"]').focus({ preventScroll: true });
+  };
+  // the splash first: the logo presented, then the questions. a tap cuts it short
+  let splashT = 0;
+  const unsplash = () => { clearTimeout(splashT); splashT = -1; draw(); };
+  w.innerHTML = `<div class="ob-splash" dir="ltr"><i class="ob-splash-logo">${ICON.logo}</i>
+    <b class="ob-word">${[...'MEDFLIX'].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</b></div>`;
+  splashT = setTimeout(() => { w.querySelector('.ob-splash')?.classList.add('out'); splashT = setTimeout(unsplash, 450); }, 2600);
+  return new Promise(done => w.onclick = e => {
+    if (splashT !== -1) return unsplash();
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.ol) { setLanguage(b.dataset.ol); return draw(); }
+    if (b.dataset.oi) {
+      const id = b.dataset.oi;
+      if (!off.has(id) && off.size === INTERESTS.length - 1) return toast(t('interestsMin'), true);
+      off.has(id) ? off.delete(id) : off.add(id);
+      return draw();
+    }
+    if (b.dataset.oc) { shape = b.dataset.oc; return draw(); }
+    if (b.dataset.ob === 'back') { step--; return draw(); }
+    const skip = b.dataset.ob === 'skip';
+    if (!skip && b.dataset.ob !== 'next') return;
+    if (!skip && step < 2) { step++; return draw(); }
+    Object.assign(store.prefs, skip ? { onboarded: 1 } : { off: [...off], cards: shape, onboarded: 1 }); persist('prefs'); // skip: the defaults (or a language picked first) stand, and it never comes back
+    applyCards(); renderNav(); route(true); // the home behind it, in the sections and shape just picked
+    w.classList.add('out');
+    setTimeout(() => { w.remove(); done(); }, 400);
+  });
+}
 function storageSheet() {
   const w = document.createElement('div');
   w.className = 'sheet-wrap';
@@ -386,6 +438,8 @@ function settingsView(root = view) {
     api.storage && { id: 'stor', icon: ICON.folder, title: t('storage'), hint: t('storageHint'), body: '<div class="set-stor" id="stor"></div>' },
     { id: 'play', icon: ICON.play, title: t('playback'), hint: t('skipIntroHint'),
       body: `<div class="set-list"><label class="set-row"><i class="set-tile">${ICON.skipForward}</i><span>${t('skipIntroSet')}</span><input type="checkbox" id="intro-on" ${store.prefs.skipIntro === false ? '' : 'checked'}></label><label class="set-row"><i class="set-tile">${ICON.play}</i><span>${t('heroTrailerSet')}</span><input type="checkbox" id="trailer-on" ${store.prefs.heroTrailer === false ? '' : 'checked'}></label></div>` },
+    { id: 'cards', icon: ICON.vert, title: t('cardStyle'), hint: t('cardStyleHint'), // the language's segmented control (style.css .lang), without its data-l
+      body: `<div class="set-lang-row"><span>${t('cardStyle')}</span><div class="lang set-lang" role="group" aria-label="${t('cardStyle')}">${['wide', 'tall'].map(k => `<button type="button" data-cards="${k}" aria-pressed="${cardShape() === k}" class="${cardShape() === k ? 'on' : ''}">${t(k === 'wide' ? 'cardWide' : 'cardTall')}</button>`).join('')}</div></div>` },
     { id: 'int', icon: ICON.check, title: t('interests'), hint: t('interestsHint'), body: `<div class="set-list">${INTERESTS.map(id =>
       `<label class="set-row"><i class="set-tile">${navSvg(id)}</i><span>${t(id)}</span><input type="checkbox" data-int="${id}" ${wants(id) ? 'checked' : ''}></label>`).join('')}</div>` },
     { id: 'hidden', icon: ICON.eyeSlash, title: t('hiddenTitle'), hint: t('hiddenHint'),
@@ -419,6 +473,12 @@ function settingsView(root = view) {
   if (api.storage) drawStorage();
   $('#intro-on').onchange = e => { store.prefs.skipIntro = e.target.checked; persist('prefs'); };
   $('#trailer-on').onchange = e => { store.prefs.heroTrailer = e.target.checked; persist('prefs'); };
+  root.querySelectorAll('[data-cards]').forEach(b => b.onclick = () => {
+    if (b.dataset.cards === cardShape()) return;
+    store.prefs.cards = b.dataset.cards; persist('prefs'); applyCards();
+    root.querySelectorAll('[data-cards]').forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', String(o === b)); });
+    if (modal) route(true); // the page behind the modal: its cards drawn again in the new shape (and picture)
+  });
   root.querySelectorAll('[data-int]').forEach(b => b.onchange = () => {
     const off = INTERESTS.filter(id => !root.querySelector(`[data-int="${id}"]`).checked);
     if (off.length === INTERESTS.length) { b.checked = true; return toast(t('interestsMin'), true); }
@@ -764,7 +824,10 @@ function toast(msg, bad) {
 }
 
 // ---------- components ----------
-const cardData = new Map();
+const cardData = new Map(), cardArtUrl = new Map(); // cardArtUrl: a show's wide still, once found (cardArt below)
+// the cards' shape (settings): wide 16:10 with a still from the show, or tall 2:3 with the whole poster (style.css body.tall-cards)
+const cardShape = () => store.prefs.cards === 'tall' ? 'tall' : 'wide';
+const applyCards = () => document.body.classList.toggle('tall-cards', cardShape() === 'tall');
 function card(c, i = 0) {
   const id = Math.random().toString(36).slice(2);
   const show = c.showPath || c.path;
@@ -772,7 +835,7 @@ function card(c, i = 0) {
   cardData.set(id, { ...c, path: show, type: c.type === 'episode' ? (show.startsWith('/movie') ? 'movie' : 'anime') : c.type, href: c.href || (c.type === 'episode' ? playHash(c.path) : /^\/(manga|cinema|airing|novels)\//.test(c.path) ? '#' + c.path : '#/title' + c.path) });
   const h = store.history[show];
   return `<div class="card" data-id="${id}" style="--i:${i % 12}">
-    <div class="img" data-ph="${esc(c.title)}"><img src="${esc(img(c.poster))}" loading="lazy" decoding="async" alt="" draggable="false"></div>
+    <div class="img" data-ph="${esc(c.title)}"><img src="${esc(img(cardShape() === 'wide' && cardArtUrl.get(show) || c.poster))}" loading="lazy" decoding="async" alt="" draggable="false"></div>
     ${c.badge ? `<span class="badge">${esc(c.badge.replace(/\bEP\b|الحلقة/, t('ep')).replace('والأخيرة', t('epFinal')))}</span>` : ''}
     ${c.rm ? `<button class="fav rm" title="${t('remove')}" aria-label="${t('remove')}">${ICON.x}</button>`
       : show.startsWith('/airing/') ? '' // a schedule card: not a show page yet (found on witanime when opened), so nothing to list
@@ -1019,10 +1082,33 @@ addEventListener('pointerup', () => {
   addEventListener('click', eat, { capture: true, once: true });
   setTimeout(() => removeEventListener('click', eat, true));
 });
-document.addEventListener('load', e => e.target.tagName === 'IMG' && e.target.classList.add('ok'), true);
+// wide cards want wide art (netflix's look), but the sites only have tall posters: a card's still comes from the hero's lookup
+// (ratings.js art: IMDb, with AniList's names for anime) once its poster lands, so only cards near the screen ask. two at a time
+const artWait = [];
+let artBusy = 0;
+// ponytail: a fixed 2 at a time; anime misses on IMDb also ask AniList (rate-limited), so a long first scroll may leave some posters
+const artPump = () => { while (artBusy < 2 && artWait.length) { artBusy++; artWait.shift()().finally(() => { artBusy--; artPump(); }); } };
+const cardArt = i => {
+  const el = i.closest('.card'), d = cardData.get(el?.dataset.id);
+  if (!d || cardShape() === 'tall' || i.dataset.art || el.closest('.top10') || /^\/(manga|novels|airing)\//.test(d.path) || i.naturalWidth >= i.naturalHeight * 1.3) return; // top 10 is 2:3; a wide picture is fine as is
+  i.dataset.art = '1';
+  artWait.push(async () => {
+    if (!i.isConnected) return; // its page was left while it waited
+    const url = String(await Ratings.art({ info: d.path.startsWith('/cinema/') ? '#' + d.path : '#/title' + d.path, title: d.title, year: d.year }).catch(() => '') || '').replace('UX1920', 'UX640'); // a card is ~260px: the full size is 10x the bytes
+    if (!url) return; // a miss keeps the poster, cropped
+    cardArtUrl.set(d.path, url); // redraws start on the still, not the poster then a swap
+    if (cardArtUrl.size > 300) cardArtUrl.delete(cardArtUrl.keys().next().value);
+    if (!i.isConnected) return;
+    // laid over the poster, it fades in once loaded (the .ok of every image, style.css): no hard cut, no blank card while it comes
+    i.insertAdjacentHTML('afterend', `<img class="art" src="${esc(img(url))}" data-art="1" decoding="async" alt="" draggable="false">`);
+  });
+  artPump();
+};
+document.addEventListener('load', e => { if (e.target.tagName !== 'IMG') return; e.target.classList.add('ok'); cardArt(e.target); }, true);
 document.addEventListener('error', e => {
   const i = e.target;
   if (i.tagName !== 'IMG') return;
+  if (i.classList.contains('art')) return i.remove(); // a card's still that failed: its poster is under it
   i.classList.add('ok', 'broken'); // broken: offline posters etc.
   // an anime's poster the site lost: the website asks for another, once per picture (history keeps the dead address, so a saved show is covered too)
   const box = i.closest('.card'), anime = box ? ['anime', 'movie'].includes(cardData.get(box.dataset.id)?.type) : i.matches('.det .poster') && location.hash.startsWith('#/title');
@@ -2789,9 +2875,11 @@ addEventListener('hashchange', () => route()); // not `route` directly: the even
     else if (d.state === 'active') d.state = 'error'; // cut off when the app last closed
   }
   if (Object.keys(ran).length) saveDownloads();
+  applyCards();
   applyLang();
   route(); // saved copies show instantly; scraper re-checks the site and redraws on changes
   pumpDownloads(); // what was still queued from last time
+  if (!store.prefs.onboarded) await onboard();
   const s = await checkStorage();
   if (s && !s.granted && !store.prefs.storageAsked) return storageSheet(); // one sheet at a time: the update asks next launch
   const u = await api.checkUpdate?.().catch(() => null);
