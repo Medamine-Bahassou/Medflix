@@ -461,7 +461,7 @@ body.tall-cards .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1
 .sched-q input:placeholder-shown + .search-clr { display: none; }
 #sh .empty { padding: 48px 0; }
 #sh .empty b { font-size: 18px; }
-#sh .dls { margin-bottom: 24px; }
+#sh .dls { margin-bottom: 24px; max-width: none; } /* the page's width, as the search box above */
 .flt-page .rows { margin-inline: calc(-1 * var(--gutter)); padding-bottom: 10px; } /* full width, as on the search page */
 
 /* ---------- player frame (Desktop webview + Web/Android iframe) ---------- */

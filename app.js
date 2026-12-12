@@ -17,7 +17,7 @@ const STR = {
     manga: 'مانجا', browseAll: 'تصفح الكل', continueReading: 'تابع القراءة', mHot: 'الأعمال الرائجة', mLatest: 'آخر الفصول', mPopular: 'الأكثر قراءة', mNew: 'أعمال جديدة',
     mSearchPh: 'ابحث عن مانجا أو مانهوا…', mSortNew: 'الأحدث', mSortViews: 'الأكثر قراءة', mSortRating: 'الأعلى تقييمًا', mSortTitle: 'أبجديًا',
     chapter: 'الفصل', chShort: 'ف', chapters: 'الفصول', read: 'ابدأ القراءة', resumeCh: n => `تابع الفصل ${n}`, prevCh: 'الفصل السابق', nextCh: 'الفصل التالي',
-    jumpCh: 'انتقل إلى فصل…', readMode: 'قراءة أفقية / عمودية', vertical: 'عمودي', horizontal: 'أفقي', continuous: 'قراءة متواصلة', readingMode: 'طريقة القراءة', nextEp: 'الحلقة القادمة', source: 'المصدر', sourceN: n => `المصدر ${n}`, autoScroll: 'تمرير تلقائي', slower: 'أبطأ', faster: 'أسرع', views: n => `${n} مشاهدة`, noImages: 'لا توجد صفحات في هذا الفصل', endOfChapter: 'نهاية الفصل', chRead: 'مقروء', fullscreen: 'ملء الشاشة', mainServers: 'السيرفرات', backupServers: 'سيرفرات احتياطية', theSite: 'الموقع', backAgain: 'اضغط رجوع مرة أخرى للخروج', lockUi: 'قفل الأزرار', unlockUi: 'إلغاء القفل', scheduleShort: 'المواعيد', cinemaShort: 'أفلام',
+    jumpCh: 'انتقل إلى فصل…', readMode: 'قراءة أفقية / عمودية', vertical: 'عمودي', horizontal: 'أفقي', continuous: 'قراءة متواصلة', readingMode: 'طريقة القراءة', nextEp: 'الحلقة القادمة', source: 'المصدر', sourceN: n => `المصدر ${n}`, autoScroll: 'تمرير تلقائي', slower: 'أبطأ', faster: 'أسرع', views: n => `${n} مشاهدة`, noImages: 'لا توجد صفحات في هذا الفصل', endOfChapter: 'نهاية الفصل', chRead: 'مقروء', fullscreen: 'ملء الشاشة', mainServers: 'السيرفرات', backupServers: 'سيرفرات احتياطية', theSite: 'الموقع', backAgain: 'اضغط رجوع مرة أخرى للخروج', lockUi: 'قفل الأزرار', unlockUi: 'إلغاء القفل', cinemaShort: 'أفلام',
     filter: 'تصفية', apply: 'تطبيق', reset: 'إعادة ضبط', all: 'الكل',
     f_sort: 'الترتيب', f_type: 'النوع', f_status: 'الحالة', f_year: 'السنة', f_season: 'الموسم', seasons: 'المواسم', allParts: 'جميع الأجزاء', nParts: n => n === 2 ? 'جزءان' : n <= 10 ? `⁦${n}⁩ أجزاء` : `⁦${n}⁩ جزءًا`, nSeasons: n => n === 2 ? 'موسمان' : n <= 10 ? `⁦${n}⁩ مواسم` : `⁦${n}⁩ موسمًا`, f_version: 'الترجمة',
     f_country: 'البلد', f_source: 'المصدر', f_genres: 'التصنيفات',
@@ -63,7 +63,7 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
     manga: 'Manga', browseAll: 'Browse all', continueReading: 'Continue Reading', mHot: 'Trending', mLatest: 'Latest Chapters', mPopular: 'Most Read', mNew: 'New Series',
     mSearchPh: 'Search manga, manhwa…', mSortNew: 'Newest', mSortViews: 'Most read', mSortRating: 'Top rated', mSortTitle: 'A-Z',
     chapter: 'Chapter', chShort: 'Ch', chapters: 'Chapters', read: 'Start reading', resumeCh: n => `Resume Ch ${n}`, prevCh: 'Previous chapter', nextCh: 'Next chapter',
-    jumpCh: 'Jump to chapter…', readMode: 'Horizontal / vertical reading', vertical: 'Vertical', horizontal: 'Horizontal', continuous: 'Continuous reading', readingMode: 'Reading mode', nextEp: 'Next episode', source: 'Source', sourceN: n => `Source ${n}`, autoScroll: 'Auto-scroll', slower: 'Slower', faster: 'Faster', views: n => `${n} views`, noImages: 'This chapter has no pages', endOfChapter: 'End of chapter', chRead: 'Read', fullscreen: 'Fullscreen', mainServers: 'Servers', backupServers: 'Backup servers', theSite: 'the site', backAgain: 'Press back again to leave', lockUi: 'Lock controls', unlockUi: 'Unlock', scheduleShort: 'Schedule', cinemaShort: 'Movies',
+    jumpCh: 'Jump to chapter…', readMode: 'Horizontal / vertical reading', vertical: 'Vertical', horizontal: 'Horizontal', continuous: 'Continuous reading', readingMode: 'Reading mode', nextEp: 'Next episode', source: 'Source', sourceN: n => `Source ${n}`, autoScroll: 'Auto-scroll', slower: 'Slower', faster: 'Faster', views: n => `${n} views`, noImages: 'This chapter has no pages', endOfChapter: 'End of chapter', chRead: 'Read', fullscreen: 'Fullscreen', mainServers: 'Servers', backupServers: 'Backup servers', theSite: 'the site', backAgain: 'Press back again to leave', lockUi: 'Lock controls', unlockUi: 'Unlock', cinemaShort: 'Movies',
     filter: 'Filters', apply: 'Apply', reset: 'Reset', all: 'All',
     f_sort: 'Sort', f_type: 'Type', f_status: 'Status', f_year: 'Year', f_season: 'Season', seasons: 'Seasons', allParts: 'All parts', nParts: n => `${n} parts`, nSeasons: n => `${n} seasons`, f_version: 'Language',
     f_country: 'Country', f_source: 'Source', f_genres: 'Genres',
@@ -131,16 +131,15 @@ const NAV = [
   { id: 'cinema', href: '#/cinema' },
   { id: 'manga', href: '#/manga' },
   ...(api.web ? [{ id: 'novels', href: '#/novels' }] : []),
-  { id: 'schedule', href: '#/schedule' },
   { id: 'myList', href: '#/list' },
   ...(api.web ? [] : [{ id: 'downloads', href: '#/downloads' }]),
 ];
 // the sections the user follows (settings, all by default): the others leave the nav, home and search. prefs.off: those turned off
 const INTERESTS = ['anime', 'cinema', 'manga', ...(api.web ? ['novels'] : [])];
-const wants = id => !store.prefs.off?.includes(id === 'schedule' ? 'anime' : id); // the schedule is anime's
+const wants = id => !store.prefs.off?.includes(id);
 const navShown = () => NAV.filter(n => wants(n.id));
 const DOCK_MAX = 5, DOCK_DEFAULT = ['home', 'anime', 'manga', 'novels', 'cinema']; // full by default, as the android app's (Store.dock)
-const dockLabel = id => t(id === 'schedule' ? 'scheduleShort' : id === 'cinema' ? 'cinemaShort' : id); // a fifth of the screen
+const dockLabel = id => t(id === 'cinema' ? 'cinemaShort' : id); // a fifth of the screen
 const navSvg = id => ICON[id === 'anime' ? 'series' : id === 'novels' ? 'novel' : id]; // nav icons share the section ids
 const navItem = id => NAV.find(n => n.id === id);
 // series and movies were one section each before Anime held both
@@ -184,7 +183,7 @@ function renderNav() {
   const dock = dockIds();
   $('#links').innerHTML = navShown().map(n => {
     const inDock = dock.includes(n.id), sub = navSub(n.id);
-    const label = n.id === 'schedule' || n.id === 'cinema' ? `<span class="long">${t(n.id)}</span><span class="short">${dockLabel(n.id)}</span>` : `<span>${t(n.id)}</span>`;
+    const label = n.id === 'cinema' ? `<span class="long">${t(n.id)}</span><span class="short">${dockLabel(n.id)}</span>` : `<span>${t(n.id)}</span>`;
     const itemHtml = x => !x ? '<div class="nav-sep"></div>' : `<a href="${x[1]}">${x[2] && ICON[x[2]] ? ICON[x[2]] : ''}<span>${esc(x[0])}</span>${CHECK}</a>`;
     const menu = sub ? `<div class="nav-drop${sub.length > 1 ? ' cols' : ''}">${sub.map(col => `<div class="nav-col">${col.map(itemHtml).join('')}</div>`).join('')}</div>` : '';
     return `<div class="nav-item${inDock ? ' dock' : ''}" style="--o:${dock.indexOf(n.id)}"><a href="${n.href}" class="${inDock ? 'dock' : ''}">${navSvg(n.id)}${label}${sub ? CHEVRON : ''}</a>${menu}</div>`;
@@ -203,7 +202,7 @@ function renderNav() {
 }
 function markActive() {
   let a = (location.hash.split('/')[1] || '').split('?')[0];
-  if (a === 'browse' || a === 'movies' || a === 'section') a = 'anime'; // pages inside the Anime section
+  if (['browse', 'movies', 'section', 'schedule', 'filter'].includes(a)) a = 'anime'; // pages inside the Anime section (its dropdown)
   document.querySelectorAll('.links > .nav-item > a, .dr-links a').forEach(l => l.classList.toggle('active', l.getAttribute('href').split('/')[1] === a));
   document.querySelectorAll('.nav-drop a').forEach(l => l.classList.toggle('active', l.getAttribute('href') === location.hash));
 }
@@ -1695,9 +1694,9 @@ async function search(q) {
 // manga and film matches, as rows (the search page, and the filter page). mq: a manga browse query (MangaSwat's terms; and:
 // more genre ids each card must have), fq: films (see filmQuery in filter.js; { search } alone for the search page); either
 // null to leave that section out. egydead's anime films are already dropped by category; this also drops one it filed
-// elsewhere when witanime listed the same film (same title, same year). asGrid: the cards of both, unsectioned (the search)
+// elsewhere when witanime listed the same film (same title, same year). asGrid: the cards of both, unsectioned (the search); filmsHref: the films row title's link
 const animeFilm = (anime, c) => anime.some(w => w.type === 'movie' && similar(w.title, c.title) >= .75 && (!w.year || !c.year || w.year === c.year));
-async function moreResults(mq, fq, anime = [], asGrid) {
+async function moreResults(mq, fq, anime = [], asGrid, filmsHref) {
   mq ||= null; fq ||= null; // callers pass `false` for a section left out; `false?.filter` would throw
   const { and = [], ...api } = mq || {}, oq = mq && !and.length && olyQuery(new URLSearchParams(api));
   const ask = (kind, fn, s) => s ? fuzzySearch(s, kind, fn) : fn(); // a search: what was meant too (see fuzzySearch)
@@ -1719,7 +1718,7 @@ async function moreResults(mq, fq, anime = [], asGrid) {
   }
   if (asGrid) return [...manga, ...films];
   return (manga.length ? row(t('manga'), manga, '#/manga/browse/1' + (Object.keys(api).length ? '?' + new URLSearchParams(api) : '')) : '')
-    + row(t('cinema'), films, fq && !fq.search ? '#/cinema/browse/all' : '');
+    + row(t('cinema'), films, filmsHref || (fq && !fq.search ? '#/cinema/browse/all' : ''));
 }
 
 // ---------- downloads ----------

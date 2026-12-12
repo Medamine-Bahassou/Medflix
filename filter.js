@@ -164,7 +164,9 @@ function pickSheet(title, opts, cur, onPick, anchor) {
 
 async function filterView(force) {
   const qs = location.hash.split('?')[1] || '';
-  const p = new URLSearchParams(qs);
+  // in=anime|cinema: one section alone, as a grid (its row's title); the sites' queries go without it
+  const only = new URLSearchParams(qs).get('in'), p = new URLSearchParams([...new URLSearchParams(qs)].filter(([k]) => k !== 'in')), bqs = p.toString();
+  const sec = k => '#/filter/1?' + new URLSearchParams([...p, ['in', k]]);
   const genres = [...p.entries()].filter(([k]) => k.startsWith('genres[')).map(([, v]) => v);
   const pick = f => FILTERS[f].find(o => o[0] === p.get(f));
   const active = genres.length + FIELDS.filter(f => pick(f)).length;
@@ -175,7 +177,7 @@ async function filterView(force) {
     location.hash = '#/filter/1' + (q.size ? '?' + q : '');
   };
 
-  view.innerHTML = `<div class="page flt-page"><h1>${t('filter')}</h1>
+  view.innerHTML = `<div class="page flt-page"><h1>${t('filter')}${only ? ' · ' + esc(t(only)) : ''}</h1>
     <form class="fsearch" id="fsearch">
       ${ICON.search}
       <input name="search" type="search" value="${esc(p.get('search') || '')}" placeholder="${t('searchPh')}" enterkeyhint="search" autocomplete="off">
@@ -232,9 +234,14 @@ async function filterView(force) {
   // Both are listed, interleaved, unless a type is picked (Movie: films alone) or a filter films can't follow is on.
   const type = p.get('type'), fq = new URLSearchParams([...p].filter(([k]) => k !== 'type'));
   const films = type === 'Movie' || !type && [...fq.keys()].every(k => ['search', 'sort', 'year'].includes(k) || k.startsWith('genres['));
-  const srcs = [type !== 'Movie' && '/browse' + (qs ? '?' + qs : ''), films && '/movies' + (fq.size ? '?' + fq : '')].filter(Boolean);
+  const srcs = [type !== 'Movie' && '/browse' + (bqs ? '?' + bqs : ''), films && '/movies' + (fq.size ? '?' + fq : '')].filter(Boolean);
   const counts = srcs.map(() => 1); // each source's page count, once its first page is in
+  // the website's anime lists ignore the query (shahiid.js, risto.js list): a search there is the anime search, its films or
+  // series kept by the type picked (the other filters can't be checked on a card)
+  const sq = api.web && p.get('search');
   const at = async (n, force) => {
+    if (sq) return { items: franchises((await fuzzySearch(sq, 'anime', v => scraper.search(v).then(r => r.items)))
+      .filter(c => !type || (type === 'Movie') === (c.type === 'movie'))), pages: 1 };
     let err; // one source down: the other's results still show
     const ls = await Promise.all(srcs.map((b, i) => n > counts[i] ? null : scraper.list(b, n, force).catch(e => (err = e, null))));
     if (err && !ls.some(Boolean)) throw err;
@@ -242,19 +249,24 @@ async function filterView(force) {
     const [a = [], b = []] = ls.map(l => l?.items);
     return { items: Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean), pages: Math.max(...counts) };
   };
+  const mq = !only && mangaQuery(p, genres), ff = only !== 'anime' && filmQuery(p, genres);
+  if (only === 'cinema') { // films and series alone
+    const items = ff ? await moreResults(null, ff, [], true).catch(() => []) : [];
+    if (location.hash.startsWith('#/filter')) $('#fres').innerHTML = grid(items);
+    return void (pageRefresh = () => filterView(true));
+  }
   const d = await at(1, force);
   if (!location.hash.startsWith('#/filter')) return;
-  // the same search and filters on manga and films, as rows above the (endless) anime grid (with none set, their latest);
-  // "nothing here" only once those came back empty too
-  const mq = mangaQuery(p, genres), ff = filmQuery(p, genres);
-  $('#fres').innerHTML = d.items.length || !(mq || ff) ? grid(d.items) : '';
-  lazyGrid($('#fres'), d.pages, n => at(n, true));
-  if (mq || ff) {
-    $('#fres').insertAdjacentHTML('beforebegin', `<div class="rows sched-rows" id="mres">${skelRows(2)}</div>`);
-    const more = await moreResults(mq, ff, d.items);
+  // the same search and filters on manga and films too (with none set, their latest)
+  if (!(mq || ff)) { // anime alone: the endless grid
+    $('#fres').innerHTML = grid(d.items);
+    lazyGrid($('#fres'), d.pages, n => at(n, true));
+  } else { // with the other sections: a row each, anime's (its first page) first; "nothing here" only once all came back empty
+    const ar = row('anime', d.items, sec('anime'));
+    $('#fres').innerHTML = `<div class="rows sched-rows" id="mres">${ar}${skelRows(2)}</div>`;
+    const more = await moreResults(mq, ff, d.items, false, sec('cinema'));
     if (!$('#mres')) return;
-    $('#mres').innerHTML = more;
-    if (!more && !d.items.length) $('#fres').innerHTML = grid([]);
+    $('#fres').innerHTML = ar + more ? `<div class="rows sched-rows">${ar + more}</div>` : grid([]);
   }
   pageRefresh = () => filterView(true);
 }
