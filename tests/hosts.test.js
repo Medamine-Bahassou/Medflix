@@ -81,7 +81,8 @@ test('canPlayNative identifies providers supported by the built-in player per pl
   assert.equal(hosts.canPlayNative({ label: 'ok', url: 'https://ok.ru/videoembed/12345' }), true);
   assert.equal(hosts.canPlayNative({ label: 'ok', url: 'https://ok.ru/videoembed/12345' }, { web: true }), false);
   assert.equal(hosts.canPlayNative({ label: 'mp4upload', url: 'https://mp4upload.com/embed-abc123.html' }), true);
-  assert.equal(hosts.canPlayNative({ label: 'mp4upload', url: 'https://mp4upload.com/embed-abc123.html' }, { web: true }), false);
+  assert.equal(hosts.canPlayNative({ label: 'mp4upload', url: 'https://mp4upload.com/embed-abc123.html' }, { web: true }), true);
+  assert.equal(hosts.canPlayNative({ label: '4shared', url: 'https://www.4shared.com/web/embed/file/abc' }, { web: true }), true);
   assert.equal(hosts.canPlayNative({ label: 'hgcloud', url: 'https://hgcloud.to/e/abc' }), false);
   assert.equal(hosts.canPlayNative({ label: 'vidara', url: 'https://vidara.to/e/abc' }), true);
   assert.equal(hosts.canPlayNative({ label: 'vidmoly', url: 'https://vidmoly.org/embed-abc.html' }), true);

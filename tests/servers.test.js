@@ -33,6 +33,10 @@ test('proxy allowlist accepts migrated domains, anime4up, vidmoly, and vidaraa.c
     'https://vidaraa.cc/api/stream',
     'https://byseraguci.com/api/videos/abc123',
     'https://voe.sx/e/abc123',
+    'https://mp4upload.com/embed-abc123.html',
+    'https://mp4upload.com/embed-abc123-1280x720.html',
+    'https://www.4shared.com/web/embed/file/abc123',
+    'https://uqload.vc/embed-abc123.html',
   ]) {
     const r = await ask(good);
     assert.equal(r.status, 200, `expected allowed: ${good}, got ${JSON.stringify(r)}`);
@@ -44,6 +48,54 @@ test('proxy allowlist accepts migrated domains, anime4up, vidmoly, and vidaraa.c
   ]) {
     const r = await ask(bad);
     assert.equal(r.status, 403, `expected blocked: ${bad}`);
+  }
+});
+
+test('proxy retries Vidara 429 on MIRROR_ORIGIN with visitor X-Forwarded-For and caches mirror', async () => {
+  delete require.cache[require.resolve('../api/proxy')];
+  const proxy = require('../api/proxy');
+  const calls = [];
+  const origFetch = global.fetch;
+  global.fetch = async (target, opts) => {
+    const href = String(target);
+    calls.push({ href, xff: opts?.headers?.['X-Forwarded-For'] });
+    if (href === 'https://vidara.to/api/stream') {
+      return { status: 429, url: href, body: { cancel() {} }, headers: { get: () => '', getSetCookie: () => [] }, text: async () => 'Too many requests' };
+    }
+    if (href === 'https://vidara.to/e/abc123') {
+      return { status: 200, url: href, headers: { get: () => 'text/html', getSetCookie: () => [] }, text: async () => "var MIRROR_ORIGIN = 'https://pioqthn.com';" };
+    }
+    if (href === 'https://pioqthn.com/api/stream') {
+      return { status: 200, url: href, headers: { get: () => 'application/json', getSetCookie: () => [] }, text: async () => '{"streaming_url":"https://cdn.example/master.m3u8"}' };
+    }
+    throw new Error('unexpected fetch: ' + href);
+  };
+  const run = async () => {
+    let status = 200, body;
+    const req = {
+      method: 'GET',
+      headers: { 'sec-fetch-site': 'same-origin', host: 'medflix.test', 'x-real-ip': '203.0.113.5' },
+      query: { url: 'https://vidara.to/api/stream', m: 'POST', b: JSON.stringify({ filecode: 'abc123', device: 'web' }), h: '{"Content-Type":"application/json"}' },
+    };
+    const res = { setHeader() {}, status(s) { status = s; return res; }, json(j) { body = j; return res; }, end() { return res; } };
+    await proxy(req, res);
+    return { status, body };
+  };
+  try {
+    const r1 = await run();
+    assert.equal(r1.status, 200);
+    assert.equal(JSON.parse(r1.body.data).streaming_url, 'https://cdn.example/master.m3u8');
+    assert.equal(calls.length, 3);
+    assert.equal(calls[2].href, 'https://pioqthn.com/api/stream');
+    assert.equal(calls[2].xff, '203.0.113.5');
+
+    // Second request uses cached mirror directly without hitting vidara.to 429 again
+    const r2 = await run();
+    assert.equal(r2.status, 200);
+    assert.equal(calls.length, 4);
+    assert.equal(calls[3].href, 'https://pioqthn.com/api/stream');
+  } finally {
+    global.fetch = origFetch;
   }
 });
 

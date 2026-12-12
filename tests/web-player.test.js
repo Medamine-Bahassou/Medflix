@@ -5,7 +5,7 @@ const vm=require('node:vm');
 function setup(fetchImpl = async () => ({ ok: true, json: async () => ({ status: 200, headers: {}, data: '' }) })) {
   const f={style:{},dataset:{},attrs:{},removeAttribute(k){delete this.attrs[k];delete this[k];},set sandbox(v){this.attrs.sandbox=v;}};
   const host={append(){host.frame=f;}};
-  const ctx={window:{},URL,URLSearchParams,AbortSignal,AnimeWitcher:{create:()=>({})},MediaHosts:{videoHtml:()=>'',host:()=>undefined},indexedDB:{open:()=>({})},
+  const ctx={window:{},URL,URLSearchParams,AbortController,AbortSignal,setTimeout,clearTimeout,AnimeWitcher:{create:()=>({})},MediaHosts:{videoHtml:()=>'',host:()=>undefined},indexedDB:{open:()=>({})},
     addEventListener(){},fetch:fetchImpl,
     document:{querySelector:s=>s==='.player'?host:host.frame||null,createElement:()=>f}};
   vm.createContext(ctx);vm.runInContext(fs.readFileSync('web.js','utf8'),ctx);
@@ -47,6 +47,33 @@ test('vidmoly and vidaraa.cc unwrap to native ad-free streams',async()=>{
   const vdStream=await api.unwrap('https://vidaraa.cc/e/doUaBFAycZNJf');
   assert.equal(vdStream.native,true);
   assert.equal(vdStream.url,'https://cdn.example/hls/master.m3u8');
+});
+test('web unwrap resolves mp4upload and 4shared and raceBuiltIn verifies HLS in parallel',async()=>{
+  const {api}=setup(async url=>{
+    const u=new URL(url,'https://medflix.test');
+    if(u.pathname==='/api/proxy'){
+      const target=u.searchParams.get('url')||'';
+      if(target.includes('mp4upload.com'))return {ok:true,json:async()=>({status:200,headers:{},data:'<video src="https://a3.mp4upload.com:183/d/tok/video.mp4"></video>'})};
+      if(target.includes('4shared.com'))return {ok:true,json:async()=>({status:200,headers:{},data:'<source src="https://dc.4shared.com/v/1/video.mp4">'})};
+      if(target.includes('vidmoly.org'))return {ok:true,json:async()=>({status:200,headers:{},data:'sources:[{file:"https://cdn.vmptp.online/master.m3u8"}]'})};
+      if(target.includes('vidara.to/api/stream'))return {ok:true,json:async()=>({status:429,headers:{},data:'Too many requests'})};
+    }
+    if(url==='https://cdn.vmptp.online/master.m3u8')return {ok:true,text:async()=>'#EXTM3U\n#EXT-X-VERSION:3'};
+    return {ok:false,status:404,text:async()=>'',json:async()=>({status:404,headers:{},data:''})};
+  });
+  const mp=await api.unwrap('https://mp4upload.com/embed-abc123.html');
+  assert.equal(mp.native,true);
+  assert.equal(mp.url,'https://a3.mp4upload.com:183/d/tok/video.mp4');
+  const fs4=await api.unwrap('https://www.4shared.com/web/embed/file/abc');
+  assert.equal(fs4.native,true);
+  assert.equal(fs4.url,'https://dc.4shared.com/v/1/video.mp4');
+  const raced=await api.raceBuiltIn([
+    {key:'vd',url:'https://vidara.to/e/dead'},
+    {key:'vm',url:'https://vidmoly.org/embed-ok123.html'},
+  ]);
+  assert.equal(raced.winner?.key,'vm');
+  assert.equal(raced.winner?.stream?.native,true);
+  assert.ok(raced.failedKeys.includes('vd'));
 });
 test('probe skips proxy for non-proxyable hosts and marks 5xx/unreachable dead',async()=>{
   const calls=[];
