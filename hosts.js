@@ -84,24 +84,71 @@
   async function extractEmbed(url, request) {
     const u = new URL(url);
     if (!STREAM_HOSTS.test(u.hostname)) return null;
-    const html = await request(url);
+    // uqload /e/<id> returns a 2KB wrapper; /embed-<id>.html has the actual HLS/MP4 source
+    let fetchUrl = url;
+    const uqId = /^(?:www\.)?uqload\.[a-z]+$/i.test(u.hostname) && u.pathname.match(/^\/e\/(\w+)/)?.[1];
+    if (uqId) fetchUrl = `${u.origin}/embed-${uqId}.html`;
+    const html = await request(fetchUrl);
     const text = html + '\n' + unpack(html);
     if (/^(?:www\.)?(?:mixdrop|m1xdrop)\./i.test(u.hostname)) {
       const w = text.match(/MDCore\.wurl\s*=\s*["'](\/\/[^"']+|https?:\/\/[^"']+)/)?.[1];
       return w ? (w.startsWith('//') ? 'https:' + w : w) : null;
     }
-    return text.match(/https?:\/\/[^"'\\\s<>]+\.m3u8(?:\?[^"'\\\s<>]*)?/i)?.[0] || null;
+    return text.match(/https?:\/\/[^"'\\\s<>]+\.m3u8(?:\?[^"'\\\s<>]*)?/i)?.[0]
+      || text.match(/sources\s*:\s*\[\s*["'](https?:\/\/[^"']+\.mp4(?:\?[^"']*)?)["']/i)?.[1]
+      || null;
   }
   const b64Bytes = s => {
     const b = s.replace(/-/g, '+').replace(/_/g, '/');
     return typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(b, 'base64')) : Uint8Array.from(atob(b), c => c.charCodeAt(0));
   };
-  // Shared direct-stream extractor for Electron + Web: vidmoly, vidara, voe, byse, lulustream, uqload, mixdrop, filemoon, streamhg, MediaHosts.
+  const OK_QUAL = ['full', 'hd', 'sd', 'low', 'lowest', 'mobile'];
+  // Referer required when playing a host's extracted direct stream (empty if none needed)
+  function streamReferer(pageUrl) {
+    try {
+      const u = new URL(pageUrl);
+      if (u.hostname === 'd.myseed.tv' && u.pathname === '/player-gateway.php') return 'https://d.myseed.tv/';
+    } catch {}
+    return '';
+  }
+  // Shared direct-stream extractor for Electron + Web: vidmoly, vidara, voe, byse, ok.ru, mp4upload, myseed, 4shared, lulustream, uqload, mixdrop, MediaHosts.
   // fetchText(url, opt?) returns text body.
   async function resolveStream(url, fetchText, hostReq) {
     const u = new URL(url);
     if (/^(?:www\.)?vidmoly\.(?:org|to|net|me)$/i.test(u.hostname) && /^\/embed-\w+\.html$/.test(u.pathname))
       return (await fetchText(url)).match(/https?:\/\/[^"'\\\s]+\.m3u8[^"'\\\s]*/)?.[0] || null;
+    // ok.ru: public data-options JSON carries direct MP4 qualities (full/hd/sd) and/or hlsManifestUrl
+    if (/^(?:www\.)?ok\.ru$/i.test(u.hostname) && /^\/videoembed\/\d+/.test(u.pathname)) {
+      const opt = (await fetchText(url)).match(/data-options="([^"]+)"/)?.[1];
+      if (!opt) return null;
+      const parsed = JSON.parse(opt.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'"));
+      const rawMeta = parsed.flashvars?.metadata;
+      const meta = typeof rawMeta === 'string' ? JSON.parse(rawMeta) : rawMeta;
+      const vids = [...(meta?.videos || [])].filter(v => v?.url?.startsWith('http'))
+        .sort((a, b) => (OK_QUAL.indexOf(a.name) + 1 || 99) - (OK_QUAL.indexOf(b.name) + 1 || 99));
+      return vids[0]?.url || meta?.hlsManifestUrl || null;
+    }
+    // mp4upload: embed page carries direct <video src="https://.../video.mp4"> (or player.src)
+    if (/^(?:www\.)?mp4upload\.com$/i.test(u.hostname) && /^\/embed-\w+\.html$/i.test(u.pathname)) {
+      const html = await fetchText(url);
+      const text = html + '\n' + unpack(html);
+      return text.match(/<video[^>]+src=["'](https?:\/\/[^"']+\.mp4(?:\?[^"']*)?)["']/i)?.[1]
+        || text.match(/src\s*:\s*["'](https?:\/\/[^"']+\.mp4(?:\?[^"']*)?)["']/i)?.[1]
+        || null;
+    }
+    // myseed player gateway: returns direct video.mp4 (played with Referer: https://d.myseed.tv/)
+    if (u.hostname === 'd.myseed.tv' && u.pathname === '/player-gateway.php') {
+      const front = u.searchParams.get('front') || 'myseed.tv';
+      const html = await fetchText(url, { headers: { Referer: `https://${front}/` } });
+      return html.match(/https?:\/\/[^"'\\\s<>]+\.mp4(?:\?[^"'\\\s<>]*)?/i)?.[0] || null;
+    }
+    // 4shared embed: direct <source|video src="https://...mp4">
+    if (/^(?:www\.)?4shared\.com$/i.test(u.hostname) && /^\/web\/embed\/file\//.test(u.pathname)) {
+      const html = await fetchText(url);
+      return html.match(/<(?:source|video)[^>]+src=["'](https?:\/\/[^"']+\.mp4(?:\?[^"']*)?)["']/i)?.[1]
+        || html.match(/["'](https?:\/\/[^"']+4shared\.com[^"']+\.mp4(?:\?[^"']*)?)["']/i)?.[1]
+        || null;
+    }
     const code = u.pathname.match(/^\/e\/(\w+)/)?.[1];
     if (code && /^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(u.hostname)) {
       const ask = async origin => JSON.parse(await fetchText(`${origin}/api/stream`, { method: 'POST', body: JSON.stringify({ filecode: code, device: 'web' }), headers: { 'Content-Type': 'application/json' } })).streaming_url || null;
@@ -139,7 +186,7 @@
     return null;
   }
   const NATIVE_LABEL = /^(?:vidmoly|vidaraa?|lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop|mediafire|pixeldrain|krakenfiles|streamtape|firestream|mf|pd|kf|st)(?:\s|$)/i;
-  const DESKTOP_ONLY_LABEL = /^(?:voe|byse\w*)(?:\s|$)/i;
+  const DESKTOP_ONLY_LABEL = /^(?:voe|byse\w*|ok|mp4upload|myseed|4shared)(?:\s|$)/i;
   function canPlayNative(s, { web = false, mobile = false } = {}) {
     if (!s) return false;
     if (s.st) return !!s.st.native;
@@ -153,7 +200,11 @@
         const code = /^\/e\/\w+/.test(p);
         if (code && /^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(h)) return true;
         if (!web && code && (h === 'voe.sx' || /byse/i.test(h))) return true;
-        if (STREAM_HOSTS.test(h) && (!web || code)) return true;
+        if (!web && /^(?:www\.)?ok\.ru$/i.test(h) && /^\/videoembed\/\d+/.test(p)) return true;
+        if (!web && /^(?:www\.)?mp4upload\.com$/i.test(h) && /^\/embed-\w+\.html$/i.test(p)) return true;
+        if (!web && h === 'd.myseed.tv' && p === '/player-gateway.php') return true;
+        if (!web && /^(?:www\.)?4shared\.com$/i.test(h) && /^\/web\/embed\/file\//.test(p)) return true;
+        if (STREAM_HOSTS.test(h) && (!web || code || /^\/embed-\w+\.html$/i.test(p))) return true;
         if (host(url)) return true;
       } catch {}
       return false;
@@ -161,6 +212,6 @@
     const label = String(s.label || '');
     return NATIVE_LABEL.test(label) || (!web && DESKTOP_ONLY_LABEL.test(label));
   }
-  const api = {supports, host, resolve, unpack, extractEmbed, resolveStream, canPlayNative, downloadLinks, videoResponse, videoHtml, castOrder};
+  const api = {supports, host, resolve, unpack, extractEmbed, resolveStream, streamReferer, canPlayNative, downloadLinks, videoResponse, videoHtml, castOrder};
   if (typeof module !== 'undefined') module.exports = api; else root.MediaHosts = api;
 })(globalThis);

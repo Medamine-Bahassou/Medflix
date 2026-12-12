@@ -96,8 +96,7 @@ if (!window.api) (() => {
     // asked from Vercel's, the visitor's browser is refused them, after 4-10s of retries. their own page plays them instead
     if (/^voe\.sx$|byse/i.test(u.hostname)) return;
     const code = u.pathname.match(/^\/e\/(\w+)/)?.[1];
-    if (!code) return;
-    if (/^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(u.hostname)) // its open API (shared across vidara.to and vidaraa.cc)
+    if (code && /^(?:www\.)?vidaraa?\.(?:to|cc|so)$/i.test(u.hostname)) // its open API (shared across vidara.to and vidaraa.cc)
       return JSON.parse((await once('https://vidara.to/api/stream', { method: 'POST', body: JSON.stringify({ filecode: code, device: 'web' }), headers: { 'Content-Type': 'application/json' } })).data).streaming_url;
     return MediaHosts.extractEmbed?.(url, u2 => once(u2).then(r => r.data));
   };
@@ -159,8 +158,8 @@ if (!window.api) (() => {
       load(f.dataset.src);
     }
     if (f.contentWindow.Plyr) new f.contentWindow.Plyr(v, f.contentWindow.JSON.parse(JSON.stringify({ // through the frame's JSON: Plyr ignores an object from another window. absolute: the frame's own address is about:srcdoc. blankVideo: it would ask Plyr's CDN
-      iconUrl: new URL(PLYR + '.svg', location.href).href, blankVideo: '', autoplay: true, seekTime: 10, keyboard: { focused: true, global: false }, tooltips: { controls: true, seek: true }, i18n: t('plyr'),
-      controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'], settings: ['speed'], speed: { selected: 1, options: [.5, .75, 1, 1.25, 1.5, 2] } })));
+      iconUrl: new URL(PLYR + '.svg', location.href).href, blankVideo: '', autoplay: true, seekTime: 10, invertTime: false, keyboard: { focused: false, global: false }, tooltips: { controls: false, seek: false }, i18n: t('plyr'),
+      controls: ['play-large', 'play', 'rewind', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'], settings: ['speed'], speed: { selected: 1, options: [.5, .75, 1, 1.25, 1.5, 2] } })));
     dressIntro(f, v);
     // If a direct MP4 stream refuses playback, fall back cleanly to the host's own embed page
     if (!isHls(f.dataset.src)) v.addEventListener('error', () => {

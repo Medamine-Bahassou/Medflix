@@ -342,7 +342,7 @@ const watches = new Map(); // slug -> { at, promise }: one ask per few minutes
 // Pre-warm the top built-in server's direct stream in main.js unwrapCache as soon as servers arrive (on title page or next episode)
 const warmCinemaTop = list => {
   if (!api.unwrap || !list?.length) return;
-  const top = [...list].filter(cinemaNative).sort((a, b) => ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b))[0];
+  const top = [...list].filter(s => cinemaNative(s) && s.label !== 'myseed').sort((a, b) => ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b))[0];
   if (top?.url) api.unwrap(top.url).catch(() => {});
 };
 const edWatchSoon = (m, slug) => {
@@ -598,7 +598,7 @@ async function cinemaPlay(slug) {
   // Parallel verified race across untried built-in servers (picks first 100%-working built-in stream, falls back to embeds if none work)
   const raceAndPick = async preferredIdx => {
     const myRace = ++raceSeq;
-    const pool = w.servers.filter(s => !tried.has(s.url) && !bad.has(s) && cinemaNative(s))
+    const pool = w.servers.filter(s => !tried.has(s.url) && !bad.has(s) && cinemaNative(s) && s.label !== 'myseed')
       .sort((a, b) => ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b) || (!!a.backup - !!b.backup));
     if (api.raceBuiltIn && pool.length) {
       const pref = preferredIdx != null ? w.servers[preferredIdx] : null;

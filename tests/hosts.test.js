@@ -71,12 +71,17 @@ test('extractEmbed unpacks lulustream, uqload, and mixdrop direct streams', asyn
 });
 test('canPlayNative identifies providers supported by the built-in player per platform', () => {
   // Desktop token/label servers (anime)
-  for (const label of ['Mediafire', 'Pixeldrain', 'Firestream', 'Streamtape', 'Vidmoly', 'Vidara', 'Voe', 'Byse', 'Lulustream', 'Uqload', 'Mixdrop'])
+  for (const label of ['Mediafire', 'Pixeldrain', 'Firestream', 'Streamtape', 'Vidmoly', 'Vidara', 'Voe', 'Byse', 'Lulustream', 'Uqload', 'Mixdrop', 'Ok', 'Mp4upload', 'Myseed', '4shared'])
     assert.equal(hosts.canPlayNative({ label }), true, label);
-  for (const label of ['Mega', 'Yonaplay', 'Ok', '4shared', 'Videa', 'Videos', 'Mp4upload', 'Hgcloud', 'Streamhg', 'Earnvids', 'Vidhide', 'Filemoon'])
+  for (const label of ['Mega', 'Yonaplay', 'Videa', 'Videos', 'Hgcloud', 'Streamhg', 'Earnvids', 'Vidhide', 'Filemoon'])
     assert.equal(hosts.canPlayNative({ label }), false, label);
   // Movie/URL servers: Desktop vs Web vs Mobile
-  assert.equal(hosts.canPlayNative({ label: 'myseed', url: 'https://d.myseed.tv/player-gateway.php?t=1' }), false);
+  assert.equal(hosts.canPlayNative({ label: 'myseed', url: 'https://d.myseed.tv/player-gateway.php?t=1' }), true);
+  assert.equal(hosts.canPlayNative({ label: 'myseed', url: 'https://d.myseed.tv/player-gateway.php?t=1' }, { web: true }), false);
+  assert.equal(hosts.canPlayNative({ label: 'ok', url: 'https://ok.ru/videoembed/12345' }), true);
+  assert.equal(hosts.canPlayNative({ label: 'ok', url: 'https://ok.ru/videoembed/12345' }, { web: true }), false);
+  assert.equal(hosts.canPlayNative({ label: 'mp4upload', url: 'https://mp4upload.com/embed-abc123.html' }), true);
+  assert.equal(hosts.canPlayNative({ label: 'mp4upload', url: 'https://mp4upload.com/embed-abc123.html' }, { web: true }), false);
   assert.equal(hosts.canPlayNative({ label: 'hgcloud', url: 'https://hgcloud.to/e/abc' }), false);
   assert.equal(hosts.canPlayNative({ label: 'vidara', url: 'https://vidara.to/e/abc' }), true);
   assert.equal(hosts.canPlayNative({ label: 'vidmoly', url: 'https://vidmoly.org/embed-abc.html' }), true);
@@ -89,4 +94,24 @@ test('canPlayNative identifies providers supported by the built-in player per pl
   assert.equal(hosts.canPlayNative({ label: 'vidara', url: 'https://vidara.to/e/abc' }, { mobile: true }), false);
   assert.equal(hosts.canPlayNative({ label: 'Mega', st: { url: 'https://x/v.mp4', native: true } }), true);
   assert.equal(hosts.canPlayNative({ label: 'Mediafire', st: { url: 'https://x/embed', referrer: '' } }), false);
+});
+test('resolveStream extracts direct streams from ok.ru, mp4upload, myseed, uqload /e/, and 4shared', async () => {
+  // ok.ru picks highest quality video from data-options metadata
+  const okMeta = JSON.stringify({ videos: [{ name: 'sd', url: 'https://vd.ok.ru/sd.mp4' }, { name: 'full', url: 'https://vd.ok.ru/full.mp4' }] });
+  const okHtml = `<div data-options="${JSON.stringify({ flashvars: { metadata: okMeta } }).replace(/"/g, '&quot;')}"></div>`;
+  assert.equal(await hosts.resolveStream('https://ok.ru/videoembed/12345', async () => okHtml), 'https://vd.ok.ru/full.mp4');
+  // mp4upload direct <video src="...mp4">
+  assert.equal(await hosts.resolveStream('https://mp4upload.com/embed-abc123.html', async () => '<video src="https://a3.mp4upload.com:183/d/tok/video.mp4"></video>'), 'https://a3.mp4upload.com:183/d/tok/video.mp4');
+  // myseed player gateway extracts direct mp4 and declares d.myseed.tv referer
+  let gotRef = '';
+  const myseedUrl = 'https://d.myseed.tv/player-gateway.php?src=myseed&front=myseed.tv&t=abc';
+  assert.equal(await hosts.resolveStream(myseedUrl, async (u, opt) => { gotRef = opt?.headers?.Referer || ''; return 'file:"https://cdn.makeup/d/tok/video.mp4"'; }), 'https://cdn.makeup/d/tok/video.mp4');
+  assert.equal(gotRef, 'https://myseed.tv/');
+  assert.equal(hosts.streamReferer(myseedUrl), 'https://d.myseed.tv/');
+  // uqload /e/<id> rewrites to /embed-<id>.html
+  let uqFetched = '';
+  assert.equal(await hosts.resolveStream('https://uqload.vc/e/xyz99', async u => { uqFetched = u; return 'sources:[{file:"https://strm3.uqload.vc/hls2/master.m3u8"}]'; }), 'https://strm3.uqload.vc/hls2/master.m3u8');
+  assert.equal(uqFetched, 'https://uqload.vc/embed-xyz99.html');
+  // 4shared embed
+  assert.equal(await hosts.resolveStream('https://www.4shared.com/web/embed/file/abc', async () => '<source src="https://dc.4shared.com/v/abc/video.mp4" type="video/mp4">'), 'https://dc.4shared.com/v/abc/video.mp4');
 });

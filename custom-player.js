@@ -1,64 +1,125 @@
-/* Modern custom player enhancement layer for native <video> + Plyr frames (Web & Desktop).
-   Adds double-tap cumulative ±10s skip, press-and-hold 2x speed, touch brightness/volume swipe,
-   screen lock, Fit/Fill aspect-ratio toggle, full keyboard shortcuts, Skip Intro pill, and Auto-Next countdown. */
+/* Modern custom player enhancement layer for native <video> + Plyr frames (Web, Desktop & Mobile).
+   Two-row YouTube/Apple TV+ responsive control bar, live timeline hover thumbnails, double-tap ±10s skip,
+   press-and-hold 2x speed, screen lock, Fit/Fill toggle, full keyboard shortcuts, Skip Intro, and Auto-Next. */
 (function(root) {
   const PLYR = 'vendor/plyr-3.8.5';
   const headHtml = () => `<link rel="stylesheet" href="${PLYR}.css"><script src="${PLYR}.js"></script><style>
-    :root{--plyr-color-main:#e50914;--plyr-font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;--plyr-control-radius:8px;--plyr-menu-background:rgba(28,28,32,.95);--plyr-menu-color:#e5e5ea;--plyr-menu-radius:12px;--plyr-menu-shadow:0 16px 40px rgba(0,0,0,.8)}
-    html,body{height:100%;margin:0;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-    .plyr{height:100%;background:#000}
+    :root{
+      --plyr-color-main:#e50914;
+      --plyr-font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;
+      --plyr-control-radius:999px;
+      --plyr-control-icon-size:18px;
+      --plyr-control-spacing:8px;
+      --plyr-range-track-height:4px;
+      --plyr-range-thumb-height:13px;
+      --plyr-range-thumb-background:#fff;
+      --plyr-range-thumb-shadow:0 2px 8px rgba(0,0,0,.65);
+      --plyr-video-range-track-background:rgba(255,255,255,.24);
+      --plyr-video-progress-buffered-background:rgba(255,255,255,.42);
+      --plyr-menu-background:rgba(22,22,26,.94);
+      --plyr-menu-color:#f4f4f5;
+      --plyr-menu-radius:14px;
+      --plyr-menu-shadow:0 18px 44px rgba(0,0,0,.82);
+    }
+    html,body{height:100%;margin:0;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .plyr{height:100%;background:#000;font-family:var(--plyr-font-family)}
+    .plyr.plyr--hide-controls{cursor:none}
     .plyr video{object-fit:contain;transition:object-fit .15s}
     .plyr.cp-fill video{object-fit:cover}
-    .plyr--video .plyr__controls{padding:36px 18px 14px;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.55) 48%,rgba(0,0,0,.9) 100%);gap:6px}
-    .plyr--video .plyr__control{border-radius:999px;transition:background-color .15s,transform .12s}
-    .plyr--video .plyr__control:hover{background:rgba(255,255,255,.16)}
-    .plyr--video .plyr__control--overlaid{background:rgba(24,24,28,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16)}
-    .plyr--video .plyr__control--overlaid:hover{background:#fff;color:#000}
-    .plyr__progress input[type=range]{cursor:pointer}
-    .plyr__time{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:500}
-    .plyr__menu__container{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.09)}
-    .plyr--loading::after{content:"";position:absolute;z-index:2;top:50%;left:50%;width:44px;height:44px;margin:-22px;border:3px solid #fff3;border-top-color:#e50914;border-radius:50%;animation:cp-s .7s linear infinite;pointer-events:none}
+    /* Modern two-row cinema control bar (full-width timeline above clean balanced buttons) */
+    .plyr--video .plyr__controls{
+      display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;
+      padding:52px 18px calc(12px + env(safe-area-inset-bottom,0px));
+      background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.35) 38%,rgba(0,0,0,.88) 100%);
+      transition:opacity .24s ease,transform .24s ease;
+    }
+    .plyr__controls .plyr__controls__item{margin:0}
+    .plyr__controls .plyr__controls__item:first-child{margin-left:0;margin-right:0}
+    .plyr__controls .plyr__controls__item.plyr__progress__container{order:-1;flex:0 0 100%;width:100%;margin:0 0 6px;padding:4px 0}
+    .plyr__progress{display:flex;align-items:center;min-height:22px;width:100%}
+    .plyr__progress input[type=range]{cursor:pointer;transition:transform .14s ease}
+    .plyr__progress:hover input[type=range]{--plyr-range-track-height:6px;--plyr-range-thumb-height:15px}
+    .plyr__progress__buffer{border-radius:999px}
+    .plyr__controls>.plyr__control[data-plyr="play"]{order:1}
+    .plyr__controls>.plyr__control[data-plyr="rewind"]{order:2}
+    .plyr__controls>.plyr__control[data-plyr="fast-forward"]{order:3}
+    .plyr__controls .plyr__controls__item.plyr__volume{order:4;max-width:118px;min-width:auto;margin-inline-start:2px;gap:4px}
+    .plyr__volume input[type=range]{max-width:74px;cursor:pointer}
+    .plyr__controls .plyr__controls__item.plyr__time{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:500;letter-spacing:.01em;padding:0 2px}
+    .plyr__controls .plyr__controls__item.plyr__time--current{order:5;margin-inline-start:8px;color:#fff;font-weight:600}
+    .plyr__controls .plyr__controls__item.plyr__time--duration{display:inline-block;order:6;color:rgba(255,255,255,.65);padding:0 2px}
+    .plyr__controls .plyr__controls__item.plyr__menu{order:10;margin-inline-start:auto}
+    .plyr__controls>.plyr__control[data-plyr="pip"]{order:11}
+    .plyr__controls>.plyr__control[data-plyr="fullscreen"]{order:12}
+    .plyr--video .plyr__control{
+      display:inline-flex;align-items:center;justify-content:center;
+      min-width:36px;min-height:36px;padding:8px;border-radius:999px;
+      color:rgba(255,255,255,.92);transition:background-color .15s,color .15s,transform .12s;
+    }
+    .plyr--video .plyr__control:hover{background:rgba(255,255,255,.15);color:#fff}
+    .plyr--video .plyr__control:active{transform:scale(.92)}
+    .plyr--video .plyr__control--overlaid,.plyr--video.plyr--paused .plyr__control--overlaid{
+      display:grid;place-items:center;width:64px;height:64px;padding:0;
+      background:rgba(20,20,24,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,.16);
+      box-shadow:0 12px 34px rgba(0,0,0,.65);color:#fff;
+    }
+    .plyr--video .plyr__control--overlaid svg{width:24px;height:24px;left:2px;position:relative;display:block}
+    .plyr--video .plyr__control--overlaid:hover{background:#fff;color:#000;transform:translate(-50%,-50%) scale(1.05)}
+    .plyr--video .plyr__control--overlaid:active{transform:translate(-50%,-50%) scale(.95)}
+    .plyr__menu__container{
+      backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);
+      border:1px solid rgba(255,255,255,.1);padding:4px;
+    }
+    .plyr__menu__container .plyr__control{border-radius:9px;min-height:34px;justify-content:flex-start;padding:7px 11px;font-size:13px}
+    .plyr__menu__container .plyr__control:hover{background:rgba(255,255,255,.12)}
+    .plyr--loading::after{content:"";position:absolute;z-index:2;top:50%;left:50%;width:44px;height:44px;margin:-22px;border:3px solid rgba(255,255,255,.2);border-top-color:#e50914;border-radius:50%;animation:cp-s .7s linear infinite;pointer-events:none}
     @keyframes cp-s{to{transform:rotate(360deg)}}
     .plyr--loading .plyr__control--overlaid{display:none}
-    /* Brightness dim layer */
-    .cp-dim{position:absolute;inset:0;z-index:2;background:#000;opacity:0;pointer-events:none;transition:opacity .08s}
     /* Top-right quick tools (Fit/Fill + Lock) */
-    .cp-top{position:absolute;z-index:5;top:14px;right:14px;display:flex;gap:8px;opacity:1;transition:opacity .2s}
+    .cp-top{position:absolute;z-index:5;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));display:flex;gap:8px;opacity:1;transition:opacity .22s ease}
     .plyr--hide-controls .cp-top{opacity:0;pointer-events:none}
-    .cp-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:0;border-radius:999px;background:rgba(22,22,26,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.45);color:#f5f5f5;font:600 12px/1 var(--plyr-font-family);cursor:pointer;transition:background-color .15s,transform .12s}
-    .cp-btn:hover{background:rgba(42,42,48,.92)}
-    .cp-btn:active{transform:scale(.96)}
-    .cp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .cp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 13px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(20,20,24,.74);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 6px 18px rgba(0,0,0,.45);color:#f4f4f5;font:600 12px/1 var(--plyr-font-family);cursor:pointer;transition:background-color .15s,border-color .15s,transform .12s}
+    .cp-btn:hover{background:rgba(38,38,44,.92);border-color:rgba(255,255,255,.22)}
+    .cp-btn:active{transform:scale(.95)}
+    .cp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
     /* Locked screen state */
     .cp-locked .plyr__controls,.cp-locked .cp-top,.cp-locked .plyr__control--overlaid{opacity:0!important;pointer-events:none!important}
-    .cp-unlock{position:absolute;z-index:8;top:16px;right:16px;display:none}
+    .cp-unlock{position:absolute;z-index:8;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));display:none}
     .cp-locked .cp-unlock{display:inline-flex}
     /* Double-tap skip zones & ripple feedback */
-    .cp-seek{position:absolute;z-index:4;top:0;bottom:64px;width:36%;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .22s}
-    .cp-seek.l{left:0;border-radius:0 50% 50% 0;background:radial-gradient(circle at 20% 50%,rgba(255,255,255,.18),transparent 72%)}
-    .cp-seek.r{right:0;border-radius:50% 0 0 50%;background:radial-gradient(circle at 80% 50%,rgba(255,255,255,.18),transparent 72%)}
-    .cp-seek.on{opacity:1}
-    .cp-seek span{padding:8px 16px;border-radius:999px;background:rgba(16,16,20,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:700 15px/1 var(--plyr-font-family);font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-    /* Top-center transient HUD pill (2x speed, volume, brightness, aspect, keyboard seek) */
-    .cp-hud{position:absolute;z-index:6;top:18px;left:50%;transform:translate(-50%,-6px);padding:7px 14px;border-radius:999px;background:rgba(22,22,26,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14);color:#fff;font:600 13px/1.1 var(--plyr-font-family);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity .16s,transform .16s}
+    .cp-seek{position:absolute;z-index:4;top:0;bottom:86px;width:36%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;opacity:0;overflow:hidden;transition:opacity .25s ease}
+    .cp-seek::before{content:'';position:absolute;top:-25%;bottom:-25%;width:150%;border-radius:50%;background:rgba(255,255,255,.09);transform:scale(.8);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+    .cp-seek.l{left:0}.cp-seek.l::before{right:0}
+    .cp-seek.r{right:0}.cp-seek.r::before{left:0}
+    .cp-seek.on{opacity:1}.cp-seek.on::before{transform:scale(1)}
+    .cp-chev{position:relative;display:flex;gap:3px}
+    .cp-seek.l .cp-chev{transform:scaleX(-1)} /* mirrored: the arrows point and sweep left */
+    .cp-chev i{width:12px;height:15px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%);opacity:.25}
+    .cp-seek.on .cp-chev i{animation:cpChev .8s ease-in-out infinite}
+    .cp-chev i:nth-child(2){animation-delay:.13s!important}.cp-chev i:nth-child(3){animation-delay:.26s!important}
+    @keyframes cpChev{0%,100%{opacity:.25}40%{opacity:1}}
+    .cp-seek span{position:relative;color:#fff;font:700 14px/1 var(--plyr-font-family);font-variant-numeric:tabular-nums;letter-spacing:.02em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+    /* Top-center transient HUD pill (2x speed, volume keys, aspect, lock) */
+    .cp-hud{position:absolute;z-index:6;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-6px);padding:7px 14px;border-radius:999px;background:rgba(20,20,24,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.6);color:#fff;font:600 12.5px/1.1 var(--plyr-font-family);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity .16s,transform .16s;white-space:nowrap}
     .cp-hud.on{opacity:1;transform:translate(-50%,0)}
     /* Skip intro tactile white pill */
-    .skip-intro{position:absolute;z-index:5;right:18px;bottom:76px;padding:10px 20px;border:0;border-radius:999px;background:#fff;color:#000;font:700 13.5px/1 var(--plyr-font-family);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6);transition:transform .14s,background-color .14s}
+    .skip-intro{position:absolute;z-index:5;right:18px;bottom:94px;padding:10px 20px;border:0;border-radius:999px;background:#fff;color:#000;font:700 13.5px/1 var(--plyr-font-family);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6);transition:transform .14s,background-color .14s}
     .skip-intro:hover{background:#e5e5e5}
     .skip-intro:active{transform:scale(.96)}
     .skip-intro[hidden]{display:none}
     /* Auto-next episode floating card */
-    .cp-next{position:absolute;z-index:6;right:18px;bottom:76px;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:14px;background:rgba(24,24,28,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 16px 40px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(255,255,255,.07);color:#fff;font:500 13px/1.3 var(--plyr-font-family)}
+    .cp-next{position:absolute;z-index:6;right:18px;bottom:94px;max-width:calc(100% - 28px);display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:14px;background:rgba(22,22,26,.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 40px rgba(0,0,0,.78);color:#fff;font:500 13px/1.3 var(--plyr-font-family)}
     .cp-next[hidden]{display:none}
     .cp-next b{display:block;font-size:13.5px;font-weight:700}
     .cp-next small{color:#a1a1aa;font-size:11.5px;font-variant-numeric:tabular-nums}
-    .cp-next .go{height:34px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#000;font:700 12.5px/1 var(--plyr-font-family);cursor:pointer}
+    .cp-next .go{height:34px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#000;font:700 12.5px/1 var(--plyr-font-family);cursor:pointer;white-space:nowrap}
     .cp-next .go:hover{background:#e5e5e5}
-    .cp-next .no{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#d4d4d8;font-size:15px;cursor:pointer;display:grid;place-items:center}
+    .cp-next .no{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#d4d4d8;font-size:15px;cursor:pointer;display:grid;place-items:center;flex:none}
     .cp-next .no:hover{background:rgba(255,255,255,.18);color:#fff}
     /* Timeline hover thumbnail preview (YouTube-style) */
     .plyr__progress .plyr__tooltip{display:none!important}
-    .cp-preview{position:absolute;z-index:7;left:0;bottom:58px;display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0;transform:translateY(4px) scale(.97);transition:opacity .12s,transform .12s}
+    .cp-preview{position:absolute;z-index:7;left:0;bottom:76px;display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0;transform:translateY(4px) scale(.97);transition:opacity .12s,transform .12s}
     .cp-preview.on{opacity:1;transform:none}
     .cp-pv-frame{position:relative;width:168px;height:95px;margin-bottom:6px;border-radius:10px;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 32px rgba(0,0,0,.78)}
     .cp-pv-frame[hidden]{display:none}
@@ -69,14 +130,44 @@
     .cp-preview.has-frame .cp-pv-v{opacity:1}
     .cp-preview.from-cache .cp-pv-v{opacity:0}
     .cp-preview.from-cache .cp-pv-img{opacity:1}
-    .cp-pv-time{padding:3px 9px;border-radius:999px;background:rgba(16,16,20,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);box-shadow:0 4px 14px rgba(0,0,0,.55);color:#fff;font:700 12px/1.2 var(--plyr-font-family);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .cp-pv-time{padding:3px 9px;border-radius:999px;background:rgba(16,16,20,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 14px rgba(0,0,0,.55);color:#fff;font:700 12px/1.2 var(--plyr-font-family);font-variant-numeric:tabular-nums;white-space:nowrap}
     .cp-locked .cp-preview{opacity:0!important}
-    @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+    /* Mobile & touch responsive layout */
+    @media (max-width:640px),(pointer:coarse){
+      :root{--plyr-control-icon-size:19px;--plyr-range-track-height:5px;--plyr-range-thumb-height:15px}
+      .plyr--video .plyr__controls{padding:40px 12px calc(10px + env(safe-area-inset-bottom,0px));gap:2px 2px}
+      .plyr--video .plyr__control{min-width:40px;min-height:40px;padding:9px}
+      .plyr__progress{min-height:28px}
+      .plyr__volume input[type=range]{display:none}
+      .plyr__volume{margin-inline-start:0}
+      .plyr__time{font-size:11.5px}
+      .plyr__time--current{margin-inline-start:4px}
+      .plyr--video .plyr__control--overlaid{width:56px;height:56px}
+      .plyr--video .plyr__control--overlaid svg{width:22px;height:22px}
+      .skip-intro,.cp-next{right:12px;bottom:88px}
+    }
+    @media (max-width:520px){
+      .cp-top .cp-btn{width:36px;height:36px;padding:0}
+      .cp-top .cp-btn span{display:none}
+      .cp-pv-frame{width:132px;height:74px;border-radius:8px}
+      .plyr__controls>.plyr__control[data-plyr="pip"]{display:none}
+    }
+    @media (max-height:460px){
+      .plyr--video .plyr__controls{padding-top:26px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+      .plyr__progress__container{margin-bottom:2px!important;padding:3px 0}
+      .plyr--video .plyr__control{min-width:34px;min-height:34px;padding:7px}
+      .plyr--video .plyr__control--overlaid{width:50px;height:50px}
+      .cp-top{top:8px;right:10px}
+      .cp-btn{height:30px;padding:0 10px}
+      .cp-pv-frame{width:128px;height:72px}
+      .skip-intro,.cp-next{bottom:76px}
+    }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.cp-chev i{opacity:1}}
   </style>`;
 
   const L = ar => ar
-    ? { speed2x: 'سرعة ×2', fit: 'ملائم', fill: 'ملء الشاشة', lock: 'قفل', unlock: 'إلغاء القفل', vol: 'الصوت', bright: 'السطوع', next: 'الحلقة التالية', playNow: 'تشغيل', inSec: n => `خلال ${n} ث` }
-    : { speed2x: '2× Speed', fit: 'Fit', fill: 'Fill', lock: 'Lock', unlock: 'Unlock', vol: 'Volume', bright: 'Brightness', next: 'Next episode', playNow: 'Play now', inSec: n => `in ${n}s` };
+    ? { speed2x: 'سرعة ×2', fit: 'ملائم', fill: 'ملء الشاشة', lock: 'قفل', unlock: 'إلغاء القفل', vol: 'الصوت', next: 'الحلقة التالية', playNow: 'تشغيل', inSec: n => `خلال ${n} ث` }
+    : { speed2x: '2× Speed', fit: 'Fit', fill: 'Fill', lock: 'Lock', unlock: 'Unlock', vol: 'Volume', next: 'Next episode', playNow: 'Play now', inSec: n => `in ${n}s` };
 
   function enhance(f, v, opts = {}) {
     const d = f?.contentDocument || f?.document || document, w = f?.contentWindow || f || window;
@@ -85,19 +176,18 @@
     const tx = L(opts.lang === 'ar');
 
     const mk = (tag, cls, html = '') => { const el = d.createElement(tag); el.className = cls; el.innerHTML = html; return el; };
-    const dim = mk('div', 'cp-dim');
-    const seekL = mk('div', 'cp-seek l', '<span>« 10s</span>');
-    const seekR = mk('div', 'cp-seek r', '<span>10s »</span>');
+    const seekL = mk('div', 'cp-seek l', '<div class="cp-chev"><i></i><i></i><i></i></div><span>10s</span>');
+    const seekR = mk('div', 'cp-seek r', '<div class="cp-chev"><i></i><i></i><i></i></div><span>10s</span>');
     const hud = mk('div', 'cp-hud');
     const top = mk('div', 'cp-top');
     const fitBtn = mk('button', 'cp-btn', `<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>${tx.fill}</span>`);
-    fitBtn.type = 'button';
+    fitBtn.type = 'button'; fitBtn.title = tx.fill; fitBtn.setAttribute('aria-label', tx.fill);
     const lockBtn = mk('button', 'cp-btn', `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>${tx.lock}</span>`);
-    lockBtn.type = 'button';
+    lockBtn.type = 'button'; lockBtn.title = tx.lock; lockBtn.setAttribute('aria-label', tx.lock);
     const unlockBtn = mk('button', 'cp-btn cp-unlock', `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></svg><span>${tx.unlock}</span>`);
-    unlockBtn.type = 'button';
+    unlockBtn.type = 'button'; unlockBtn.title = tx.unlock; unlockBtn.setAttribute('aria-label', tx.unlock);
     top.append(fitBtn, lockBtn);
-    host.append(dim, seekL, seekR, hud, top, unlockBtn);
+    host.append(seekL, seekR, hud, top, unlockBtn);
 
     let hudT;
     const showHud = (msg, sticky = false) => {
@@ -113,7 +203,9 @@
     const toggleFit = () => {
       filled = !filled;
       host.classList.toggle('cp-fill', filled);
-      fitBtn.querySelector('span').textContent = filled ? tx.fit : tx.fill;
+      const label = filled ? tx.fit : tx.fill;
+      fitBtn.querySelector('span').textContent = label;
+      fitBtn.title = label; fitBtn.setAttribute('aria-label', label);
       showHud(filled ? tx.fill : tx.fit);
     };
     fitBtn.onclick = e => { e.stopPropagation(); toggleFit(); };
@@ -140,21 +232,21 @@
       accDir = dir;
       const el = dir < 0 ? seekL : seekR, other = dir < 0 ? seekR : seekL;
       other.classList.remove('on');
-      el.firstChild.textContent = dir < 0 ? `« ${acc}s` : `${acc}s »`;
+      el.querySelector('span').textContent = `${acc}s`; // the arrows show the direction
       el.classList.add('on');
       clearTimeout(accT);
       accT = setTimeout(() => { el.classList.remove('on'); acc = 0; accDir = 0; }, 750);
     };
 
-    // Double-tap / double-click seek + press-and-hold 2x speed + touch brightness/volume swipe
+    // Double-tap / double-click ±10s seek + press-and-hold 2x speed (no audio/brightness swipe gestures)
     const surface = d.querySelector('.plyr__video-wrapper') || host;
-    let holdT = null, holding = false, prevRate = 1;
+    let holdT = null, holding = false, prevRate = 1, holdOrigin = null;
     let lastTap = 0, lastSide = 0, singleT = null;
-    let swipe = null, brightness = 1;
     const inControls = t => !!t?.closest?.('.plyr__controls, .cp-top, .cp-unlock, .skip-intro, .cp-next, button, input');
 
-    const startHold = () => {
+    const startHold = (x, y) => {
       clearTimeout(holdT);
+      holdOrigin = { x, y };
       holdT = setTimeout(() => {
         if (locked || v.paused) return;
         holding = true;
@@ -164,7 +256,7 @@
       }, 360);
     };
     const endHold = () => {
-      clearTimeout(holdT); holdT = null;
+      clearTimeout(holdT); holdT = null; holdOrigin = null;
       if (!holding) return false;
       holding = false;
       v.playbackRate = prevRate;
@@ -175,39 +267,17 @@
     surface.addEventListener('pointerdown', e => {
       if (inControls(e.target) || (e.pointerType === 'mouse' && e.button !== 0)) return;
       if (locked) { showHud(tx.lock); return; }
-      startHold();
-      if (e.pointerType === 'touch') {
-        const rect = host.getBoundingClientRect();
-        swipe = { x: e.clientX, y: e.clientY, side: (e.clientX - rect.left) / rect.width < .5 ? 'left' : 'right', moved: false, startVol: v.volume, startBright: brightness };
-      }
+      startHold(e.clientX, e.clientY);
     });
     surface.addEventListener('pointermove', e => {
-      if (!swipe || locked) return;
-      const dx = e.clientX - swipe.x, dy = swipe.y - e.clientY;
-      if (!swipe.moved && Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx) * 1.4) {
-        swipe.moved = true;
-        clearTimeout(holdT);
-      }
-      if (!swipe.moved) return;
-      const delta = dy / Math.max(180, host.clientHeight * .55);
-      if (swipe.side === 'left') {
-        brightness = Math.max(.15, Math.min(1, swipe.startBright + delta));
-        dim.style.opacity = String((1 - brightness).toFixed(2));
-        showHud(`${tx.bright} ${Math.round(brightness * 100)}%`);
-      } else {
-        v.muted = false;
-        v.volume = Math.max(0, Math.min(1, swipe.startVol + delta));
-        showHud(`${tx.vol} ${Math.round(v.volume * 100)}%`);
-      }
+      if (!holdT || holding || !holdOrigin) return;
+      if (Math.hypot(e.clientX - holdOrigin.x, e.clientY - holdOrigin.y) > 14) { clearTimeout(holdT); holdT = null; }
     });
-    const cancelGesture = () => { swipe = null; endHold(); };
-    surface.addEventListener('pointercancel', cancelGesture);
-    surface.addEventListener('pointerleave', () => { if (holding) endHold(); else clearTimeout(holdT); });
+    surface.addEventListener('pointercancel', endHold);
+    surface.addEventListener('pointerleave', () => { if (holding) endHold(); else { clearTimeout(holdT); holdT = null; holdOrigin = null; } });
     surface.addEventListener('pointerup', e => {
       if (inControls(e.target) || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      const wasSwipe = swipe?.moved;
-      swipe = null;
-      if (endHold() || wasSwipe || locked) { e.stopPropagation(); e.preventDefault(); return; }
+      if (endHold() || locked) { e.stopPropagation(); e.preventDefault(); return; }
       // Detect double-tap / double-click on left or right 36% zone
       const rect = host.getBoundingClientRect();
       const rel = (e.clientX - rect.left) / Math.max(1, rect.width);
@@ -229,7 +299,8 @@
       if (rel < .36 || rel > .64) { e.stopPropagation(); e.preventDefault(); }
     }, true);
 
-    // Keyboard shortcuts (Netflix / YouTube standard)
+    // Keyboard shortcuts (Netflix / YouTube standard). plyr's own are off: they only fire while it has focus, and doubled ours (k toggled twice)
+    w.focus?.(); // keys land here without a click first
     const SPEEDS = [.5, .75, 1, 1.25, 1.5, 2];
     d.addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -240,7 +311,9 @@
       else if (k === 'l') { e.preventDefault(); seekBy(10); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); seekBy(-5); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); seekBy(5); }
-      else if (k === 'k') { e.preventDefault(); v.paused ? v.play().catch(() => {}) : v.pause(); }
+      else if (k === 'k' || k === ' ') { e.preventDefault(); d.activeElement?.blur?.(); v.paused ? v.play().catch(() => {}) : v.pause(); } // blur: space on a focused control would click it too
+      else if (k === 'f') { e.preventDefault(); host.querySelector('[data-plyr="fullscreen"]')?.click(); } // plyr's button: its fullscreen keeps our overlays
+      else if (k === 'm') { e.preventDefault(); v.muted = !v.muted; showHud(v.muted ? '🔇' : `${tx.vol} ${Math.round(v.volume * 100)}%`); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); v.muted = false; v.volume = Math.min(1, +(v.volume + .1).toFixed(2)); showHud(`${tx.vol} ${Math.round(v.volume * 100)}%`); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); v.volume = Math.max(0, +(v.volume - .1).toFixed(2)); showHud(`${tx.vol} ${Math.round(v.volume * 100)}%`); }
       else if (k === '>' || e.key === ']') {
@@ -366,10 +439,10 @@
         const sec = frac * v.duration;
         hoverOn = true;
         pvTime.textContent = fmt(sec);
-        const bw = pvFrame.hidden ? Math.max(56, pvBox.offsetWidth || 56) : 168;
-        const x = Math.max(12, Math.min(hr.width - bw - 12, (clientX - hr.left) - bw / 2));
+        const bw = pvFrame.hidden ? Math.max(56, pvBox.offsetWidth || 56) : (pvFrame.offsetWidth || 168);
+        const x = Math.max(10, Math.min(hr.width - bw - 10, (clientX - hr.left) - bw / 2));
         pvBox.style.left = `${Math.round(x)}px`;
-        pvBox.style.bottom = `${Math.max(46, Math.round(hr.bottom - pr.top + 12))}px`;
+        pvBox.style.bottom = `${Math.max(48, Math.round(hr.bottom - pr.top + 10))}px`;
         pvBox.classList.add('on');
 
         const src = getSrc();

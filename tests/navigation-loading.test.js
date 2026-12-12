@@ -99,7 +99,7 @@ test('cinemaPlay hands resolved movie servers to api.player without throwing on 
  const node=()=>({style:{},className:'',classList:{contains:()=>false,toggle(){}},querySelector(sel){if(sel==='.dd-menu')return {set innerHTML(v){menuHtml=v;},get innerHTML(){return menuHtml;}};return node();},addEventListener(){},getBoundingClientRect:()=>({x:10,y:20,width:1280,height:720})});
  const view={style:{},get innerHTML(){return html;},set innerHTML(s){html=s;nodes=new Map([...s.matchAll(/id="([^"]+)"/g)].map(m=>['#'+m[1],node()]));if(s.includes('class="stage"'))nodes.set('.stage',node());}};
  const cinemaNative=s=>hosts.canPlayNative(s,{web:false,mobile:false});
- const cinemaRank=s=>(cinemaNative(s)?0:100);
+ const cinemaRank=s=>(s.label==='vidara'?0:s.label==='myseed'?5:99);
  const c={
   view,location:{hash:'#/cinema/john-doe-2026/watch',replace(){}},lang:'en',store:{downloads:{},history:{},seen:{},prefs:{}},
   $:sel=>nodes.get(sel)||null,api:{player:(...a)=>players.push(a),unwrap:async u=>u.includes('vidara')?{url:'https://cdn.example/master.m3u8',referrer:'',native:true}:u,openExternal(){}},
@@ -139,7 +139,7 @@ test('anime play prioritizes built-in player providers over embed-only hosts',as
  s.details.resolve({title:'Show',episodes:[{path:'/watch/show/1',ep:'1'}]});await tick();
  s.sources.resolve([
   {label:'Mega',quality:'FHD',token:'mega'},
-  {label:'Ok',quality:'FHD',token:'ok'},
+  {label:'Yonaplay',quality:'FHD',token:'yp'},
   {label:'Mediafire',quality:'FHD',token:'mf'},
   {label:'Hgcloud',quality:'HD',token:'hg'},
  ]);
@@ -240,7 +240,7 @@ test('anime play drops stale non-native cache for built-in hosts and upgrades to
   s.c.watchServer=()=>{}; // Ok hasn't started playing yet
   const pending=s.c.route();
   s.details.resolve({title:'Show',episodes:[{path:'/watch/show/1',ep:'1'}]});await tick();
-  s.sources.resolve([{label:'Ok',quality:'FHD',token:'ok'}]);await tick();
+  s.sources.resolve([{label:'Mega',quality:'FHD',token:'mega'}]);await tick();
   b.resolve([{label:'Vidmoly',quality:'FHD',url:'https://vidmoly.org/embed-1234.html'}]);
   await pending;await tick();
   assert.equal(s.players.at(-1)[0],'https://cdn.example/v.m3u8');

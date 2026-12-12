@@ -288,7 +288,7 @@ async function probeVideo(url) {
     return url;
   } finally { await reader?.cancel(); }
 }
-const streamPages = new Map(), unwrapCache = new Map(), verifiedCache = new Map(); // 8-min unwrap cache + 5-min verified-playable cache
+const streamPages = new Map(), streamReferrers = new Map(), unwrapCache = new Map(), verifiedCache = new Map(); // 8-min unwrap cache + 5-min verified-playable cache
 const fetchText = async (url, opt = {}, signal) => {
   const sig = signal ? AbortSignal.any([AbortSignal.timeout(6500), signal]) : AbortSignal.timeout(8000);
   const r = await session.defaultSession.fetch(url, { ...opt, headers: { 'User-Agent': UA, ...(opt.headers || {}) }, signal: sig });
@@ -300,8 +300,13 @@ const resolveCached = (url, signal) => {
   if (hit && Date.now() - hit.at < 8 * 60e3) return hit.promise;
   const ft = signal ? (u, o) => fetchText(u, o, signal) : fetchText;
   const hr = signal ? (u, f, h) => hostRequest(u, f, h, signal) : hostRequest;
+  const ref = MediaHosts.streamReferer?.(url) || '';
   const promise = MediaHosts.resolveStream(url, ft, hr).then(direct => {
-    if (direct) { streamPages.set(direct, url); return { url: direct, referrer: '', native: true }; }
+    if (direct) {
+      streamPages.set(direct, url);
+      if (ref) streamReferrers.set(direct, ref);
+      return { url: direct, referrer: ref, native: true };
+    }
     unwrapCache.delete(url);
     return null;
   }, () => { unwrapCache.delete(url); return null; });
@@ -311,10 +316,14 @@ const resolveCached = (url, signal) => {
 };
 // Lightweight 100%-playable check (zero video decoding / ~0% CPU):
 // HLS: reads only the first chunk and checks for #EXTM3U. Direct video: reads only bytes 0-3 and validates video magic bytes.
-async function verifyPlayable(url, signal) {
+async function verifyPlayable(url, signal, referer = '') {
   const isHls = /\.m3u8(\?|$)/i.test(url);
   const sig = signal ? AbortSignal.any([AbortSignal.timeout(5500), signal]) : AbortSignal.timeout(6000);
-  const headers = isHls ? { 'User-Agent': UA } : { 'User-Agent': UA, Range: 'bytes=0-3', 'Sec-Fetch-Dest': 'video' };
+  const headers = {
+    'User-Agent': UA,
+    ...(referer && { Referer: referer }),
+    ...(!isHls && { Range: 'bytes=0-3', 'Sec-Fetch-Dest': 'video' }),
+  };
   const r = await session.defaultSession.fetch(url, { headers, signal: sig });
   const reader = r.body?.getReader();
   try {
@@ -386,7 +395,7 @@ ipcMain.handle('race-built-in', async (_, candidates = []) => {
           else if (c.token) st = await resolveTokenToNative(c.token, ac.signal);
           if (ac.signal.aborted) return;
           if (!st?.url || !st.native) { failedKeys.push(c.key); return; }
-          const ok = await verifyPlayable(st.url, ac.signal).catch(() => false);
+          const ok = await verifyPlayable(st.url, ac.signal, st.referrer || streamReferrers.get(st.url) || '').catch(() => false);
           if (ac.signal.aborted) return;
           if (!ok) {
             if (c.url) unwrapCache.delete(c.url);
@@ -602,7 +611,7 @@ const loadPending = wc => {
   playerNativeSrc = p.native ? p.url : '';
   playerReferrer = p.referrer || '';
   let shown = false;
-  const reveal = () => { if (shown || playerWc !== wc || p.owner.isDestroyed()) return; shown = true; p.owner.send('player:show'); };
+  const reveal = () => { if (shown || playerWc !== wc || p.owner.isDestroyed()) return; shown = true; p.owner.send('player:show'); if (p.native) wc.focus(); }; // our player's keyboard shortcuts work without a click first
   // Native player.html is local file:// — reveal immediately on dom-ready instead of waiting for external HLS/MP4 XHRs to settle did-stop-loading
   wc.once(p.native ? 'dom-ready' : 'did-stop-loading', reveal);
   setTimeout(reveal, p.native ? 1500 : 5000);
@@ -660,11 +669,13 @@ app.whenReady().then(() => {
     cb({ cancel });
   });
 
-  // Single onBeforeSendHeaders handler: YouTube trailer Referer + stripping file:// Origin for native HLS CDNs
+  // Single onBeforeSendHeaders handler: YouTube trailer Referer + stripping file:// Origin + stream Referer (e.g. myseed) for native player
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://*/*'] }, (d, cb) => {
     if (playerWc && !playerWc.isDestroyed() && d.webContentsId === playerWc.id && playerNativeSrc) {
       const o = d.requestHeaders.Origin || d.requestHeaders.origin;
       if (o === 'null' || o?.startsWith('file:')) { delete d.requestHeaders.Origin; delete d.requestHeaders.origin; }
+      const nativeRef = streamReferrers.get(playerNativeSrc);
+      if (nativeRef && !d.requestHeaders.Referer) d.requestHeaders.Referer = nativeRef;
     }
     if (/^https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\//.test(d.url) && !d.requestHeaders.Referer) {
       d.requestHeaders.Referer = 'https://witanime.site/';

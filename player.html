@@ -47,9 +47,9 @@
         v.addEventListener('error', fail, { once: true });
       }
       if (window.Plyr) new Plyr(v, {
-        iconUrl: 'vendor/plyr-3.8.5.svg', blankVideo: '', autoplay: true, seekTime: 10,
-        keyboard: { focused: true, global: false }, tooltips: { controls: true, seek: true },
-        controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'],
+        iconUrl: 'vendor/plyr-3.8.5.svg', blankVideo: '', autoplay: true, seekTime: 10, invertTime: false,
+        keyboard: { focused: false, global: false }, tooltips: { controls: false, seek: false },
+        controls: ['play-large', 'play', 'rewind', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'],
         settings: ['speed'], speed: { selected: 1, options: [.5, .75, 1, 1.25, 1.5, 2] },
       });
       CustomPlayer.enhance(window, v, {

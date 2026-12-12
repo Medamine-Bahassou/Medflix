@@ -247,8 +247,8 @@ if (!window.api && window.Capacitor) (() => {
           const v = f.contentDocument?.querySelector('video');
           if (!v) return;
           if (f.contentWindow.Plyr) new f.contentWindow.Plyr(v, f.contentWindow.JSON.parse(JSON.stringify({
-            iconUrl: new URL('vendor/plyr-3.8.5.svg', location.href).href, blankVideo: '', autoplay: true, seekTime: 10,
-            controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'fullscreen'], settings: ['speed'], speed: { selected: 1, options: [.5, .75, 1, 1.25, 1.5, 2] } })));
+            iconUrl: new URL('vendor/plyr-3.8.5.svg', location.href).href, blankVideo: '', autoplay: true, seekTime: 10, invertTime: false, tooltips: { controls: false, seek: false },
+            controls: ['play-large', 'play', 'rewind', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'fullscreen'], settings: ['speed'], speed: { selected: 1, options: [.5, .75, 1, 1.25, 1.5, 2] } })));
           window.CustomPlayer?.enhance(f, v, {
             lang: typeof lang === 'string' ? lang : 'en',
             getSrc: () => f.dataset.src,
