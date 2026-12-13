@@ -111,15 +111,19 @@ if (!window.api) (() => {
   const HLS = '<script src="vendor/hls-1.5.20.light.min.js"></script>', isHls = url => /\.m3u8(\?|$)/.test(url); // hls.js (vendor/, Apache-2.0): for Firefox and older Chrome, which don't play HLS themselves
   // a host's page is another site's: nothing in it can be read here. it's asked beside the frame instead: through the proxy for the
   // hosts it allows (404/410/5xx: dead), else straight with a 10s timeout (no-cors: catches unreachable or hanging hosts). dead: app.js watchServer moves on
-  const PROBE_PROXY = /^((?:www\.)?ok\.ru|voe\.sx|[a-z]*byse[a-z]*\.com|(?:www\.)?vidmoly\.(?:org|to|net|me)|(?:www\.)?vidaraa?\.(?:to|cc|so)|(?:[a-z0-9-]+\.)*(?:megamax\.me|share4max\.com))$/i;
+  const PROBE_PROXY = /^((?:www\.)?ok\.ru|voe\.sx|[a-z]*byse[a-z]*\.com|(?:www\.)?vidmoly\.[a-z]+|(?:www\.)?vidaraa?\.(?:to|cc|so)|(?:[a-z0-9-]+\.)*(?:megamax\.me|share4max\.com))$/i;
   const probe = (f, url) => {
     f.dataset.probe = '';
     const direct = () => fetch(url, { mode: 'no-cors', referrerPolicy: 'no-referrer', ...(typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(10e3) } : {}) }).then(() => false, () => true);
-    let canProxy = false;
-    try { const u = new URL(url); canProxy = PROBE_PROXY.test(u.hostname) || !!MediaHosts.host?.(url); } catch {}
+    let canProxy = false, asked = url;
+    try {
+      const u = new URL(url), code = /byse/i.test(u.hostname) && u.pathname.match(/^\/e\/([\w-]+)/)?.[1];
+      canProxy = PROBE_PROXY.test(u.hostname) || !!MediaHosts.host?.(url);
+      if (code) asked = `${u.origin}/api/videos/${code}`; // byse's page is a 200 shell even for a deleted file ("404 Not Found" drawn later): its API says 404
+    } catch {}
     // ok.ru answers 200 for a video it took down, with its notice in the page ("blocked for copyright")
     // Never mark a working embed dead just because Vercel's proxy IP hit a Cloudflare challenge (cf-mitigated)
-    (canProxy ? viaProxy({ url }).then(r => r.status === 404 || r.status === 410 || (r.status >= 500 && !r.headers?.['cf-mitigated']) || /vp_video_stub_txt/.test(r.data || ''), direct) : direct())
+    (canProxy ? viaProxy({ url: asked }).then(r => r.status === 404 || r.status === 410 || (r.status >= 500 && !r.headers?.['cf-mitigated']) || /vp_video_stub_txt/.test(r.data || ''), direct) : direct())
       .then(dead => { if (f.dataset.src === url) f.dataset.probe = dead ? 'dead' : 'ok'; }); // another server loaded meanwhile: not its answer
   };
   const frameVideo = () => { const f = frame(); try { return f?.hasAttribute('srcdoc') ? f.contentDocument?.querySelector('video:not(.cp-pv-v)') : null; } catch { return null; } }; // a host's player is another site's page

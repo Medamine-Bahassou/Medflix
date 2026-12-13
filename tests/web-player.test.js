@@ -147,3 +147,14 @@ test('probe keeps Cloudflare-challenged embeds alive, skipNative returns embed, 
   assert.equal(raced.winner?.stream?.url,'https://cdn.ok.test/master.m3u8');
   assert.ok(raced.failedKeys.includes('mp4'));
 });
+test('a deleted byse file is dead though its page answers 200 (probe asks its API)',async()=>{
+  const asked=[];
+  const {api,f}=setup(async url=>{
+    const t=new URL(String(url),'https://medflix.test').searchParams.get('url');asked.push(t);
+    return {ok:true,json:async()=>(/\/api\/videos\//.test(t)?{status:404,headers:{},data:'{"error":"video record missing"}'}:{status:200,headers:{},data:'<div id="app">'})};
+  });
+  api.player('https://bysezejataos.com/e/gone123',{x:0,y:0,width:1,height:1});
+  await new Promise(r=>setTimeout(r,10));
+  assert.deepEqual(asked,['https://bysezejataos.com/api/videos/gone123']);
+  assert.equal(f.dataset.probe,'dead');
+});
