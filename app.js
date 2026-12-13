@@ -2866,7 +2866,7 @@ const playerMore = (eps, pic) => `<div class="pmore">
       ${eps.length > 1 ? `<button class="dd-item" id="pepsBtn">${ICON.index}<span class="host">${t('episodes')}</span></button>` : ''}
       <button class="dd-item" id="pdl" title="${t('download')}">${ICON.download}<span class="host">${t('downloadShort')}</span></button>
       ${api.cast ? `<button class="dd-item pcast">${ICON.cast}<span class="host">${t('cast')}</span></button>` : ''}
-      ${api.playerVideo ? `<button class="dd-item" id="pparty">${ICON.share}<span class="host">${t('party')}</span></button>` : ''}
+      ${api.playerVideo ? `<button class="dd-item" id="pparty">${ICON.users}<span class="host">${t('party')}</span></button>` : ''}
       ${api.adBlockToggle ? `<button class="dd-item" id="padb" title="${t('adBlockHint')}" hidden>${ICON.eyeSlash}<span class="host"></span></button>` : ''}
       <button class="dd-item" id="ext" title="${t('openBrowserTip')}">${ICON.external}<span class="host">${t('openBrowser')}</span></button>
     </div></div>
