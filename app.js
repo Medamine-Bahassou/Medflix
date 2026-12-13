@@ -9,7 +9,7 @@ const STR = {
   ar: {
     home: 'الرئيسية', anime: 'أنمي', remove: 'إزالة', series: 'المسلسلات', movies: 'أفلام الأنمي', cinema: 'أفلام ومسلسلات', dubbed: 'مدبلج', schedule: 'مواعيد الأنمي', myList: 'قائمتي', searchPh: 'ابحث عن أنمي أو فيلم…', listSearchPh: 'ابحث في قائمتي…', cancel: 'إلغاء', clear: 'مسح',
     settings: 'الإعدادات', more: 'المزيد', storage: 'مجلد التطبيق', storageHint: 'احفظ التنزيلات والإعدادات وقائمتك وسجل المشاهدة في مجلد MEDFLIX على الهاتف، لتبقى حتى بعد حذف التطبيق وإعادة تثبيته.', storageAllow: 'السماح بالوصول', storageOn: 'مفعّل', storageOff: 'يحتاج إذن الوصول إلى كل الملفات', storageReady: 'تم حفظ بياناتك في مجلد MEDFLIX', storageAsk: 'اسمح للتطبيق بالوصول إلى الملفات ليحفظ قائمتك وسجل المشاهدة والإعدادات والتنزيلات في مجلد MEDFLIX على الهاتف. هكذا تبقى بعد حذف التطبيق، وتعود تلقائيًا عند إعادة تثبيته والسماح مرة أخرى.', later: 'لاحقًا', close: 'إغلاق', reverse: 'عكس الترتيب', dockTitle: 'أزرار الشريط السفلي', dockHint: 'اختر حتى 5 أزرار تظهر في الشريط السفلي على الهاتف، والباقي تجده في القائمة الجانبية ☰.',
-    dataTitle: 'بياناتك', dataHint: 'قائمتك وسجل المشاهدة وإعداداتك محفوظة في هذا المتصفح فقط. احفظ نسخة منها لتنقلها إلى جهاز آخر أو تستعيدها لاحقًا.', backup: 'حفظ نسخة من بياناتي', restore: 'استعادة نسخة محفوظة', restored: 'تمت استعادة بياناتك', restoreBad: 'هذا الملف ليس نسخة من بياناتك', syncBtn: 'مزامنة مع جهاز آخر', syncHint: 'افتح هذه الصفحة على الجهاز الآخر، واعرض رمزًا على أحدهما واكتبه في الآخر. تنتقل قائمتك وسجلك بين الجهازين مباشرة وتُدمج، وتبقى الإعدادات لكل جهاز.', syncShow: 'عرض رمز', syncCode: 'اكتب الرمز', syncGo: 'اتصال', syncWait: 'امسح هذا الرمز بكاميرا الجهاز الآخر أو اكتبه فيه، وأبقِ هذه الصفحة مفتوحة…', syncScan: 'مسح QR', tourHow: 'كيف تعمل؟', tourTitle: 'كيف تعمل المزامنة', tourSub: 'قائمتك وسجلك على كل أجهزتك، بلا حساب', tour1: 'اضغط زر المزامنة في الأعلى', tour2: 'على الجهاز الأول، اعرض رمزًا', tour3: 'على الجهاز الثاني، امسح الرمز أو اكتبه', tour4: 'يتصل الجهازان مباشرة، مشفَّرَين بالرمز', tour5: 'تُدمج قائمتك وسجلك على الجهازين', tourEnd: 'جاهز؟ جرّبها على أجهزتك', tourTry: 'جرّبها الآن', tourDone: 'فهمت', syncHttps: 'المزامنة تحتاج اتصالًا آمنًا (https)', syncCamFail: 'تعذّر فتح الكاميرا', syncLinking: 'جارٍ الاتصال…', syncDone: 'تمت مزامنة بياناتك', syncFail: 'تعذّر الاتصال بالجهاز الآخر', syncNoPeer: 'لم يُعثر على جهاز بهذا الرمز', party: 'مشاهدة جماعية', partyHint: 'شاهدوا الحلقة معًا، كلٌّ على جهازه: التشغيل والإيقاف والتقديم تصل إلى الجميع. ابدأ جلسة، أو اكتب رمز صديقك.', partyStart: 'بدء جلسة', partyGo: 'انضمام', partyWait: 'ليمسح أصدقاؤك هذا الرمز أو يكتبوه. تبقى الجلسة ما دامت هذه الصفحة مفتوحة.', partyLeave: 'مغادرة الجلسة', partyLeft: 'غادرت الجلسة', partyJoined: 'انضمّ صديق إلى الجلسة', partyIn: 'انضممت إلى الجلسة', partyGone: 'انتهت الجلسة', partyBuiltIn: 'المشاهدة الجماعية تعمل مع السيرفرات المدمجة: اختر واحدًا منها',clearCache: 'مسح الصور والصفحات المحفوظة', getApp: 'تطبيق أندرويد', getAppHint: 'التنزيلات، والعرض على التلفاز، وكل مصادر الأنمي.', getAppBtn: 'تحميل التطبيق', interfaceLang: 'لغة الواجهة', runtime: (h, m) => [h && `\u2066${h}\u2069 س`, m && `\u2066${m}\u2069 د`].filter(Boolean).join(' '),
+    dataTitle: 'بياناتك', dataHint: 'قائمتك وسجل المشاهدة وإعداداتك محفوظة في هذا المتصفح فقط. احفظ نسخة منها لتنقلها إلى جهاز آخر أو تستعيدها لاحقًا.', backup: 'حفظ نسخة من بياناتي', restore: 'استعادة نسخة محفوظة', restored: 'تمت استعادة بياناتك', restoreBad: 'هذا الملف ليس نسخة من بياناتك', syncBtn: 'مزامنة مع جهاز آخر', syncHint: 'افتح هذه الصفحة على الجهاز الآخر، واعرض رمزًا على أحدهما واكتبه في الآخر. تنتقل قائمتك وسجلك بين الجهازين مباشرة وتُدمج، وتبقى الإعدادات لكل جهاز.', syncShow: 'عرض رمز', syncCode: 'اكتب الرمز', syncGo: 'اتصال', syncWait: 'امسح هذا الرمز بكاميرا الجهاز الآخر أو اكتبه فيه، وأبقِ هذه الصفحة مفتوحة…', syncScan: 'مسح QR', tourHow: 'كيف تعمل؟', tourTitle: 'كيف تعمل المزامنة', tourSub: 'قائمتك وسجلك على كل أجهزتك، بلا حساب', tour1: 'اضغط زر المزامنة في الأعلى', tour2: 'على الجهاز الأول، اعرض رمزًا', tour3: 'على الجهاز الثاني، امسح الرمز أو اكتبه', tour4: 'يتصل الجهازان مباشرة، مشفَّرَين بالرمز', tour5: 'تُدمج قائمتك وسجلك على الجهازين', tourEnd: 'جاهز؟ جرّبها على أجهزتك', tourTry: 'جرّبها الآن', tourDone: 'فهمت', syncHttps: 'المزامنة تحتاج اتصالًا آمنًا (https)', syncCamFail: 'تعذّر فتح الكاميرا', syncLinking: 'جارٍ الاتصال…', syncDone: 'تمت مزامنة بياناتك', syncFail: 'تعذّر الاتصال بالجهاز الآخر', syncNoPeer: 'لم يُعثر على جهاز بهذا الرمز', party: 'مشاهدة جماعية', partyHint: 'شاهدوا الحلقة معًا، كلٌّ على جهازه: التشغيل والإيقاف والتقديم تصل إلى الجميع. ابدأ جلسة، أو اكتب رمز صديقك.', partyStart: 'بدء جلسة', partyGo: 'انضمام', partyWait: 'ليمسح أصدقاؤك هذا الرمز أو يكتبوه، ثم شغّل حلقة: ستُفتح عندهم أيضًا. أبقِ هذه الصفحة مفتوحة.', partyShare: 'لإضافة أصدقاء آخرين: ليمسحوا هذا الرمز أو يكتبوه.', partyCount: n => n > 1 ? `⁦${n}⁩ يشاهدون معًا` : 'لم ينضمّ أحد بعد', partyLeave: 'مغادرة الجلسة', partyEndAll: 'إنهاء الجلسة للجميع', partyLeft: 'غادرت الجلسة', partyClosed: 'أنهيت الجلسة', partyJoined: 'انضمّ صديق إلى الجلسة', partyLeftOne: 'غادر صديق الجلسة', partyIn: 'انضممت إلى الجلسة: ستُفتح هنا الحلقة التي يشغّلها المضيف', partyBack: 'عدت إلى الجلسة', partyReconnecting: 'انقطع الاتصال بالجلسة، جارٍ إعادة الاتصال…', partyNoPeer: 'لم يُعثر على جلسة بهذا الرمز', partyGone: 'انتهت الجلسة', partyPaused: 'أوقف صديق التشغيل مؤقتًا', partyPlayed: 'استأنف صديق التشغيل', partyJumped: n => `انتقل صديق إلى ⁦${n}⁩`, partyTapPlay: 'اضغط تشغيل لتلحق بالجلسة', partyBuiltIn: 'المشاهدة الجماعية تعمل مع السيرفرات المدمجة: اختر واحدًا منها',clearCache: 'مسح الصور والصفحات المحفوظة', getApp: 'تطبيق أندرويد', getAppHint: 'التنزيلات، والعرض على التلفاز، وكل مصادر الأنمي.', getAppBtn: 'تحميل التطبيق', interfaceLang: 'لغة الواجهة', runtime: (h, m) => [h && `\u2066${h}\u2069 س`, m && `\u2066${m}\u2069 د`].filter(Boolean).join(' '),
     inDock: 'في الشريط', available: 'أزرار أخرى', dockFull: 'الشريط ممتلئ: أزل زرًا أولًا', dockMin: 'يجب أن يبقى زر واحد على الأقل', language: 'اللغة',
     moveUp: 'تحريك للأعلى', moveDown: 'تحريك للأسفل', removeDock: 'إزالة من الشريط', addDock: 'إضافة إلى الشريط',
     rfChip: 'التقييم', rfTitle: 'التصفية حسب التقييم', rfHint: 'فعّل التقييمات التي تهمك وحدد أقل درجة تقبلها. تبقى اختياراتك محفوظة.', rfFilms: 'الأفلام والمسلسلات', rfAnime: 'الأنمي والمانجا', rfMatch: 'يجب أن يحقق العمل', rfAll: 'كلها', rfAny: 'أيًا منها', rfKeep: 'إبقاء الأعمال بلا تقييم', rfKeepHint: 'تبقى في النتائج رغم عدم العثور على درجتها', rfBest: 'الأقرب للبحث', rfShow: 'عرض ⁦%d⁩ من النتائج', rfDone: 'تم', rfChecking: 'جارٍ فحص التقييمات… ⁦%d/%d⁩', rfHidden: 'أخفت التصفية ⁦%d⁩ من النتائج', rfNone: 'لا توجد نتائج بهذا التقييم', rfNoneHint: 'خفّض الدرجة الدنيا أو أوقف أحد التقييمات', rfStart: 'اكتب اسم عمل، أو فعّل تصفية التقييم لتجد الأعمال دون كتابة', rfWalking: 'جارٍ البحث في الأعمال…', rfWent: 'تم فحص ⁦%d⁩ عملًا', rfMore: 'البحث عن المزيد', rfPick: 'مصدر التقييم', rfNoScore: 'بلا تقييم', rfEverywhere: 'البحث في كل الأعمال', rfNotHere: 'لا يوجد تطابق في نتائج التصفية',
@@ -55,7 +55,7 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
   en: {
     home: 'Home', anime: 'Anime', remove: 'Remove', series: 'Series', movies: 'Anime Movies', cinema: 'Movies & TV', dubbed: 'Dubbed', schedule: 'Anime Schedule', myList: 'My List', searchPh: 'Titles, series, movies…', listSearchPh: 'Search my list…', cancel: 'Cancel', clear: 'Clear',
     settings: 'Settings', more: 'More', storage: 'App folder', storageHint: 'Keep downloads, settings, your list and watch history in a MEDFLIX folder on the phone, so they survive uninstalling and reinstalling the app.', storageAllow: 'Allow access', storageOn: 'Active', storageOff: 'Needs all-files access', storageReady: 'Your data is now saved in the MEDFLIX folder', storageAsk: 'Allow file access so your list, watch history, settings and downloads are kept in a MEDFLIX folder on the phone. They then survive uninstalling the app, and come back when you reinstall and allow access again.', later: 'Later', close: 'Close', reverse: 'Reverse order', dockTitle: 'Bottom bar buttons', dockHint: "Pick up to 5 buttons for the phone's bottom bar; everything else is in the side menu ☰.",
-    dataTitle: 'Your data', dataHint: 'Your list, watch history and settings are kept in this browser only. Save a copy to move them to another device or bring them back later.', backup: 'Save a copy of my data', restore: 'Restore a saved copy', restored: 'Your data was restored', restoreBad: 'This file isn’t a copy of your data', syncBtn: 'Sync with another device', syncHint: 'Open this page on the other device, show a code on one and type it on the other. Your list and history go straight between the two and are merged; settings stay per device.', syncShow: 'Show a code', syncCode: 'Enter the code', syncGo: 'Connect', syncWait: 'Scan this with the other device’s camera or type the code there, and keep this page open…', syncScan: 'Scan QR', tourHow: 'How it works', tourTitle: 'How sync works', tourSub: 'Your list and history on all your devices, no account', tour1: 'Tap the sync button at the top', tour2: 'On the first device, show a code', tour3: 'On the second, scan the QR or type the code', tour4: 'They connect directly, encrypted with the code', tour5: 'Your list and history merge on both', tourEnd: 'Ready? Try it on your devices', tourTry: 'Try it now', tourDone: 'Got it', syncHttps: 'Sync needs a secure (https) connection', syncCamFail: 'Couldn’t open the camera', syncLinking: 'Connecting…', syncDone: 'Your data is synced', syncFail: 'Couldn’t reach the other device', syncNoPeer: 'No device found with this code', party: 'Watch party', partyHint: 'Watch the episode together, each on your own device: play, pause and seeking reach everyone. Start a party, or enter a friend’s code.', partyStart: 'Start a party', partyGo: 'Join', partyWait: 'Friends scan or type this code. The party lasts while this page stays open.', partyLeave: 'Leave the party', partyLeft: 'You left the party', partyJoined: 'A friend joined the party', partyIn: 'You’re in the party', partyGone: 'The party ended', partyBuiltIn: 'Watch parties work with built-in servers: pick one of those',clearCache: 'Clear cached images & pages', getApp: 'Android app', getAppHint: 'Downloads, casting to TV, and every anime source.', getAppBtn: 'Get the app', interfaceLang: 'Interface language', runtime: (h, m) => [h && `${h}h`, m && `${m}m`].filter(Boolean).join(' '),
+    dataTitle: 'Your data', dataHint: 'Your list, watch history and settings are kept in this browser only. Save a copy to move them to another device or bring them back later.', backup: 'Save a copy of my data', restore: 'Restore a saved copy', restored: 'Your data was restored', restoreBad: 'This file isn’t a copy of your data', syncBtn: 'Sync with another device', syncHint: 'Open this page on the other device, show a code on one and type it on the other. Your list and history go straight between the two and are merged; settings stay per device.', syncShow: 'Show a code', syncCode: 'Enter the code', syncGo: 'Connect', syncWait: 'Scan this with the other device’s camera or type the code there, and keep this page open…', syncScan: 'Scan QR', tourHow: 'How it works', tourTitle: 'How sync works', tourSub: 'Your list and history on all your devices, no account', tour1: 'Tap the sync button at the top', tour2: 'On the first device, show a code', tour3: 'On the second, scan the QR or type the code', tour4: 'They connect directly, encrypted with the code', tour5: 'Your list and history merge on both', tourEnd: 'Ready? Try it on your devices', tourTry: 'Try it now', tourDone: 'Got it', syncHttps: 'Sync needs a secure (https) connection', syncCamFail: 'Couldn’t open the camera', syncLinking: 'Connecting…', syncDone: 'Your data is synced', syncFail: 'Couldn’t reach the other device', syncNoPeer: 'No device found with this code', party: 'Watch party', partyHint: 'Watch the episode together, each on your own device: play, pause and seeking reach everyone. Start a party, or enter a friend’s code.', partyStart: 'Start a party', partyGo: 'Join', partyWait: 'Friends scan or type this code. Then play an episode: it opens for them too. Keep this page open.', partyShare: 'To bring more friends in, they scan or type this code.', partyCount: n => n > 1 ? `${n} watching together` : 'No one has joined yet', partyLeave: 'Leave the party', partyEndAll: 'End the party for everyone', partyLeft: 'You left the party', partyClosed: 'You ended the party', partyJoined: 'A friend joined the party', partyLeftOne: 'A friend left the party', partyIn: 'You’re in! The host’s episode opens here when they play it', partyBack: 'Back in the party', partyReconnecting: 'Lost the party, reconnecting…', partyNoPeer: 'No party found with this code', partyGone: 'The party ended', partyPaused: 'A friend paused', partyPlayed: 'A friend pressed play', partyJumped: n => `A friend jumped to ${n}`, partyTapPlay: 'Tap play to catch up with the party', partyBuiltIn: 'Watch parties work with built-in servers: pick one of those',clearCache: 'Clear cached images & pages', getApp: 'Android app', getAppHint: 'Downloads, casting to TV, and every anime source.', getAppBtn: 'Get the app', interfaceLang: 'Interface language', runtime: (h, m) => [h && `${h}h`, m && `${m}m`].filter(Boolean).join(' '),
     inDock: 'In the bar', available: 'Other buttons', dockFull: 'The bar is full: remove one first', dockMin: 'Keep at least one button', language: 'Language',
     moveUp: 'Move up', moveDown: 'Move down', removeDock: 'Remove from bar', addDock: 'Add to bar',
     rfChip: 'Rating', rfTitle: 'Filter by rating', rfHint: 'Turn on the scores you care about and set the lowest you\'ll accept. Your choices are kept.', rfFilms: 'Films & series', rfAnime: 'Anime & manga', rfMatch: 'A title must pass', rfAll: 'All of them', rfAny: 'Any of them', rfKeep: 'Keep titles with no score', rfKeepHint: 'They stay in the results when no score is found', rfBest: 'Best match', rfShow: 'Show ⁦%d⁩ results', rfDone: 'Done', rfChecking: 'Checking scores… ⁦%d/%d⁩', rfHidden: '%d hidden by your filter', rfNone: 'No results at this rating', rfNoneHint: 'Lower the minimum or turn a score off', rfStart: 'Type a title, or turn on a rating filter to find titles without typing', rfWalking: 'Looking through titles…', rfWent: 'Checked ⁦%d⁩ titles', rfMore: 'Find more', rfPick: 'Rating from', rfNoScore: 'No score', rfEverywhere: 'Search all titles', rfNotHere: 'Nothing in these filtered results matches',
@@ -705,83 +705,152 @@ function syncSheet(code, isParty) {
     cam.getTracks().forEach(k => k.stop()); v.remove();
   };
   const showCode = code => { // a party's stays shown while it lasts, with a way out: the sheet can close, the party goes on
-    f.querySelector('.sheet-text').textContent = t(isParty ? 'partyWait' : 'syncWait');
-    f.querySelector('.sync-in').outerHTML = `<div class="sync-qr"></div><p class="sync-code" dir="ltr">${code.slice(0, 3)} ${code.slice(3)}</p>`;
+    f.querySelector('.sheet-text').textContent = t(!isParty ? 'syncWait' : party.host ? 'partyWait' : 'partyShare');
+    f.querySelector('.sync-in').outerHTML = `<div class="sync-qr"></div><p class="sync-code" dir="ltr">${code.slice(0, 3)} ${code.slice(3)}</p>${isParty ? '<p class="party-n"></p>' : ''}`;
     f.querySelector('.sync-how')?.remove();
     const foot = f.querySelector('.sheet-foot');
-    isParty ? foot.innerHTML = `<button class="btn ghost" type="button" data-a="leave">${t('partyLeave')}</button>` : foot.remove();
+    isParty ? foot.innerHTML = `<button class="btn ghost" type="button" data-a="leave">${t(party.host ? 'partyEndAll' : 'partyLeave')}</button>` : foot.remove();
+    partyUi();
     loadLib('qrcode', 'vendor/qrcode-1.4.4.js').then(() => { w.querySelector('.sync-qr').innerHTML = qrSvg(`${location.origin}${location.pathname}#/${path}/${code}`); }, () => {}); // no qr: the code still works typed
   };
   w.onclick = e => {
     if (e.target === w || e.target.closest('.sheet-x')) return closeSheet();
     if (e.target.closest('[data-a="how"]')) { scanning = false; closeSheet(); return syncTour(); }
-    if (e.target.closest('[data-a="leave"]')) { closeSheet(); return partyEnd('partyLeft'); }
+    if (e.target.closest('[data-a="leave"]')) { closeSheet(); return partyEnd(party?.host ? 'partyClosed' : 'partyLeft'); }
     if (e.target.closest('[data-a="scan"]') && !scanning) scan();
     if (e.target.closest('[data-a="show"]')) {
       scanning = false;
       const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', code = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => A[b % A.length]).join(''); // no 0/O, 1/I/L to misread
+      if (isParty) partyStart(code, true);
       showCode(code);
-      isParty ? partyStart(code, true) : finish(syncRun(code, true, alive));
+      if (!isParty) finish(syncRun(code, true, alive));
     }
   };
   f.onsubmit = e => {
     e.preventDefault();
     const code = f.code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), go = f.querySelector('[type=submit]');
     if (code.length !== 6) return toast(t('syncNoPeer'), true);
-    if (isParty) { scanning = false; closeSheet(); toast(t('syncLinking')); return partyStart(code, false); }
     go.disabled = true; go.textContent = t('syncLinking');
+    if (isParty) { // the sheet waits with them: closed once in, or says there's no such party
+      scanning = false; partyStart(code, false);
+      return party.ready.then(() => alive() && closeSheet(), () => { toast(t('partyNoPeer'), true); go.disabled = false; go.textContent = t('partyGo'); });
+    }
     finish(syncRun(code, false, alive));
   };
   if (isParty && party && !code) showCode(party.code); // in one already: its code, to bring more in
   else if (code) { f.code.value = code; f.requestSubmit(); } // opened from a scanned link
 }
-// watch party: the host's room stays open and each guest links to it (meet); play, pause and seeks go to the host, which passes
-// them on to everyone, and it says where it is every 5 s (drift, a late guest). each one streams the episode from its own server.
+// watch party: the host's room stays open and each guest links to it (meet). each one streams the episode from its own server; only
+// what plays, and where, goes between them. anyone's play, pause or seek goes to the host, which passes it on; every 2 s the host
+// says where it is and each guest closes the gap: a jump when far off, else a video a touch faster or slower till it's there.
 // only our own player's video can be followed: a host's player is another site's page
-let party = null; // { code, host, chans, room, timer, h: the host's episode last followed, last: the state last heard }
-function partyStart(code, host) {
+let party = null; // { code, host, chans, room, timer, ready, h: the host's episode last followed, last: where the last word puts us, n, settle, ours }
+const PARTY_KEY = 'medflix-party'; // this tab's party: a reload (or a phone dropping the tab) comes back to it
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function partyStart(code, host, { h = '', rejoin = false } = {}) {
   partyEnd();
-  const p = party = { code, host, chans: new Set(), h: '', bound: new WeakSet() };
+  const p = party = { code, host, rejoin, h, chans: new Set(), n: 2, settle: 0, ours: {}, bound: new WeakSet() };
+  sessionStorage.setItem(PARTY_KEY, JSON.stringify({ code, host }));
+  let ready; p.ready = new Promise((ok, bad) => ready = { ok, bad }); p.ready.catch(() => {});
+  const lost = () => { // a guest that loses the host tries once more (a reload, a phone waking up), then gives up
+    if (party !== p || host) return;
+    if (p.linked) { toast(t('partyReconnecting')); partyStart(code, false, { h: p.h, rejoin: true }); } else partyEnd(rejoin ? 'partyGone' : null); // a first try: the sheet says why
+  };
   p.room = meet('party-', code, host, () => party === p, true, ch => {
-    p.chans.add(ch);
-    ch.onclose = () => { p.chans.delete(ch); if (!host) partyEnd('partyGone'); };
+    p.chans.add(ch); p.linked = true; ready.ok();
+    ch.onclose = () => { p.chans.delete(ch); if (party === p && host) { toast(t('partyLeftOne')); partyUi(); } lost(); };
     ch.onmessage = e => partyHear(e.data, ch);
-    toast(t(host ? 'partyJoined' : 'partyIn'));
-    if (host) partySay(); // the newcomer starts where the host is
+    toast(host ? t('partyJoined') : t(rejoin ? 'partyBack' : 'partyIn'));
+    partyUi();
+    if (host) partyTell([ch]); // the newcomer starts where the host is
   });
-  p.room.failed.catch(e => party === p && partyEnd(/peer/.test(e.message) ? 'syncNoPeer' : 'partyGone'));
+  p.room.failed.catch(e => { ready.bad(e); lost(); });
   let n = 0;
   p.timer = setInterval(() => {
     const v = api.playerVideo?.();
-    if (v && !p.bound.has(v)) { p.bound.add(v); ['play', 'pause', 'seeked'].forEach(k => v.addEventListener(k, partyLocal)); } // a new server is a new video, in its own frame: events don't reach this page
-    if (host && ++n % 5 === 0) partySay();
+    if (v && !p.bound.has(v)) { // a new server is a new video, in its own frame: events don't reach this page
+      p.bound.add(v); p.settle = performance.now() + 4e3; // it settles in first: autoplay, the app's resume seek. not anyone's doing
+      ['play', 'pause', 'seeked'].forEach(k => v.addEventListener(k, partyLocal));
+      if (!host) { const ask = () => partySend({ ask: 1 }); v.readyState ? ask() : v.addEventListener('loadedmetadata', ask, { once: true }); } // where is everyone?
+    }
+    if (++n % 2) return;
+    partySend({ ping: performance.now() }); // each link's delay, to put a time heard where it is now
+    if (host) partyTell();
   }, 1e3);
+  partyUi();
 }
 function partyEnd(why) {
   const p = party;
   if (!p) return;
-  party = null; clearInterval(p.timer); p.room.stop('left');
-  if (why) toast(t(why), why !== 'partyLeft');
+  party = null; clearInterval(p.timer);
+  if (p.host) partySend({ bye: 1 }, p.chans); // guests end now, rather than try to reconnect
+  setTimeout(p.room.stop, 300, 'left'); // the bye leaves first
+  sessionStorage.removeItem(PARTY_KEY);
+  const v = api.playerVideo?.(); if (v) v.playbackRate = 1;
+  partyUi();
+  if (why) toast(t(why), why === 'partyGone');
 }
-const partyState = () => { const v = api.playerVideo?.(); return v && { h: location.hash, t: v.currentTime, p: v.paused }; };
-const partySay = (s = partyState(), but) => s && party?.chans.forEach(c => c !== but && c.readyState === 'open' && c.send(JSON.stringify(s)));
-// where the last word puts this video now: anything else was done here, and is told
-const partyExpect = l => l.t + (l.p ? 0 : (performance.now() - l.at) / 1e3);
-const partyLocal = () => { const s = partyState(), l = party?.last; if (s && !(l && l.h === s.h && l.p === s.p && Math.abs(partyExpect(l) - s.t) < 2)) partySay(s); };
-function partyHear(data, from) {
-  const p = party; let s;
-  try { s = JSON.parse(data); } catch { return; }
-  if (!p || typeof s?.h !== 'string' || !s.h.startsWith('#/') || !Number.isFinite(s.t)) return; // a guest is anyone with the code: only a place in this site
-  if (p.host && s.h !== location.hash) return; // a guest elsewhere: the host leads the episodes
-  if (!p.host && s.h !== p.h) { p.h = s.h; if (s.h !== location.hash) return location.replace(s.h); } // the host moved on: followed once, so browsing meanwhile isn't pulled back
-  if (s.h !== location.hash) return;
-  p.last = { ...s, at: performance.now() };
-  if (p.host) partySay(s, from);
+const partySend = (m, to = party?.chans || []) => to.forEach(c => c.readyState === 'open' && c.send(JSON.stringify(m)));
+// this page's place: an episode, and its time once the video has one worth following (not loading, seeking or settling in)
+const partyState = () => {
+  if (!$('.player')) return null;
   const v = api.playerVideo?.();
-  if (!v) return p.warned !== s.h && (p.warned = s.h, toast(t('partyBuiltIn'), true));
-  if (Math.abs(v.currentTime - partyExpect(p.last)) > 2) v.currentTime = partyExpect(p.last); // under 2 s: the trip and the buffering, not worth a jump
-  if (s.p !== v.paused) s.p ? v.pause() : v.play().catch(() => {});
+  return v && v.readyState && !v.seeking && performance.now() > party.settle ? { h: location.hash, t: v.currentTime, p: v.paused } : { h: location.hash };
+};
+const partyTell = to => { const s = partyState(); if (s) partySend({ ...s, n: party.chans.size + 1 }, to); };
+const partyExpect = l => l.t + (l.p ? 0 : (performance.now() - l.at) / 1e3);
+const partyLocal = e => { // this user's own play, pause or seek: everyone's. the events the party itself caused here aren't
+  if (party?.ours[e.type] > performance.now()) return delete party.ours[e.type];
+  const s = party && performance.now() > party.settle && partyState();
+  if (s && 't' in s) partySend({ ...s, e: e.type });
+};
+const partyUi = () => {
+  const b = $('.nav-party'), n = party ? party.host ? party.chans.size + 1 : party.n : 0;
+  if (!b) return;
+  b.classList.toggle('on', !!party);
+  if (n > 1) b.dataset.n = n; else delete b.dataset.n;
+  const c = $('.party-n'); if (c) c.textContent = t('partyCount', n);
+};
+function partyHear(data, from) {
+  const p = party; let m;
+  try { m = JSON.parse(data); } catch { return; }
+  if (!p || !m || typeof m !== 'object') return;
+  if (m.ping != null) return partySend({ pong: m.ping }, [from]);
+  if (Number.isFinite(m.pong)) { const one = (performance.now() - m.pong) / 2; from.lat = from.lat ? from.lat * .7 + one * .3 : one; return; } // smoothed: one slow reply doesn't throw it
+  if (m.bye) return p.host || partyEnd('partyGone');
+  if (m.ask) return p.host && partyTell([from]);
+  if (typeof m.h !== 'string' || !m.h.startsWith('#/')) return; // anyone with the code can write: only a place on this site
+  if (!p.host && Number.isFinite(m.n) && m.n !== p.n) { p.n = m.n; partyUi(); }
+  if (p.host && m.h !== location.hash) return; // a guest somewhere else: the host leads the episodes
+  if (!p.host && m.h !== p.h) { // the host moved on: followed once, so browsing meanwhile isn't pulled back
+    p.h = m.h;
+    if (m.h !== location.hash) return $('.player') ? location.replace(m.h) : location.assign(m.h); // from another page: back still returns to it
+  }
+  if (m.h !== location.hash || !Number.isFinite(m.t)) return; // the host's video is still loading
+  const at = m.t + (m.p ? 0 : (from.lat || 0) / 1e3); // it played on while the word travelled
+  p.last = { t: at, p: !!m.p, at: performance.now() };
+  if (p.host) partySend({ ...m, t: at }, [...p.chans].filter(c => c !== from)); // the other guests hear it too, as of now
+  partyFollow(m.e);
 }
+// brings this video to where the last word puts it. told: someone's own play, pause or seek, said in a toast
+function partyFollow(told) {
+  const p = party, l = p.last, v = api.playerVideo?.();
+  if (!v) return $('.player') && p.warned !== location.hash && (p.warned = location.hash, toast(t('partyBuiltIn'), true));
+  if (!v.readyState) return; // it asks once it's ready (partyStart)
+  const want = partyExpect(l), gap = want - v.currentTime;
+  const ours = k => p.ours[k] = performance.now() + 3e3; // the event this fires, told apart from the user's own (a slow seek: 3 s)
+  if (l.p !== v.paused) {
+    if (told === 'play' || told === 'pause') toast(t(l.p ? 'partyPaused' : 'partyPlayed'));
+    ours(l.p ? 'pause' : 'play');
+    l.p ? v.pause() : v.play().catch(() => { delete p.ours.play; toast(t('partyTapPlay')); }); // a browser may want a tap here first
+  }
+  if (told === 'play') return; // a late tap on play isn't a seek: the host's next word fixes the time
+  if (Math.abs(gap) > (l.p ? .3 : 1.5)) {
+    ours('seeked'); v.playbackRate = 1; v.currentTime = want;
+    if (told === 'seeked' && Math.abs(gap) > 5) toast(t('partyJumped', clock(want)));
+  } else v.playbackRate = l.p || Math.abs(gap) < .15 ? 1 : 1 + Math.max(-.1, Math.min(.1, gap / 4)); // ~4 s to close it, at most 10 % off: not heard
+}
+try { const s = JSON.parse(sessionStorage.getItem(PARTY_KEY)); if (s?.code && api.playerVideo) partyStart(s.code, !!s.host, { rejoin: true }); } catch {} // back after a reload
 
 // a short "screen recording" of a sync: a mock of the site (its real strings and icons), a cursor clicking, the camera
 // zooming in on each step, captions under it. every move is one web animation on a shared 27 s clock, so pausing and
