@@ -47,7 +47,7 @@ function carousel() {
   const node=()=>({hidden:true,style:{},innerHTML:'',classList:{add(){},remove(){},toggle(){}},addEventListener(){}});
   const roots=[];
   const view={querySelectorAll:()=>[],set innerHTML(value){if(root)root.isConnected=false;root=node();Object.assign(root,{isConnected:true,info:node(),button:node(),dots:node(),mute:node(),frames:[],frame:{contentWindow:{postMessage(){}}},querySelector:()=>root.button,insertAdjacentHTML(_,html){this.frames.push(html);}});roots.push(root);}};
-  Object.assign(c,{view,heroTimer:null,heroMsg:null,heroArt:new Map(),SOUND:['',''],heroState:null,backdropKey:h=>h.info,carouselImage:h=>h.banner||'',resolveBackdrop:async()=>'',pageRefresh:null,esc:String,img:x=>x,t:x=>x,ICON:{},Ratings:{art:async()=>''},
+  Object.assign(c,{view,heroTimer:null,heroMsg:null,heroArt:new Map(),SOUND:['',''],heroState:null,backdropKey:h=>h.info,carouselImage:h=>h.banner||'',resolveBackdrop:async()=>'',pageRefresh:null,esc:String,img:x=>x,t:x=>x,ICON:{},Ratings:{art:async()=>'',english(){}},
     document:{hidden:false,querySelectorAll:()=>[]},navigator:{},location:{hash:'#/',protocol:'http:',origin:'http://localhost'},matchMedia:()=>({matches:false}),
     addEventListener:(n,f)=>events[n]=f,removeEventListener(){},Image:class{},showTrailer(){},
     setTimeout:(f,ms)=>{const id=++timer;timeouts.set(id,{f,ms});return id;},clearTimeout:id=>timeouts.delete(id),
@@ -84,7 +84,7 @@ test('late catalogue sources append slides without cycling through new first ima
 });
 function backdrops(art,images) {
   const requests=[];
-  const c={URL,img:x=>x,Ratings:{art},Image:class {
+  const c={URL,img:x=>x,Ratings:{art,english(){}},Image:class {
     set src(url){requests.push(url);const size=images[url];queueMicrotask(()=>{if(!size)return this.onerror();[this.naturalWidth,this.naturalHeight]=size;this.onload();});}
   }};
   vm.createContext(c);

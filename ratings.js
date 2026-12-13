@@ -88,7 +88,11 @@ const Ratings = (() => {
     return null;
   }
   async function anilist(c, title) {
-    const query = 'query($search:String,$type:MediaType){Page(perPage:10){media(search:$search,type:$type){format title{romaji english native} synonyms averageScore}}}';
+    const hit = await aniHit(c, title);
+    return hit?.averageScore > 0 ? { source: 'AniList', value: (hit.averageScore / 10).toFixed(1) } : null;
+  }
+  async function aniHit(c, title) {
+    const query = 'query($search:String,$type:MediaType){Page(perPage:10){media(search:$search,type:$type){format title{romaji english native} synonyms averageScore description(asHtml:true)}}}';
     const manga = c.type === 'manga', named = (m, is) => [...Object.values(m.title), ...m.synonyms].some(is);
     for (const search of new Set([c.title, c.alt].filter(Boolean))) { // its search can miss a title it knows by the other name ("Ao Ashi Season 2", "Aoashi Season 2")
       const j = JSON.parse(await api.fetch('https://graphql.anilist.co', { query, variables: JSON.stringify({ search, type: manga ? 'MANGA' : 'ANIME' }) }));
@@ -97,10 +101,27 @@ const Ratings = (() => {
       const hits = [c.alt && by(c.alt), by(c.title), media.filter(m => named(m, n => norm(n) === title))].find(l => l?.length) || [];
       const main = hits.filter(m => m.format === (manga ? 'MANGA' : 'TV')); // a special can go by its show's name
       const hit = hits.length === 1 ? hits[0] : main.length === 1 ? main[0] : null;
-      if (hit) return hit.averageScore > 0 ? { source: 'AniList', value: (hit.averageScore / 10).toFixed(1) } : null;
+      if (hit) return hit;
     }
     return null;
   }
+  // ---------- the description in English, for the English interface: the sites write theirs in Arabic only ----------
+  // a film or series: IMDb's outline, its title picked by name, kind and year as for its score. an anime or manga: AniList's, as
+  // plain text without its credit line ("(Source: Crunchyroll)"). '' when neither knows it: the Arabic one stays
+  const about = c => scraper.remember('about:' + JSON.stringify([c.type, c.title, c.alt, c.year, c.path]), async () => {
+    if (c.type !== 'cinema') {
+      const html = (await aniHit(c, norm(c.title)))?.description || '';
+      return new DOMParser().parseFromString(html.replace(/<br\s*\/?>/gi, ' '), 'text/html').body.textContent.replace(/\(Source:[^)]*\)|\[Written by[^\]]*\]/gi, '').replace(/\s+/g, ' ').trim();
+    }
+    const q = filmName(c.title);
+    if (!q) return '';
+    const query = 'query{mainSearch(first:6,options:{searchTerm:' + JSON.stringify(q) + ',type:TITLE}){edges{node{entity{... on Title{titleType{id} titleText{text} originalTitleText{text} releaseYear{year} plot{plotText{plainText}}}}}}}}';
+    const j = JSON.parse(await api.fetch('https://caching.graphql.imdb.com/', { query }, false, true));
+    const rows = (j.data?.mainSearch?.edges || []).map(e => e.node?.entity).filter(Boolean).map(h => ({ names: [h.titleText?.text, h.originalTitleText?.text], year: h.releaseYear?.year, series: /^tv(Series|MiniSeries)$/.test(h.titleType?.id), value: h.plot?.plotText?.plainText }));
+    return filmPick(rows, c)?.value || '';
+  });
+  const arabic = s => /\p{Script=Arabic}/u.test(s);
+  const english = (c, el) => lang === 'en' && el && arabic(el.textContent) && about(c).then(s => { if (s && el.isConnected && lang === 'en') { el.textContent = s; el.dir = 'ltr'; } }, () => {});
   // the sites' own logos, the same files the app shows (android's drawable-nodpi/logo_*.png)
   const LOGO = { IMDb: 'imdb', 'Rotten Tomatoes': 'rt', Metacritic: 'mc', MyAnimeList: 'mal', AniList: 'anilist' };
   // one badge per source, its full name on hover: a percent for Rotten Tomatoes, Metacritic's score out of 100, the rest out of 10
@@ -288,6 +309,7 @@ const Ratings = (() => {
     if (!isIntersecting) return;
     observer.unobserve(target);
     const c = JSON.parse(target.dataset.rating), key = JSON.stringify(c);
+    english(c, target.closest('.det')?.querySelector('.desc')); // the page's own description, beside this score: not behind the scores' queue
     if (!cache.has(key)) cache.set(key, scraper.remember('ratings3:' + key, () => enqueue(c))); // new lookup rules: discard the old cached misses and IMDb-only film answers
     const r = await cache.get(key);
     if (r?.length && target.isConnected) { target.innerHTML = r.map(x => badge(x.source, x.value)).join(''); target.title = r.map(x => x.source).join(' · '); }
@@ -330,5 +352,6 @@ const Ratings = (() => {
     slot: c => `<span class="source-rating" data-rating="${esc(JSON.stringify({title:c.title, alt:c.alt || '', type:c.type, path:c.path || '', year:c.year || '', imdb:c.imdb || ''}))}">${c.imdb ? badge('IMDb', c.imdb) : ''}</span>`,
     graph,
     art,
+    english,
   };
 })();

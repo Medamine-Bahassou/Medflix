@@ -1467,6 +1467,7 @@ function heroPage(hero, rows, refresh) {
     $('.hero .info').innerHTML = `<h2>${esc(h.title)}</h2><p dir="auto">${esc(h.desc)}</p>
       <div class="actions">${h.play ? `<a class="btn play" href="${esc(h.play)}">${ICON.play} ${t('play')}</a>` : ''}
       <a class="btn ghost" href="${esc(h.info)}">${ICON.info} ${t('moreInfo')}</a><button class="btn ghost hero-trailer" hidden>${ICON.play} ${t('trailer')}</button></div>`;
+    if (/^#\/(title|cinema)\//.test(h.info)) Ratings.english({ title: h.title, year: h.year, type: h.info.startsWith('#/cinema/') ? 'cinema' : 'anime', path: decodeURIComponent(h.info.slice(1)) }, $('.hero .info p')); // as on its page
     lookup.then(id => {
       if (!id || !live() || version !== slideVersion) return;
       const button = root.querySelector('.hero-trailer');
@@ -1486,9 +1487,13 @@ function heroPage(hero, rows, refresh) {
       if (!live() || !tv || e.origin !== 'https://www.youtube.com' || e.source !== tv.firstChild.contentWindow) return;
       let d; try { d = JSON.parse(e.data); } catch { return; }
       if (d.event === 'onReady') { cmd('mute'); cmd('playVideo'); }
+      tv.dur = d.info?.duration || tv.dur;
+      // the channel's end screen (its logo, other videos, playlists) covers the last 5-20 s whatever the embed asks, and only videos
+      // over 25 s have one: the next slide comes before it
+      if (tv.dur > 25 && d.info?.currentTime > tv.dur - 20) { stopTrailer(); show(cur + 1); restart(); return; }
       const s = d.event === 'onStateChange' ? d.info : d.info?.playerState;
       if (s === 1) { trailerWait = 0; clearTimeout(trailerT); tv.classList.add('on'); $('.hero').classList.add('trailing'); $('.hero-mute').hidden = false; sound(); }
-      else if (s === 2 && !document.hidden) cmd('playVideo'); // paused by the browser (autoplay rules): it's a background, never left stopped on its pause mark
+      else if (s === 2) { tv.classList.remove('on'); if (!document.hidden) cmd('playVideo'); } // paused by the browser (autoplay rules): its pause screen (title, more videos) never shows, the picture does till it plays again
       else if (s === 0 || d.event === 'onError') { stopTrailer(); if (s === 0) { show(cur + 1); restart(); } }
     });
     // swipe to the next / previous slide (the way pages turn: right to left is next, the other way in Arabic)
