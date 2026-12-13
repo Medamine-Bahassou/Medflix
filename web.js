@@ -469,6 +469,7 @@ if (!window.api) (() => {
     // our own player's frame before its video is there: waiting, not working (a stream that never loads went unnoticed, and was never moved on from)
     playerHealth: async () => { const v = frameVideo(), p = frame()?.dataset.probe; return !v ? (p === 'dead' ? 'dead' : p === '' || frame()?.hasAttribute('srcdoc') ? 'waiting' : 'works') : v.dataset.dead || v.error && !v.dataset.stream ? 'dead' : v.readyState >= 2 ? 'works' : 'waiting'; },
     playerTime: () => frameVideo()?.currentTime,
+    playerVideo: frameVideo, // the watch party's: our own player only, in its same-site frame
     playerSeek: at => { const v = frameVideo(); if (v) v.currentTime = at; },
     playerIntro(span, label) { intro = span && { from: span[0], to: span[1], label }; const v = frameVideo(); if (v) dressIntro(frame(), v); }, // null: a new episode, none known yet
     // a TV (Chromecast, Android TV). A host's player is another site's page, out of reach, so the TV is handed a file of this episode and

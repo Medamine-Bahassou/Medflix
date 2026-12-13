@@ -9,7 +9,7 @@ const STR = {
   ar: {
     home: 'الرئيسية', anime: 'أنمي', remove: 'إزالة', series: 'المسلسلات', movies: 'أفلام الأنمي', cinema: 'أفلام ومسلسلات', dubbed: 'مدبلج', schedule: 'مواعيد الأنمي', myList: 'قائمتي', searchPh: 'ابحث عن أنمي أو فيلم…', listSearchPh: 'ابحث في قائمتي…', cancel: 'إلغاء', clear: 'مسح',
     settings: 'الإعدادات', more: 'المزيد', storage: 'مجلد التطبيق', storageHint: 'احفظ التنزيلات والإعدادات وقائمتك وسجل المشاهدة في مجلد MEDFLIX على الهاتف، لتبقى حتى بعد حذف التطبيق وإعادة تثبيته.', storageAllow: 'السماح بالوصول', storageOn: 'مفعّل', storageOff: 'يحتاج إذن الوصول إلى كل الملفات', storageReady: 'تم حفظ بياناتك في مجلد MEDFLIX', storageAsk: 'اسمح للتطبيق بالوصول إلى الملفات ليحفظ قائمتك وسجل المشاهدة والإعدادات والتنزيلات في مجلد MEDFLIX على الهاتف. هكذا تبقى بعد حذف التطبيق، وتعود تلقائيًا عند إعادة تثبيته والسماح مرة أخرى.', later: 'لاحقًا', close: 'إغلاق', reverse: 'عكس الترتيب', dockTitle: 'أزرار الشريط السفلي', dockHint: 'اختر حتى 5 أزرار تظهر في الشريط السفلي على الهاتف، والباقي تجده في القائمة الجانبية ☰.',
-    dataTitle: 'بياناتك', dataHint: 'قائمتك وسجل المشاهدة وإعداداتك محفوظة في هذا المتصفح فقط. احفظ نسخة منها لتنقلها إلى جهاز آخر أو تستعيدها لاحقًا.', backup: 'حفظ نسخة من بياناتي', restore: 'استعادة نسخة محفوظة', restored: 'تمت استعادة بياناتك', restoreBad: 'هذا الملف ليس نسخة من بياناتك', syncBtn: 'مزامنة مع جهاز آخر', syncHint: 'افتح هذه الصفحة على الجهاز الآخر، واعرض رمزًا على أحدهما واكتبه في الآخر. تنتقل قائمتك وسجلك بين الجهازين مباشرة وتُدمج، وتبقى الإعدادات لكل جهاز.', syncShow: 'عرض رمز', syncCode: 'اكتب الرمز', syncGo: 'اتصال', syncWait: 'امسح هذا الرمز بكاميرا الجهاز الآخر أو اكتبه فيه، وأبقِ هذه الصفحة مفتوحة…', syncScan: 'مسح QR', tourHow: 'كيف تعمل؟', tourTitle: 'كيف تعمل المزامنة', tourSub: 'قائمتك وسجلك على كل أجهزتك، بلا حساب', tour1: 'اضغط زر المزامنة في الأعلى', tour2: 'على الجهاز الأول، اعرض رمزًا', tour3: 'على الجهاز الثاني، امسح الرمز أو اكتبه', tour4: 'يتصل الجهازان مباشرة، مشفَّرَين بالرمز', tour5: 'تُدمج قائمتك وسجلك على الجهازين', tourEnd: 'جاهز؟ جرّبها على أجهزتك', tourTry: 'جرّبها الآن', tourDone: 'فهمت', syncHttps: 'المزامنة تحتاج اتصالًا آمنًا (https)', syncCamFail: 'تعذّر فتح الكاميرا', syncLinking: 'جارٍ الاتصال…', syncDone: 'تمت مزامنة بياناتك', syncFail: 'تعذّر الاتصال بالجهاز الآخر', syncNoPeer: 'لم يُعثر على جهاز بهذا الرمز',clearCache: 'مسح الصور والصفحات المحفوظة', getApp: 'تطبيق أندرويد', getAppHint: 'التنزيلات، والعرض على التلفاز، وكل مصادر الأنمي.', getAppBtn: 'تحميل التطبيق', interfaceLang: 'لغة الواجهة', runtime: (h, m) => [h && `\u2066${h}\u2069 س`, m && `\u2066${m}\u2069 د`].filter(Boolean).join(' '),
+    dataTitle: 'بياناتك', dataHint: 'قائمتك وسجل المشاهدة وإعداداتك محفوظة في هذا المتصفح فقط. احفظ نسخة منها لتنقلها إلى جهاز آخر أو تستعيدها لاحقًا.', backup: 'حفظ نسخة من بياناتي', restore: 'استعادة نسخة محفوظة', restored: 'تمت استعادة بياناتك', restoreBad: 'هذا الملف ليس نسخة من بياناتك', syncBtn: 'مزامنة مع جهاز آخر', syncHint: 'افتح هذه الصفحة على الجهاز الآخر، واعرض رمزًا على أحدهما واكتبه في الآخر. تنتقل قائمتك وسجلك بين الجهازين مباشرة وتُدمج، وتبقى الإعدادات لكل جهاز.', syncShow: 'عرض رمز', syncCode: 'اكتب الرمز', syncGo: 'اتصال', syncWait: 'امسح هذا الرمز بكاميرا الجهاز الآخر أو اكتبه فيه، وأبقِ هذه الصفحة مفتوحة…', syncScan: 'مسح QR', tourHow: 'كيف تعمل؟', tourTitle: 'كيف تعمل المزامنة', tourSub: 'قائمتك وسجلك على كل أجهزتك، بلا حساب', tour1: 'اضغط زر المزامنة في الأعلى', tour2: 'على الجهاز الأول، اعرض رمزًا', tour3: 'على الجهاز الثاني، امسح الرمز أو اكتبه', tour4: 'يتصل الجهازان مباشرة، مشفَّرَين بالرمز', tour5: 'تُدمج قائمتك وسجلك على الجهازين', tourEnd: 'جاهز؟ جرّبها على أجهزتك', tourTry: 'جرّبها الآن', tourDone: 'فهمت', syncHttps: 'المزامنة تحتاج اتصالًا آمنًا (https)', syncCamFail: 'تعذّر فتح الكاميرا', syncLinking: 'جارٍ الاتصال…', syncDone: 'تمت مزامنة بياناتك', syncFail: 'تعذّر الاتصال بالجهاز الآخر', syncNoPeer: 'لم يُعثر على جهاز بهذا الرمز', party: 'مشاهدة جماعية', partyHint: 'شاهدوا الحلقة معًا، كلٌّ على جهازه: التشغيل والإيقاف والتقديم تصل إلى الجميع. ابدأ جلسة، أو اكتب رمز صديقك.', partyStart: 'بدء جلسة', partyGo: 'انضمام', partyWait: 'ليمسح أصدقاؤك هذا الرمز أو يكتبوه. تبقى الجلسة ما دامت هذه الصفحة مفتوحة.', partyLeave: 'مغادرة الجلسة', partyLeft: 'غادرت الجلسة', partyJoined: 'انضمّ صديق إلى الجلسة', partyIn: 'انضممت إلى الجلسة', partyGone: 'انتهت الجلسة', partyBuiltIn: 'المشاهدة الجماعية تعمل مع السيرفرات المدمجة: اختر واحدًا منها',clearCache: 'مسح الصور والصفحات المحفوظة', getApp: 'تطبيق أندرويد', getAppHint: 'التنزيلات، والعرض على التلفاز، وكل مصادر الأنمي.', getAppBtn: 'تحميل التطبيق', interfaceLang: 'لغة الواجهة', runtime: (h, m) => [h && `\u2066${h}\u2069 س`, m && `\u2066${m}\u2069 د`].filter(Boolean).join(' '),
     inDock: 'في الشريط', available: 'أزرار أخرى', dockFull: 'الشريط ممتلئ: أزل زرًا أولًا', dockMin: 'يجب أن يبقى زر واحد على الأقل', language: 'اللغة',
     moveUp: 'تحريك للأعلى', moveDown: 'تحريك للأسفل', removeDock: 'إزالة من الشريط', addDock: 'إضافة إلى الشريط',
     rfChip: 'التقييم', rfTitle: 'التصفية حسب التقييم', rfHint: 'فعّل التقييمات التي تهمك وحدد أقل درجة تقبلها. تبقى اختياراتك محفوظة.', rfFilms: 'الأفلام والمسلسلات', rfAnime: 'الأنمي والمانجا', rfMatch: 'يجب أن يحقق العمل', rfAll: 'كلها', rfAny: 'أيًا منها', rfKeep: 'إبقاء الأعمال بلا تقييم', rfKeepHint: 'تبقى في النتائج رغم عدم العثور على درجتها', rfBest: 'الأقرب للبحث', rfShow: 'عرض ⁦%d⁩ من النتائج', rfDone: 'تم', rfChecking: 'جارٍ فحص التقييمات… ⁦%d/%d⁩', rfHidden: 'أخفت التصفية ⁦%d⁩ من النتائج', rfNone: 'لا توجد نتائج بهذا التقييم', rfNoneHint: 'خفّض الدرجة الدنيا أو أوقف أحد التقييمات', rfStart: 'اكتب اسم عمل، أو فعّل تصفية التقييم لتجد الأعمال دون كتابة', rfWalking: 'جارٍ البحث في الأعمال…', rfWent: 'تم فحص ⁦%d⁩ عملًا', rfMore: 'البحث عن المزيد', rfPick: 'مصدر التقييم', rfNoScore: 'بلا تقييم', rfEverywhere: 'البحث في كل الأعمال', rfNotHere: 'لا يوجد تطابق في نتائج التصفية',
@@ -55,7 +55,7 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
   en: {
     home: 'Home', anime: 'Anime', remove: 'Remove', series: 'Series', movies: 'Anime Movies', cinema: 'Movies & TV', dubbed: 'Dubbed', schedule: 'Anime Schedule', myList: 'My List', searchPh: 'Titles, series, movies…', listSearchPh: 'Search my list…', cancel: 'Cancel', clear: 'Clear',
     settings: 'Settings', more: 'More', storage: 'App folder', storageHint: 'Keep downloads, settings, your list and watch history in a MEDFLIX folder on the phone, so they survive uninstalling and reinstalling the app.', storageAllow: 'Allow access', storageOn: 'Active', storageOff: 'Needs all-files access', storageReady: 'Your data is now saved in the MEDFLIX folder', storageAsk: 'Allow file access so your list, watch history, settings and downloads are kept in a MEDFLIX folder on the phone. They then survive uninstalling the app, and come back when you reinstall and allow access again.', later: 'Later', close: 'Close', reverse: 'Reverse order', dockTitle: 'Bottom bar buttons', dockHint: "Pick up to 5 buttons for the phone's bottom bar; everything else is in the side menu ☰.",
-    dataTitle: 'Your data', dataHint: 'Your list, watch history and settings are kept in this browser only. Save a copy to move them to another device or bring them back later.', backup: 'Save a copy of my data', restore: 'Restore a saved copy', restored: 'Your data was restored', restoreBad: 'This file isn’t a copy of your data', syncBtn: 'Sync with another device', syncHint: 'Open this page on the other device, show a code on one and type it on the other. Your list and history go straight between the two and are merged; settings stay per device.', syncShow: 'Show a code', syncCode: 'Enter the code', syncGo: 'Connect', syncWait: 'Scan this with the other device’s camera or type the code there, and keep this page open…', syncScan: 'Scan QR', tourHow: 'How it works', tourTitle: 'How sync works', tourSub: 'Your list and history on all your devices, no account', tour1: 'Tap the sync button at the top', tour2: 'On the first device, show a code', tour3: 'On the second, scan the QR or type the code', tour4: 'They connect directly, encrypted with the code', tour5: 'Your list and history merge on both', tourEnd: 'Ready? Try it on your devices', tourTry: 'Try it now', tourDone: 'Got it', syncHttps: 'Sync needs a secure (https) connection', syncCamFail: 'Couldn’t open the camera', syncLinking: 'Connecting…', syncDone: 'Your data is synced', syncFail: 'Couldn’t reach the other device', syncNoPeer: 'No device found with this code',clearCache: 'Clear cached images & pages', getApp: 'Android app', getAppHint: 'Downloads, casting to TV, and every anime source.', getAppBtn: 'Get the app', interfaceLang: 'Interface language', runtime: (h, m) => [h && `${h}h`, m && `${m}m`].filter(Boolean).join(' '),
+    dataTitle: 'Your data', dataHint: 'Your list, watch history and settings are kept in this browser only. Save a copy to move them to another device or bring them back later.', backup: 'Save a copy of my data', restore: 'Restore a saved copy', restored: 'Your data was restored', restoreBad: 'This file isn’t a copy of your data', syncBtn: 'Sync with another device', syncHint: 'Open this page on the other device, show a code on one and type it on the other. Your list and history go straight between the two and are merged; settings stay per device.', syncShow: 'Show a code', syncCode: 'Enter the code', syncGo: 'Connect', syncWait: 'Scan this with the other device’s camera or type the code there, and keep this page open…', syncScan: 'Scan QR', tourHow: 'How it works', tourTitle: 'How sync works', tourSub: 'Your list and history on all your devices, no account', tour1: 'Tap the sync button at the top', tour2: 'On the first device, show a code', tour3: 'On the second, scan the QR or type the code', tour4: 'They connect directly, encrypted with the code', tour5: 'Your list and history merge on both', tourEnd: 'Ready? Try it on your devices', tourTry: 'Try it now', tourDone: 'Got it', syncHttps: 'Sync needs a secure (https) connection', syncCamFail: 'Couldn’t open the camera', syncLinking: 'Connecting…', syncDone: 'Your data is synced', syncFail: 'Couldn’t reach the other device', syncNoPeer: 'No device found with this code', party: 'Watch party', partyHint: 'Watch the episode together, each on your own device: play, pause and seeking reach everyone. Start a party, or enter a friend’s code.', partyStart: 'Start a party', partyGo: 'Join', partyWait: 'Friends scan or type this code. The party lasts while this page stays open.', partyLeave: 'Leave the party', partyLeft: 'You left the party', partyJoined: 'A friend joined the party', partyIn: 'You’re in the party', partyGone: 'The party ended', partyBuiltIn: 'Watch parties work with built-in servers: pick one of those',clearCache: 'Clear cached images & pages', getApp: 'Android app', getAppHint: 'Downloads, casting to TV, and every anime source.', getAppBtn: 'Get the app', interfaceLang: 'Interface language', runtime: (h, m) => [h && `${h}h`, m && `${m}m`].filter(Boolean).join(' '),
     inDock: 'In the bar', available: 'Other buttons', dockFull: 'The bar is full: remove one first', dockMin: 'Keep at least one button', language: 'Language',
     moveUp: 'Move up', moveDown: 'Move down', removeDock: 'Remove from bar', addDock: 'Add to bar',
     rfChip: 'Rating', rfTitle: 'Filter by rating', rfHint: 'Turn on the scores you care about and set the lowest you\'ll accept. Your choices are kept.', rfFilms: 'Films & series', rfAnime: 'Anime & manga', rfMatch: 'A title must pass', rfAll: 'All of them', rfAny: 'Any of them', rfKeep: 'Keep titles with no score', rfKeepHint: 'They stay in the results when no score is found', rfBest: 'Best match', rfShow: 'Show ⁦%d⁩ results', rfDone: 'Done', rfChecking: 'Checking scores… ⁦%d/%d⁩', rfHidden: '%d hidden by your filter', rfNone: 'No results at this rating', rfNoneHint: 'Lower the minimum or turn a score off', rfStart: 'Type a title, or turn on a rating filter to find titles without typing', rfWalking: 'Looking through titles…', rfWent: 'Checked ⁦%d⁩ titles', rfMore: 'Find more', rfPick: 'Rating from', rfNoScore: 'No score', rfEverywhere: 'Search all titles', rfNotHere: 'Nothing in these filtered results matches',
@@ -566,65 +566,79 @@ function webData() {
 const SYNC_TRACKERS = ['wss://tracker.openwebtorrent.com', 'wss://tracker.webtorrent.dev', 'wss://tracker.files.fm:7073/announce'];
 const SYNC_KEYS = BACKUP.filter(k => k !== 'prefs'); // settings stay per device (language, dock, interests)
 const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-function syncRun(code, host, alive) {
-  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); // stun only: no relay, so a few carrier networks can't connect
+const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }; // stun only: no relay, so a few carrier networks can't connect
+// a room on the trackers named by the code (tag: which feature's). the joiner's offer is passed to the host, which answers it with
+// a connection of its own: one for a sync, one per guest for a party (many). onLink gets each data channel once it's open
+function meet(tag, code, host, alive, many, onLink) {
   const me = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('');
-  const socks = [], timers = [];
-  let fail; const failed = new Promise((_, b) => fail = b); failed.catch(() => {});
-  const stop = why => { timers.forEach(clearInterval); socks.forEach(ws => ws.close()); pc.close(); fail(new Error(why)); }; // after a success the rejection goes nowhere
-  const done = (async () => {
+  const socks = [], timers = [], pcs = new Set(), answered = new Set();
+  let fail, linked = 0; const failed = new Promise((_, b) => fail = b); failed.catch(() => {});
+  const stop = why => { timers.forEach(clearInterval); socks.forEach(ws => ws.close()); pcs.forEach(pc => pc.close()); fail(new Error(why)); }; // after a success the rejection goes nowhere
+  (async () => {
     const enc = new TextEncoder(), hex = a => Array.from(new Uint8Array(a), b => b.toString(16).padStart(2, '0')).join('');
-    const room = hex(await crypto.subtle.digest('SHA-256', enc.encode('medflix-room/' + code))).slice(0, 20); // trackers want 20 chars
-    const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('medflix-key/' + code)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    const room = hex(await crypto.subtle.digest('SHA-256', enc.encode(`medflix-${tag}room/` + code))).slice(0, 20); // trackers want 20 chars
+    const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode(`medflix-${tag}key/` + code)), 'AES-GCM', false, ['encrypt', 'decrypt']);
     const seal = async s => { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64([...iv, ...new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(s)))]); };
     const open = async s => { const u = unb64(s); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12))); }; // throws on a wrong code: that peer is ignored
-    const gathered = () => new Promise(r => { pc.onicegatheringstatechange = () => pc.iceGatheringState === 'complete' && r(); setTimeout(r, 4000); }); // the whole sdp in one message: trackers don't trickle
+    const gathered = pc => new Promise(r => { pc.onicegatheringstatechange = () => pc.iceGatheringState === 'complete' && r(); setTimeout(r, 4000); }); // the whole sdp in one message: trackers don't trickle
     const send = (ws, m) => ws.readyState === 1 && ws.send(JSON.stringify({ action: 'announce', info_hash: room, peer_id: me, ...m }));
-    let offer, paired = false;
-    if (!host) { pc.channel = pc.createDataChannel('sync'); await pc.setLocalDescription(); await gathered(); offer = { offer_id: me, offer: { type: 'offer', sdp: await seal(pc.localDescription.sdp) } }; }
+    const peer = () => {
+      const pc = new RTCPeerConnection(ICE); pcs.add(pc);
+      pc.onconnectionstatechange = () => { // both found, but no direct path between them: a party's host just loses that guest
+        if (pc.connectionState !== 'failed') return;
+        pc.close(); pcs.delete(pc); if (!host || !many) stop('no link');
+      };
+      return pc;
+    };
+    const link = ch => { // once: chrome hands the answering side its channel already open, then fires open on it anyway
+      let on = false;
+      const go = () => { if (on) return; on = true; linked++; if (!host || !many) socks.forEach(ws => ws.close()); onLink(ch); }; // a party's host stays in the room for later guests
+      ch.onopen = go; if (ch.readyState === 'open') go();
+    };
+    let offer, mine;
+    if (!host) { mine = peer(); link(mine.createDataChannel('medflix')); await mine.setLocalDescription(); await gathered(mine); offer = { offer_id: me, offer: { type: 'offer', sdp: await seal(mine.localDescription.sdp) } }; }
     const announce = ws => send(ws, { event: 'started', uploaded: 0, downloaded: 0, numwant: host ? 0 : 1, offers: host ? [] : [offer] }); // the host only waits in the room; the joiner's offer is passed to it
-    const channel = new Promise(r => { if (host) pc.ondatachannel = e => r(e.channel); else r(pc.channel); });
     for (const url of SYNC_TRACKERS) {
       const ws = new WebSocket(url);
       socks.push(ws);
       ws.onopen = () => announce(ws);
       ws.onmessage = async m => {
         let d; try { d = JSON.parse(m.data); } catch { return; }
-        const sdp = await open((host ? d.offer : d.answer)?.sdp ?? '').catch(() => null); // the same offer comes through each tracker: one answer
-        if (!sdp || paired) return;
-        paired = true;
-        await pc.setRemoteDescription({ type: host ? 'offer' : 'answer', sdp });
-        if (host) { await pc.setLocalDescription(); await gathered(); send(ws, { to_peer_id: d.peer_id, offer_id: d.offer_id, answer: { type: 'answer', sdp: await seal(pc.localDescription.sdp) } }); }
+        const sdp = await open((host ? d.offer : d.answer)?.sdp ?? '').catch(() => null);
+        const id = host ? d.offer_id : 'answer';
+        if (!sdp || answered.has(id) || answered.size && !(host && many)) return; // the same offer comes through each tracker: one answer
+        answered.add(id);
+        if (!host) return mine.setRemoteDescription({ type: 'answer', sdp });
+        const pc = peer(); pc.ondatachannel = e => link(e.channel);
+        await pc.setRemoteDescription({ type: 'offer', sdp }); await pc.setLocalDescription(); await gathered(pc);
+        send(ws, { to_peer_id: d.peer_id, offer_id: d.offer_id, answer: { type: 'answer', sdp: await seal(pc.localDescription.sdp) } });
       };
     }
     const started = Date.now();
-    timers.push(setInterval(() => { // trackers drop quiet peers; a closed sheet or a code nobody typed ends it
-      if (!alive() || Date.now() - started > (host ? 300e3 : 30e3)) stop(paired ? 'no link' : 'no peer');
-      else if (!paired) socks.forEach(announce);
+    timers.push(setInterval(() => { // trackers drop quiet peers; a closed sheet or a code nobody typed ends it. a party's host waits as long as it lasts
+      if (!alive() || Date.now() - started > (host ? 300e3 : 30e3) && !(many && (host || linked))) stop(answered.size ? 'no link' : 'no peer');
+      else if (!answered.size || host && many) socks.forEach(announce);
     }, 10e3));
-    pc.onconnectionstatechange = () => pc.connectionState === 'failed' && stop('no link'); // both found, but no direct path between them
-    const ch = await Promise.race([channel, failed]);
-    return Promise.race([failed, new Promise((ok, bad) => {
-      let buf = '', theirs, acked = false, sent = false; // each side sends its data then '', and '!' once it has the other's: closing before that could cut a send short
-      const end = () => theirs && acked && (ok(theirs), setTimeout(stop, 500, 'done'));
-      const push = () => { // once: chrome hands the answering side its channel already open, then fires open on it anyway
-        if (sent) return; sent = true;
-        socks.forEach(ws => ws.close());
-        const s = JSON.stringify(Object.fromEntries(SYNC_KEYS.map(k => [k, store[k] || {}])));
-        for (let i = 0; i < s.length; i += 16e3) ch.send(s.slice(i, i + 16e3)); ch.send(''); // under the 64 KB message cap every browser takes
-      };
-      ch.onopen = push;
-      ch.onmessage = e => {
-        if (e.data === '!') acked = true;
-        else if (e.data) buf += e.data;
-        else if (!theirs) { try { theirs = JSON.parse(buf); } catch { return bad(new Error('no link')); } ch.send('!'); } // a throw here would hang it until the timeout
-        end();
-      };
-      ch.onclose = () => bad(new Error('no link'));
-      if (ch.readyState === 'open') push();
-    })]);
-  })();
-  done.catch(e => stop(e.message));
+  })().catch(e => stop(e.message));
+  return { stop, failed };
+}
+function syncRun(code, host, alive) {
+  let got; const linked = new Promise(r => got = r);
+  const room = meet('', code, host, alive, false, got);
+  const done = Promise.race([room.failed, linked.then(ch => new Promise((ok, bad) => {
+    let buf = '', theirs, acked = false; // each side sends its data then '', and '!' once it has the other's: closing before that could cut a send short
+    const end = () => theirs && acked && (ok(theirs), setTimeout(room.stop, 500, 'done'));
+    ch.onmessage = e => {
+      if (e.data === '!') acked = true;
+      else if (e.data) buf += e.data;
+      else if (!theirs) { try { theirs = JSON.parse(buf); } catch { return bad(new Error('no link')); } ch.send('!'); } // a throw here would hang it until the timeout
+      end();
+    };
+    ch.onclose = () => bad(new Error('no link'));
+    const s = JSON.stringify(Object.fromEntries(SYNC_KEYS.map(k => [k, store[k] || {}])));
+    for (let i = 0; i < s.length; i += 16e3) ch.send(s.slice(i, i + 16e3)); ch.send(''); // under the 64 KB message cap every browser takes
+  }))]);
+  done.catch(e => room.stop(e.message));
   return done;
 }
 // both sides end with the union: a missing entry is added, the newer one (its `at`) wins, read beats opened (seen 1 → 2), marks join.
@@ -659,16 +673,16 @@ async function qrReader() {
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
   return v => { if (!v.videoWidth) return []; c.width = v.videoWidth; c.height = v.videoHeight; g.drawImage(v, 0, 0); return [jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height)?.data].filter(Boolean); };
 }
-function syncSheet(code) {
+function syncSheet(code, isParty) {
   if ($('.sheet-wrap')) return; // taps while it slides in: one sheet, one sync
   if (!isSecureContext) return toast(t('syncHttps'), true); // plain http (a lan address): no crypto.subtle, no camera
-  const w = document.createElement('div');
+  const w = document.createElement('div'), path = isParty ? 'party' : 'sync';
   w.className = 'sheet-wrap';
   const canScan = !!navigator.mediaDevices?.getUserMedia; // any camera (only on https); without one the camera app reads the qr's link instead
-  w.innerHTML = `<form class="sheet"><div class="sheet-head"><b>${t('syncBtn')}</b><button class="sheet-x" type="button" aria-label="${t('close')}">${ICON.x}</button></div>
-    <div class="sync-body"><p class="sheet-text">${t('syncHint')}</p><button type="button" class="sync-how" data-a="how">${ICON.play} ${t('tourHow')}</button>
+  w.innerHTML = `<form class="sheet"><div class="sheet-head"><b>${t(isParty ? 'party' : 'syncBtn')}</b><button class="sheet-x" type="button" aria-label="${t('close')}">${ICON.x}</button></div>
+    <div class="sync-body"><p class="sheet-text">${t(isParty ? 'partyHint' : 'syncHint')}</p>${isParty ? '' : `<button type="button" class="sync-how" data-a="how">${ICON.play} ${t('tourHow')}</button>`}
     <input class="fb-in sync-in" name="code" required minlength="6" maxlength="7" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('syncCode')}" aria-label="${t('syncCode')}"></div>
-    <div class="sheet-foot"><button class="btn ghost" type="button" data-a="show">${t('syncShow')}</button>${canScan ? `<button class="btn ghost" type="button" data-a="scan">${t('syncScan')}</button>` : ''}<button class="btn red" type="submit">${t('syncGo')}</button></div></form>`;
+    <div class="sheet-foot"><button class="btn ghost" type="button" data-a="show">${t(isParty ? 'partyStart' : 'syncShow')}</button>${canScan ? `<button class="btn ghost" type="button" data-a="scan">${t('syncScan')}</button>` : ''}<button class="btn red" type="submit">${t(isParty ? 'partyGo' : 'syncGo')}</button></div></form>`;
   document.body.append(w);
   requestAnimationFrame(() => w.classList.add('open'));
   const f = w.querySelector('form'), alive = () => w.isConnected;
@@ -684,33 +698,88 @@ function syncSheet(code) {
     if (!read) { scanning = false; toast(t('syncCamFail'), true); }
     while (scanning && alive()) {
       await new Promise(r => setTimeout(r, 300));
-      const hit = (await read(v)).map(s => /#\/sync\/([A-Z0-9]{6})$/.exec(s)?.[1]).find(Boolean); // only our links: any other qr is passed over
+      const hit = (await read(v)).map(s => new RegExp(`#/${path}/([A-Z0-9]{6})$`).exec(s)?.[1]).find(Boolean); // only our links: any other qr is passed over
       if (hit) { f.code.value = hit; f.requestSubmit(); scanning = false; }
     }
     cam.getTracks().forEach(k => k.stop()); v.remove();
   };
+  const showCode = code => { // a party's stays shown while it lasts, with a way out: the sheet can close, the party goes on
+    f.querySelector('.sheet-text').textContent = t(isParty ? 'partyWait' : 'syncWait');
+    f.querySelector('.sync-in').outerHTML = `<div class="sync-qr"></div><p class="sync-code" dir="ltr">${code.slice(0, 3)} ${code.slice(3)}</p>`;
+    f.querySelector('.sync-how')?.remove();
+    const foot = f.querySelector('.sheet-foot');
+    isParty ? foot.innerHTML = `<button class="btn ghost" type="button" data-a="leave">${t('partyLeave')}</button>` : foot.remove();
+    loadLib('qrcode', 'vendor/qrcode-1.4.4.js').then(() => { w.querySelector('.sync-qr').innerHTML = qrSvg(`${location.origin}${location.pathname}#/${path}/${code}`); }, () => {}); // no qr: the code still works typed
+  };
   w.onclick = e => {
     if (e.target === w || e.target.closest('.sheet-x')) return closeSheet();
     if (e.target.closest('[data-a="how"]')) { scanning = false; closeSheet(); return syncTour(); }
+    if (e.target.closest('[data-a="leave"]')) { closeSheet(); return partyEnd('partyLeft'); }
     if (e.target.closest('[data-a="scan"]') && !scanning) scan();
     if (e.target.closest('[data-a="show"]')) {
       scanning = false;
       const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', code = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => A[b % A.length]).join(''); // no 0/O, 1/I/L to misread
-      f.querySelector('.sheet-text').textContent = t('syncWait');
-      f.querySelector('.sync-in').outerHTML = `<div class="sync-qr"></div><p class="sync-code" dir="ltr">${code.slice(0, 3)} ${code.slice(3)}</p>`;
-      f.querySelector('.sheet-foot').remove(); f.querySelector('.sync-how').remove();
-      loadLib('qrcode', 'vendor/qrcode-1.4.4.js').then(() => { w.querySelector('.sync-qr').innerHTML = qrSvg(`${location.origin}${location.pathname}#/sync/${code}`); }, () => {}); // no qr: the code still works typed
-      finish(syncRun(code, true, alive));
+      showCode(code);
+      isParty ? partyStart(code, true) : finish(syncRun(code, true, alive));
     }
   };
   f.onsubmit = e => {
     e.preventDefault();
     const code = f.code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), go = f.querySelector('[type=submit]');
     if (code.length !== 6) return toast(t('syncNoPeer'), true);
+    if (isParty) { scanning = false; closeSheet(); toast(t('syncLinking')); return partyStart(code, false); }
     go.disabled = true; go.textContent = t('syncLinking');
     finish(syncRun(code, false, alive));
   };
-  if (code) { f.code.value = code; f.requestSubmit(); } // opened from a scanned link
+  if (isParty && party && !code) showCode(party.code); // in one already: its code, to bring more in
+  else if (code) { f.code.value = code; f.requestSubmit(); } // opened from a scanned link
+}
+// watch party: the host's room stays open and each guest links to it (meet); play, pause and seeks go to the host, which passes
+// them on to everyone, and it says where it is every 5 s (drift, a late guest). each one streams the episode from its own server.
+// only our own player's video can be followed: a host's player is another site's page
+let party = null; // { code, host, chans, room, timer, h: the host's episode last followed, last: the state last heard }
+function partyStart(code, host) {
+  partyEnd();
+  const p = party = { code, host, chans: new Set(), h: '', bound: new WeakSet() };
+  p.room = meet('party-', code, host, () => party === p, true, ch => {
+    p.chans.add(ch);
+    ch.onclose = () => { p.chans.delete(ch); if (!host) partyEnd('partyGone'); };
+    ch.onmessage = e => partyHear(e.data, ch);
+    toast(t(host ? 'partyJoined' : 'partyIn'));
+    if (host) partySay(); // the newcomer starts where the host is
+  });
+  p.room.failed.catch(e => party === p && partyEnd(/peer/.test(e.message) ? 'syncNoPeer' : 'partyGone'));
+  let n = 0;
+  p.timer = setInterval(() => {
+    const v = api.playerVideo?.();
+    if (v && !p.bound.has(v)) { p.bound.add(v); ['play', 'pause', 'seeked'].forEach(k => v.addEventListener(k, partyLocal)); } // a new server is a new video, in its own frame: events don't reach this page
+    if (host && ++n % 5 === 0) partySay();
+  }, 1e3);
+}
+function partyEnd(why) {
+  const p = party;
+  if (!p) return;
+  party = null; clearInterval(p.timer); p.room.stop('left');
+  if (why) toast(t(why), why !== 'partyLeft');
+}
+const partyState = () => { const v = api.playerVideo?.(); return v && { h: location.hash, t: v.currentTime, p: v.paused }; };
+const partySay = (s = partyState(), but) => s && party?.chans.forEach(c => c !== but && c.readyState === 'open' && c.send(JSON.stringify(s)));
+// where the last word puts this video now: anything else was done here, and is told
+const partyExpect = l => l.t + (l.p ? 0 : (performance.now() - l.at) / 1e3);
+const partyLocal = () => { const s = partyState(), l = party?.last; if (s && !(l && l.h === s.h && l.p === s.p && Math.abs(partyExpect(l) - s.t) < 2)) partySay(s); };
+function partyHear(data, from) {
+  const p = party; let s;
+  try { s = JSON.parse(data); } catch { return; }
+  if (!p || typeof s?.h !== 'string' || !s.h.startsWith('#/') || !Number.isFinite(s.t)) return; // a guest is anyone with the code: only a place in this site
+  if (p.host && s.h !== location.hash) return; // a guest elsewhere: the host leads the episodes
+  if (!p.host && s.h !== p.h) { p.h = s.h; if (s.h !== location.hash) return location.replace(s.h); } // the host moved on: followed once, so browsing meanwhile isn't pulled back
+  if (s.h !== location.hash) return;
+  p.last = { ...s, at: performance.now() };
+  if (p.host) partySay(s, from);
+  const v = api.playerVideo?.();
+  if (!v) return p.warned !== s.h && (p.warned = s.h, toast(t('partyBuiltIn'), true));
+  if (Math.abs(v.currentTime - partyExpect(p.last)) > 2) v.currentTime = partyExpect(p.last); // under 2 s: the trip and the buffering, not worth a jump
+  if (s.p !== v.paused) s.p ? v.pause() : v.play().catch(() => {});
 }
 
 // a short "screen recording" of a sync: a mock of the site (its real strings and icons), a cursor clicking, the camera
@@ -2727,6 +2796,7 @@ const playerMore = (eps, pic) => `<div class="pmore">
       ${eps.length > 1 ? `<button class="dd-item" id="pepsBtn">${ICON.index}<span class="host">${t('episodes')}</span></button>` : ''}
       <button class="dd-item" id="pdl" title="${t('download')}">${ICON.download}<span class="host">${t('downloadShort')}</span></button>
       ${api.cast ? `<button class="dd-item pcast">${ICON.cast}<span class="host">${t('cast')}</span></button>` : ''}
+      ${api.playerVideo ? `<button class="dd-item" id="pparty">${ICON.share}<span class="host">${t('party')}</span></button>` : ''}
       ${api.adBlockToggle ? `<button class="dd-item" id="padb" title="${t('adBlockHint')}" hidden>${ICON.eyeSlash}<span class="host"></span></button>` : ''}
       <button class="dd-item" id="ext" title="${t('openBrowserTip')}">${ICON.external}<span class="host">${t('openBrowser')}</span></button>
     </div></div>
@@ -2760,6 +2830,7 @@ document.addEventListener('click', e => {
   if (item) {
     $('#pmenuBtn').focus({ preventScroll: true }); // the item is about to hide: a remote's ring comes back here
     if (item.id === 'pdl') $('#dlm .dd-btn').click();
+    if (item.id === 'pparty') syncSheet(null, true);
     if (item.id === 'padb') { api.adBlockToggle(); toast(t(api.adBlocked() ? 'adBlockStarted' : 'adBlockStopped')); }
     if (item.id === 'pepsBtn') {
       openMenu($('#pep'));
@@ -2896,6 +2967,8 @@ async function route(soft) {
   if (soft && (/^#\/novels\/read\//.test(location.hash) || /^#\/(play|offline|manga\/read)\/|^#\/cinema\/([^/]+\/watch|episode\/)/.test(location.hash) || $('.sheet-wrap, .context-menu, .dd.open, body.searching, #ptr.busy'))) return;
   const sync = /^#\/sync\/([A-Z0-9]{6})$/.exec(location.hash); // a sync qr scanned by a camera app: home underneath, the sheet joining
   if (sync) { history.replaceState(null, '', '#/'); if (api.web) syncSheet(sync[1]); }
+  const partyLink = /^#\/party\/([A-Z0-9]{6})$/.exec(location.hash); // a party's qr: the host's episode comes with its first word
+  if (partyLink) { history.replaceState(null, '', '#/'); if (api.web) syncSheet(partyLink[1], true); }
   closeContextMenu();
   const version = ++routeVersion;
   if (soft && titleLive?.hash === location.hash && titleLive.root.isConnected) {
