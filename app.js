@@ -530,6 +530,7 @@ function closeSettings() {
 }
 addEventListener('hashchange', closeSettings);
 if (api.web) Object.assign($('.nav-sync'), { hidden: false, onclick: () => syncSheet() }); // the website only: the apps keep their data in the phone's folder or a file
+if (api.playerVideo) Object.assign($('.nav-party'), { hidden: false, onclick: () => syncSheet(null, true) }); // from any page: a friend joins with the host's code or qr, then follows it to the episode
 $('.nav-gear').addEventListener('click', e => { // the gear shows on wide screens only (style.css)
   if (location.hash === '#/settings') return; // already the page
   e.preventDefault();

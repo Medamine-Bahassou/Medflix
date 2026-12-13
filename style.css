@@ -41,7 +41,7 @@ input:focus-visible, select:focus-visible { outline: none; }
 }
 /* window drag area; leave room for the native window controls on the right */
 #nav, .player header, .rd-head { -webkit-app-region: drag; padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--gutter)); }
-#nav a, #nav .nav-item, #nav .nav-drop, #nav form, #nav .lang, #nav .nav-gear, #nav .nav-sync, .player header button, .player header a, .player header .dd, .rd-head button, .rd-head a, .rd-head select { -webkit-app-region: no-drag; }
+#nav a, #nav .nav-item, #nav .nav-drop, #nav form, #nav .lang, #nav .nav-gear, #nav .nav-sync, #nav .nav-party, .player header button, .player header a, .player header .dd, .rd-head button, .rd-head a, .rd-head select { -webkit-app-region: no-drag; }
 #nav.solid { background: #000; } /* no blur behind it on phones (it would trap fixed children) */
 @media (min-width: 761px) { #nav.solid { background: #000000d9; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); } }
 .logo { display: flex; direction: ltr; font-size: 26px; } /* the M and "edFlix" read as one word, left to right, in Arabic too */
@@ -818,10 +818,10 @@ html, body { overscroll-behavior-y: none; } /* no WebView stretch / glow (or bro
 
 /* ---------- dock, drawer, settings ---------- */
 .nav-menu { display: none; }
-.nav-gear, .nav-sync { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 4px; background: none; transition: background .2s; }
-.nav-gear:hover, .nav-gear.active, .nav-sync:hover { background: #ffffff24; }
-.nav-gear svg, .nav-sync svg { width: 20px; height: 20px; color: #fff; }
-.nav-sync[hidden] { display: none; }
+.nav-gear, .nav-sync, .nav-party { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 4px; background: none; transition: background .2s; }
+.nav-gear:hover, .nav-gear.active, .nav-sync:hover, .nav-party:hover { background: #ffffff24; }
+.nav-gear svg, .nav-sync svg, .nav-party svg { width: 20px; height: 20px; color: #fff; }
+.nav-sync[hidden], .nav-party[hidden] { display: none; }
 #drawer { overscroll-behavior: contain; position: fixed; z-index: 90; inset-block: 0; inset-inline-start: 0; width: min(304px, 84vw); display: flex; flex-direction: column; gap: 2px; overflow-y: auto;
   padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px); background: #0e0e10; border: 0;
   transform: translateX(-105%); transition: transform .3s var(--ease); }
@@ -952,7 +952,7 @@ a, img { -webkit-user-drag: none; -webkit-touch-callout: none; } /* a held link 
 .set-lang button { flex: 1; height: 44px; border-radius: 9px; font-size: 14px; }
 @media (max-width: 760px) {
   .nav-gear { display: none; }
-  .nav-sync { width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .1); border: 0; } /* beside the search button, as round */
+  .nav-sync, .nav-party { width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .1); border: 0; } /* beside the search button, as round */
   .nav-item:not(.dock) { display: none; } /* not chosen for the dock: only in the drawer */
   .nav-item.dock { flex: 1; order: var(--o); }
   .nav-menu { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline: -8px -4px; border-radius: 50%; background: none; color: #fff; }
