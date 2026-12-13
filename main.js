@@ -26,7 +26,7 @@ const MC = 'https://cima.my-cima.net'; // the movies section's backup servers (M
 const WC = 'https://wecima.diy';
 const RA = 'https://ristoanime.cc'; // anime backup servers
 const A4U = 'https://animee4up.com'; // anime backup servers
-const SUGGEST = ['https://graphql.anilist.co', 'https://api.tvmaze.com', 'https://api.jikan.moe', 'https://www.wikidata.org', 'https://kitsu.io', 'https://v3.sg.media-imdb.com', 'https://www.imdb.com', 'https://caching.graphql.imdb.com', 'https://api.aniskip.com', 'https://myanimelist.net', 'https://www.rottentomatoes.com', 'https://backend.metacritic.com', 'https://www.animefillerlist.com']; // the search's typo-tolerant title suggestions (app.js)
+const SUGGEST = ['https://graphql.anilist.co', 'https://api.tvmaze.com', 'https://api.jikan.moe', 'https://www.wikidata.org', 'https://kitsu.io', 'https://v3.sg.media-imdb.com', 'https://www.imdb.com', 'https://caching.graphql.imdb.com', 'https://api.aniskip.com', 'https://myanimelist.net', 'https://www.rottentomatoes.com', 'https://backend.metacritic.com', 'https://www.animefillerlist.com', 'https://api.mymemory.translated.net']; // the search's typo-tolerant title suggestions (app.js)
 const EGYDEAD = /^https:\/\/([a-z0-9-]+\.)*(egydead|myseed|arabseed)\.[a-z]+$/; // the movies section: the site hops between domains
 const HOPPERS = /^https:\/\/([a-z0-9-]+\.)*(egydead|myseed|arabseed|ristoanime|wecima|animerco|animee?4up)\.[a-z]+$/; // sites that hop TLDs or subdomains
 // plain Chrome of the version Electron really runs: Cloudflare's check fails a user agent that disagrees with the

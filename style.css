@@ -826,6 +826,9 @@ html, body { overscroll-behavior-y: none; } /* no WebView stretch / glow (or bro
 .nav-party.on, .nav-party.on:hover { background: var(--red); } /* in a party: it shows from every page */
 .nav-party[data-n]::after { content: attr(data-n); position: absolute; top: -3px; inset-inline-end: -3px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #fff; color: #000; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
 .party-n { margin: 0; color: var(--muted); text-align: center; font-size: 14px; }
+.party-cues { display: flex; gap: 8px; justify-content: center; }
+.party-cue { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; color: #fff; font-size: clamp(32px, 9vw, 96px); font-weight: 800; text-align: center; text-shadow: 0 2px 24px #000; animation: party-cue 1s var(--ease) infinite; } /* over another site's player too: its own controls stay tappable */
+@keyframes party-cue { from { transform: scale(1.15); opacity: .6; } to { transform: none; opacity: 1; } }
 #drawer { overscroll-behavior: contain; position: fixed; z-index: 90; inset-block: 0; inset-inline-start: 0; width: min(304px, 84vw); display: flex; flex-direction: column; gap: 2px; overflow-y: auto;
   padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px); background: #0e0e10; border: 0;
   transform: translateX(-105%); transition: transform .3s var(--ease); }

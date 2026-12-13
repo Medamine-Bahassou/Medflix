@@ -107,8 +107,8 @@ const Ratings = (() => {
   }
   // ---------- the description in English, for the English interface: the sites write theirs in Arabic only ----------
   // a film or series: IMDb's outline, its title picked by name, kind and year as for its score. an anime or manga: AniList's, as
-  // plain text without its credit line ("(Source: Crunchyroll)"). '' when neither knows it: the Arabic one stays
-  const about = c => scraper.remember('about:' + JSON.stringify([c.type, c.title, c.alt, c.year, c.path]), async () => {
+  // plain text without its credit line ("(Source: Crunchyroll)"). '' when neither knows it (a new or local film): translated then
+  const official = c => scraper.remember('about:' + JSON.stringify([c.type, c.title, c.alt, c.year, c.path]), async () => {
     if (c.type !== 'cinema') {
       const html = (await aniHit(c, norm(c.title)))?.description || '';
       return new DOMParser().parseFromString(html.replace(/<br\s*\/?>/gi, ' '), 'text/html').body.textContent.replace(/\(Source:[^)]*\)|\[Written by[^\]]*\]/gi, '').replace(/\s+/g, ' ').trim();
@@ -120,8 +120,29 @@ const Ratings = (() => {
     const rows = (j.data?.mainSearch?.edges || []).map(e => e.node?.entity).filter(Boolean).map(h => ({ names: [h.titleText?.text, h.originalTitleText?.text], year: h.releaseYear?.year, series: /^tv(Series|MiniSeries)$/.test(h.titleType?.id), value: h.plot?.plotText?.plainText }));
     return filmPick(rows, c)?.value || '';
   });
+  // the site's own words put into English: chrome's built-in translator when it has the model (on the device, free, no limit), else
+  // MyMemory (no key; 5000 characters a day an address, asked from each user's browser so the day is theirs: web.js), 500 at a time
+  const translate = text => scraper.remember('tr:en:' + text, async () => {
+    const cut = /(\.\.\.|…)$/.test(text), src = cut ? text.replace(/\s*\S*(\.\.\.|…)$/, '') : text; // a list's teaser ends mid-word: that word goes
+    try {
+      const T = self.Translator, langs = { sourceLanguage: 'ar', targetLanguage: 'en' };
+      if (await T?.availability(langs) === 'available') return (await (await T.create(langs)).translate(src)) + (cut ? '…' : ''); // a download needs a tap: not for this
+    } catch {}
+    const parts = [];
+    for (const s of src.match(/[^.!?؟]*[.!?؟]+\s*|[^.!?؟]+$/g) || []) if (parts.length && (parts.at(-1) + s).length <= 450) parts[parts.length - 1] += s; else parts.push(s.slice(0, 450));
+    let out = '';
+    for (const q of parts) {
+      const j = JSON.parse(await api.fetch('https://api.mymemory.translated.net/get?langpair=ar%7Cen&q=' + encodeURIComponent(q.trim()), null, false, true));
+      if (+j.responseStatus !== 200 || j.quotaFinished) throw new Error('translate ' + j.responseStatus); // the day's share spent: not a miss to keep, asked again later
+      out += new DOMParser().parseFromString(j.responseData.translatedText, 'text/html').body.textContent + ' '; // it can send &#39;
+    }
+    return out.trim() + (cut ? '…' : '');
+  });
   const arabic = s => /\p{Script=Arabic}/u.test(s);
-  const english = (c, el) => lang === 'en' && el && arabic(el.textContent) && about(c).then(s => { if (s && el.isConnected && lang === 'en') { el.textContent = s; el.dir = 'ltr'; } }, () => {});
+  const english = (c, el) => {
+    const text = lang === 'en' && el?.textContent.trim();
+    if (text && arabic(text)) official(c).catch(() => '').then(s => s || translate(text)).then(s => { if (s && !arabic(s) && el.isConnected && lang === 'en') { el.textContent = s; el.dir = 'ltr'; } }, () => {});
+  };
   // the sites' own logos, the same files the app shows (android's drawable-nodpi/logo_*.png)
   const LOGO = { IMDb: 'imdb', 'Rotten Tomatoes': 'rt', Metacritic: 'mc', MyAnimeList: 'mal', AniList: 'anilist' };
   // one badge per source, its full name on hover: a percent for Rotten Tomatoes, Metacritic's score out of 100, the rest out of 10

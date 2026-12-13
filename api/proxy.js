@@ -9,7 +9,7 @@ const { fetch: exitFetch, ProxyAgent } = require('undici');
 // same sites as main.js's fetch allowlist, plus the download hosts (MediaHosts) and egydead's MegaMax player pages (mirrors)
 const SITES = ['novltime.com', 'witanime.site', 'shahiid-anime.net', 'ww3.okanime.xyz', 'animee4up.com', 'appswat.com', 'animeschedule.net', 'cima.my-cima.net', 'olympustaff.com',
   'sparkmanga.net', 'manga-starz.net', 'graphql.anilist.co', 'api.tvmaze.com', 'api.jikan.moe', 'www.wikidata.org', 'kitsu.io', 'v3.sg.media-imdb.com', 'www.imdb.com',
-  'caching.graphql.imdb.com', 'api.aniskip.com', 'myanimelist.net', 'www.rottentomatoes.com', 'backend.metacritic.com', 'www.animefillerlist.com',
+  'caching.graphql.imdb.com', 'api.aniskip.com', 'myanimelist.net', 'www.rottentomatoes.com', 'backend.metacritic.com', 'www.animefillerlist.com', 'api.mymemory.translated.net',
   'vidara.to', 'vidaraa.cc', 'vidara.so', // vidara: a film's embed asked whether it's still queued for encoding (cinema.js seedWatch)
   'ok.ru', 'www.ok.ru', 'morencius.com']; // ok.ru, morencius: their embed page read for a taken-down video's notice (web.js probe)
 const HOPPERS = /(^|\.)(egydead|myseed|arabseed|ristoanime|wecima|animerco|animee?4up)\.[a-z]+$/; // sites that hop TLDs or subdomains

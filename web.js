@@ -309,6 +309,7 @@ if (!window.api) (() => {
     // form: POST these fields (see main.js for each site's quirk)
     async fetch(url, form) {
       const u = new URL(url, SITE);
+      if (u.origin === 'https://api.mymemory.translated.net') { const r = await fetch(u.href); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); } // straight from the browser: its free share is a day per address, the proxy's would be everyone's
       const json = ['https://caching.graphql.imdb.com', 'https://graphql.anilist.co'].includes(u.origin);
       const res = await http(u.href, json ? { method: 'POST', body: JSON.stringify(form), headers: { 'Content-Type': 'application/json',
           ...(u.hostname.includes('imdb') && { 'x-imdb-client-name': 'imdb-web-next-localized' }) } }
