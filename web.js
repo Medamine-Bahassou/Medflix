@@ -93,6 +93,8 @@ if (!window.api) (() => {
     // voe's, byse's, ok.ru's and vidmoly's links are bound to the requesting socket's IP or ASN (Vercel's, not the visitor's): their own page plays them on Web
     // (vidmoly: its playlist answers anyone, its segments 403 elsewhere)
     if (/^(?:voe\.sx|(?:www\.)?ok\.ru|(?:www\.)?vidmoly\.[a-z]+)$|byse/i.test(u.hostname)) return;
+    // myseed: its gateway, asked as from its own site, names the file (its token is for the proxy's user agent; the file plays for anyone)
+    if (u.hostname === 'd.myseed.tv' && u.pathname === '/player-gateway.php') return MediaHosts.resolveStream(url, (u2, o) => once(u2, o).then(r => r.data));
     if (/^(?:www\.)?mp4upload\.com$/i.test(u.hostname) && /^\/embed-[\w-]+\.html$/i.test(u.pathname)) {
       const html = (await once(url)).data, text = html + '\n' + (MediaHosts.unpack?.(html) || '');
       return text.match(/<video[^>]+src=["'](https?:\/\/[^"']+\.mp4(?:\?[^"']*)?)["']/i)?.[1]
@@ -114,6 +116,7 @@ if (!window.api) (() => {
   const PROBE_PROXY = /^((?:www\.)?ok\.ru|voe\.sx|[a-z]*byse[a-z]*\.com|(?:www\.)?vidmoly\.[a-z]+|(?:www\.)?vidaraa?\.(?:to|cc|so)|morencius\.com|(?:[a-z0-9-]+\.)*(?:megamax\.me|share4max\.com))$/i;
   const probe = (f, url) => {
     f.dataset.probe = '';
+    if (/^https:\/\/d\.myseed\.tv\//.test(url)) return f.dataset.probe = 'dead'; // myseed's gateway framed here is only its "official site" banner: its file did not play
     const direct = () => fetch(url, { mode: 'no-cors', referrerPolicy: 'no-referrer', ...(typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(10e3) } : {}) }).then(() => false, () => true);
     let canProxy = false, asked = url;
     try {
@@ -142,6 +145,7 @@ if (!window.api) (() => {
   };
   async function dressVideo(f) {
     const v = f.contentDocument?.querySelector('video'), key = 'video:' + location.hash;
+    let hls = null; // hls.js feeding the video now, for the quality menu (its levels)
     if (!v) return;
     if (isHls(f.dataset.src) && !v.src) { // a stream: hls.js feeds the video
       // hls.js wherever it runs: Chrome's own HLS (148+) refuses segments in disguise (vidara's .woff2: error 4), hls.js reads the bytes. the browser's own only without it (older iOS)
@@ -151,7 +155,7 @@ if (!window.api) (() => {
       const load = src => {
         if (own) return v.src = src;
         h?.destroy(); // no worker: the page's CSP has no blob: scripts
-        h = new H(f.contentWindow.JSON.parse('{"enableWorker":false,"startFragPrefetch":true,"manifestLoadingTimeOut":8000,"levelLoadingTimeOut":8000,"fragLoadingTimeOut":10000}'));
+        hls = h = new H(f.contentWindow.JSON.parse('{"enableWorker":false,"startFragPrefetch":true,"manifestLoadingTimeOut":8000,"levelLoadingTimeOut":8000,"fragLoadingTimeOut":10000}'));
         h.on(H.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
         h.on(H.Events.ERROR, (_, d) => d.fatal && again());
         h.loadSource(src); h.attachMedia(v);
@@ -198,6 +202,7 @@ if (!window.api) (() => {
       hasNext: () => { const b = document.querySelector('.player #next, .player #nxt'); return !!(b && !b.disabled); },
       onNext: () => document.querySelector('.player #next, .player #nxt')?.click(),
       hasPrev: () => { const b = document.querySelector('.player #prev'); return !!(b && !b.disabled); },
+      getHls: () => hls, qualities: () => globalThis.playerQualities?.list() || [], onQuality: i => globalThis.playerQualities?.pick(i), // app.js / cinema.js: this host's other qualities
       onPrev: () => document.querySelector('.player #prev')?.click(),
     });
     // where it was left, per episode; finished, from the start again

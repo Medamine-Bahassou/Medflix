@@ -121,7 +121,7 @@ test('cinemaPlay hands resolved movie servers to api.player without throwing on 
  assert.equal(active[0][0],'https://cdn.example/master.m3u8');
  assert.equal(active[0][2],'https://myseed.tv/');
  assert.equal(active[0][3],true);
- assert.deepEqual({...active[0][4]},{lang:'en',next:false,prev:false,patient:false});
+ assert.deepEqual(JSON.parse(JSON.stringify(active[0][4])),{lang:'en',next:false,prev:false,patient:false,qs:[{label:'1080',on:true}]}); // qs: the player's quality menu
  assert.ok(menuHtml.indexOf('>vidara<') < menuHtml.indexOf('>myseed<'), 'built-in vidara should render before embed-only myseed');
  assert.equal(playBarShown,true);
  assert.equal(watched,true);

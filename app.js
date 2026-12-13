@@ -2421,8 +2421,9 @@ async function play(epPath) {
   const place = () => {
     if (!stream) return;
     const r = stage.getBoundingClientRect();
-    api.player(stream.url, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, stream.referrer, stream.native, { lang, next: !!next, prev: !!prev, patient: !!picked });
+    api.player(stream.url, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, stream.referrer, stream.native, { lang, next: !!next, prev: !!prev, patient: !!picked, qs: globalThis.playerQualities?.list() });
   };
+  globalThis.playerQualities = null; // set below, once the servers are in
   playerObs = new ResizeObserver(place);
   playerObs.observe(stage);
 
@@ -2563,6 +2564,19 @@ async function play(epPath) {
   const hasEmbedFallback = s => !!(s.url || (typeof s.token === 'string' && s.token.startsWith('ra:')));
   const nextUntried = () => servers.filter(s => !tried.has(s) && !bad.has(s))
     .sort((a, b) => (canNativeNow(b) - canNativeNow(a)) || ((serverRank(a) >= 3) - (serverRank(b) >= 3)) || (!!a.url - !!b.url) || serverRank(a) - serverRank(b) || QUALITY.indexOf(a.quality) - QUALITY.indexOf(b.quality))[0];
+  // the player's quality menu (custom-player.js): this host's other qualities, best first. picked there: played from the same moment
+  let resumeAt = 0;
+  const sameHost = () => cur ? servers.filter(s => parts(s).q && parts(s).host.toLowerCase() === parts(cur).host.toLowerCase() && (s === cur || !bad.has(s)))
+    .sort((a, b) => QUALITY.indexOf(parts(a).q) - QUALITY.indexOf(parts(b).q)) : [];
+  globalThis.playerQualities = {
+    list: () => sameHost().map(s => ({ label: parts(s).q, on: s === cur })),
+    async pick(i) {
+      const s = sameHost()[i];
+      if (!s || s === cur) return;
+      resumeAt = await api.playerTime?.() || 0;
+      tried.clear(); nativeFailed.clear(); picked = true; tryFrom(servers.indexOf(s));
+    },
+  };
   const tryFrom = async (i, my = ++seq, preStream = null) => {
     let pick = i != null ? servers[i] : nextUntried();
     // Parallel verified race when auto-picking among untried built-in providers (Desktop + Web)
@@ -2611,6 +2625,7 @@ async function play(epPath) {
     const s = cur;
     watchServer(() => here() && my === seq, picked, () => {
       started = true; bad.delete(s); draw();
+      if (resumeAt) { api.playerSeek?.(resumeAt); resumeAt = 0; }
       store.prefs.server = s.label; (store.prefs.showServer ||= {})[show] = s.label; persist('prefs');
     }, () => {
       if (store.streams[epPath]?.list[key(s)]) { delete store.streams[epPath].list[key(s)]; persist('streams'); } // its saved link is what died: the next visit asks for a fresh one
@@ -2646,7 +2661,7 @@ let playerObs;
 const watchServer = (still, patient, works, dead, fast = false) => {
   if (!api.playerHealth) return works();
   let waited = 0, ticks = 0;
-  const limit = fast ? 10 : 25; // built-in direct streams fail fast (10s); third-party embeds get 25s
+  const limit = fast ? 20 : 25; // built-in streams: a dead one errors at once (playerHealth: dead); 20s for a slow start (myseed's 1080p files take ~11s: their index sits at the end of 2 GB)
   const tick = async () => {
     if (!still()) return;
     const h = await api.playerHealth();
@@ -2799,7 +2814,7 @@ const back = () => closeTour() || closeContextMenu() || closeSettings() || close
 window.androidBack = () => closeDrawer() || closeSheet() || closeSelect() || closeSearch() || closeMenu() || closeTrailer() || lockedBack();
 addEventListener('keydown', e => e.key === 'Escape' && back());
 api.onPlayerBack(back);
-api.onPlayerNav?.(dir => document.querySelector(dir === 'next' ? '.player #next, .player #nxt' : '.player #prev')?.click());
+api.onPlayerNav?.(dir => /^q:\d+$/.test(dir) ? globalThis.playerQualities?.pick(+dir.slice(2)) : document.querySelector(dir === 'next' ? '.player #next, .player #nxt' : '.player #prev')?.click());
 
 // ---------- pull to refresh (touch screens) ----------
 // Each view sets pageRefresh to reload itself from the site; dragging down at the top of the page runs it.

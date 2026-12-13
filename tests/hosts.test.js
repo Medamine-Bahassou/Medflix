@@ -77,7 +77,7 @@ test('canPlayNative identifies providers supported by the built-in player per pl
     assert.equal(hosts.canPlayNative({ label }), false, label);
   // Movie/URL servers: Desktop vs Web vs Mobile
   assert.equal(hosts.canPlayNative({ label: 'myseed', url: 'https://d.myseed.tv/player-gateway.php?t=1' }), true);
-  assert.equal(hosts.canPlayNative({ label: 'myseed', url: 'https://d.myseed.tv/player-gateway.php?t=1' }, { web: true }), false);
+  assert.equal(hosts.canPlayNative({ label: 'myseed', url: 'https://d.myseed.tv/player-gateway.php?t=1' }, { web: true }), true);
   assert.equal(hosts.canPlayNative({ label: 'ok', url: 'https://ok.ru/videoembed/12345' }), true);
   assert.equal(hosts.canPlayNative({ label: 'ok', url: 'https://ok.ru/videoembed/12345' }, { web: true }), false);
   assert.equal(hosts.canPlayNative({ label: 'mp4upload', url: 'https://mp4upload.com/embed-abc123.html' }), true);

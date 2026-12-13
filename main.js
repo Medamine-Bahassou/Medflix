@@ -616,7 +616,7 @@ const loadPending = wc => {
   // Native player.html is local file:// — reveal immediately on dom-ready instead of waiting for external HLS/MP4 XHRs to settle did-stop-loading
   wc.once(p.native ? 'dom-ready' : 'did-stop-loading', reveal);
   setTimeout(reveal, p.native ? 1500 : 5000);
-  if (p.native) wc.loadFile(path.join(__dirname, 'player.html'), { query: { src: p.url, lang: p.meta?.lang || 'en', next: p.meta?.next ? '1' : '0', prev: p.meta?.prev ? '1' : '0' } });
+  if (p.native) wc.loadFile(path.join(__dirname, 'player.html'), { query: { src: p.url, lang: p.meta?.lang || 'en', next: p.meta?.next ? '1' : '0', prev: p.meta?.prev ? '1' : '0', qs: JSON.stringify(p.meta?.qs || []) } });
   else wc.loadURL(p.url, { httpReferrer: p.referrer || undefined });
 };
 ipcMain.on('player:back-req', () => { if (!playerFull) playerOwner?.send('player:back'); });

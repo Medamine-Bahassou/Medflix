@@ -154,9 +154,8 @@ const myseedUrl = (tok, origin) => `https://d.myseed.tv/player-gateway.php?src=m
 async function unwrapServer(s, origin) {
   if (s.url.startsWith('//')) s = { ...s, url: 'https:' + s.url }; // its ok.ru links have no scheme
   if (s.url.startsWith('/vids.php')) {
-    // the website can't play myseed's: its gateway plays only framed from myseed's own site (Android's WebView poses as it,
-    // Player.kt), else it shows a "visit the official site" banner, and its video file refuses any other referrer. Not offered
-    if (api.web) return [];
+    // its gateway plays only framed from myseed's own site (Android's WebView poses as it, Player.kt), else it shows a "visit the
+    // official site" banner. the website reads the gateway through the proxy as from myseed (web.js hostStream): its file plays anywhere
     const tok = new URL(s.url, origin).searchParams.get('t');
     return tok ? [{ ...s, label: 'myseed', url: myseedUrl(tok, origin) }] : [];
   }
@@ -357,7 +356,7 @@ const edWatchSoon = (m, slug) => {
     promise.catch(() => watches.get(slug)?.promise === promise && watches.delete(slug));
   }
   if (saved?.w?.servers) warmCinemaTop(saved.w.servers);
-  return saved ? Promise.resolve(api.web ? { ...saved.w, servers: saved.w.servers.filter(s => s.label !== 'myseed') } : saved.w) : watches.get(slug).promise; // saved before the website left myseed's out (unwrapServer)
+  return saved ? Promise.resolve(saved.w) : watches.get(slug).promise;
 };
 
 const edList = (id, page = 1, force) => load('edList', ED + eCat(id)[1] + (page > 1 ? `page/${page}/` : ''), force)
@@ -522,8 +521,9 @@ async function cinemaPlay(slug) {
     if (!stream) return;
     const r = stage.getBoundingClientRect();
     // the hosts only play when embedded by egydead (MegaMax's "allow_domain"): present its page as the referrer (the backups' own site's, or none)
-    api.player(stream.url || stream, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, cur?.ref ?? m.origin + '/', !!stream.native, { lang, next: !!next, prev: false, patient: !!curPatient });
+    api.player(stream.url || stream, { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }, cur?.ref ?? m.origin + '/', !!stream.native, { lang, next: !!next, prev: false, patient: !!curPatient, qs: globalThis.playerQualities?.list() });
   };
+  globalThis.playerQualities = null; // set below, once the servers are in
   playerObs = new ResizeObserver(place);
   playerObs.observe(stage);
   $('#back').onclick = () => leavePlayer('#' + show);
@@ -573,7 +573,18 @@ async function cinemaPlay(slug) {
   };
   const tried = new Set(), bad = new Set(), nativeFailed = new Set(); // bad: failed this visit; nativeFailed: direct extraction failed, still playable as embed
   const canNativeNow = s => cinemaNative(s) && !nativeFailed.has(s.url);
-  let raceSeq = 0;
+  let raceSeq = 0, resumeAt = 0;
+  // the player's quality menu (custom-player.js): this host's other qualities (1080/720/480), best first. picked there: played from the same moment
+  const sameHost = () => cur ? w.servers.filter(s => s.quality && s.label === cur.label && (s === cur || !bad.has(s))).sort((a, b) => (parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) : [];
+  globalThis.playerQualities = {
+    list: () => sameHost().map(s => ({ label: s.quality, on: s === cur })),
+    async pick(i) {
+      const s = sameHost()[i];
+      if (!s || s === cur) return;
+      resumeAt = await api.playerTime?.() || 0;
+      tried.clear(); nativeFailed.clear(); pick(w.servers.indexOf(s), true);
+    },
+  };
   const pick = async (i, patient, preStream = null) => {
     const myRace = ++raceSeq;
     const s = cur = w.servers[i]; curPatient = !!patient; started = false; draw();
@@ -594,16 +605,21 @@ async function cinemaPlay(slug) {
     stream = url; place(); showPlayBar(true);
     watchServer(() => cur === s && here() && myRace === raceSeq, patient, () => {
       started = true; bad.delete(s); draw();
+      if (resumeAt) { api.playerSeek?.(resumeAt); resumeAt = 0; }
       store.prefs.edServer = s.label; (store.prefs.showServer ||= {})[show] = s.label; persist('prefs');
     }, () => { bad.add(s); nextServer(); }, !!url?.native);
   };
   // Parallel verified race across untried built-in servers (picks first 100%-working built-in stream, falls back to embeds if none work)
   const raceAndPick = async preferredIdx => {
     const myRace = ++raceSeq;
-    const pool = w.servers.filter(s => !tried.has(s.url) && !bad.has(s) && canNativeNow(s) && s.label !== 'myseed')
+    const natives = w.servers.filter(s => !tried.has(s.url) && !bad.has(s) && canNativeNow(s))
       .sort((a, b) => ((parseInt(b.quality) || 0) - (parseInt(a.quality) || 0)) || cinemaRank(a) - cinemaRank(b) || (!!a.backup - !!b.backup));
+    // myseed's link is asked anew each time it plays (myseedNow), so it isn't raced: the best quality here, it's played straight (watchServer moves on if not)
+    const pref = preferredIdx != null ? w.servers[preferredIdx] : null;
+    const first = pref && natives.includes(pref) ? pref : natives[0];
+    if (first?.label === 'myseed') return pick(w.servers.indexOf(first));
+    const pool = natives.filter(s => s.label !== 'myseed');
     if (api.raceBuiltIn && pool.length) {
-      const pref = preferredIdx != null ? w.servers[preferredIdx] : null;
       const ordered = pref && pool.includes(pref) ? [pref, ...pool.filter(s => s !== pref)] : pool;
       cur = ordered[0]; curPatient = false; started = false; draw();
       stream = null; api.player(null); stage.innerHTML = '<div class="spin"></div>'; showPlayBar(false);

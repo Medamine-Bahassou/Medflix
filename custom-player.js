@@ -83,6 +83,14 @@
     .cp-btn:hover{background:rgba(38,38,44,.92);border-color:rgba(255,255,255,.22)}
     .cp-btn:active{transform:scale(.95)}
     .cp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .cp-q[hidden]{display:none}
+    .cp-qmenu{position:absolute;z-index:9;top:calc(56px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));min-width:132px;max-height:60%;overflow:auto;padding:4px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(20,20,24,.9);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 12px 32px rgba(0,0,0,.5)}
+    .cp-qmenu[hidden]{display:none}
+    .cp-qmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:34px;padding:7px 11px;border:0;border-radius:9px;background:none;color:#f4f4f5;font:500 13px/1 var(--plyr-font-family);cursor:pointer;text-align:start}
+    .cp-qmenu button:hover{background:rgba(255,255,255,.12)}
+    .cp-qmenu button.on{color:#fff;font-weight:700}
+    .cp-qmenu button.on::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--plyr-color-main)}
+    .plyr--hide-controls .cp-qmenu,.cp-locked .cp-qmenu{display:none}
     /* Locked screen state */
     .cp-locked .plyr__controls,.cp-locked .cp-top,.cp-locked .plyr__control--overlaid{opacity:0!important;pointer-events:none!important}
     .cp-unlock{position:absolute;z-index:8;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));display:none}
@@ -149,6 +157,8 @@
     @media (max-width:520px){
       .cp-top .cp-btn{width:36px;height:36px;padding:0}
       .cp-top .cp-btn span{display:none}
+      .cp-top .cp-q{width:auto;padding:0 11px}
+      .cp-top .cp-q span{display:inline}
       .cp-pv-frame{width:132px;height:74px;border-radius:8px}
       .plyr__controls>.plyr__control[data-plyr="pip"]{display:none}
     }
@@ -166,8 +176,8 @@
   </style>`;
 
   const L = ar => ar
-    ? { speed2x: 'سرعة ×2', fit: 'ملائم', fill: 'ملء الشاشة', lock: 'قفل', unlock: 'إلغاء القفل', vol: 'الصوت', next: 'الحلقة التالية', playNow: 'تشغيل', inSec: n => `خلال ${n} ث` }
-    : { speed2x: '2× Speed', fit: 'Fit', fill: 'Fill', lock: 'Lock', unlock: 'Unlock', vol: 'Volume', next: 'Next episode', playNow: 'Play now', inSec: n => `in ${n}s` };
+    ? { speed2x: 'سرعة ×2', fit: 'ملائم', fill: 'ملء الشاشة', quality: 'الجودة', auto: 'تلقائي', lock: 'قفل', unlock: 'إلغاء القفل', vol: 'الصوت', next: 'الحلقة التالية', playNow: 'تشغيل', inSec: n => `خلال ${n} ث` }
+    : { speed2x: '2× Speed', fit: 'Fit', fill: 'Fill', quality: 'Quality', auto: 'Auto', lock: 'Lock', unlock: 'Unlock', vol: 'Volume', next: 'Next episode', playNow: 'Play now', inSec: n => `in ${n}s` };
 
   function enhance(f, v, opts = {}) {
     const d = f?.contentDocument || f?.document || document, w = f?.contentWindow || f || window;
@@ -186,8 +196,38 @@
     lockBtn.type = 'button'; lockBtn.title = tx.lock; lockBtn.setAttribute('aria-label', tx.lock);
     const unlockBtn = mk('button', 'cp-btn cp-unlock', `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></svg><span>${tx.unlock}</span>`);
     unlockBtn.type = 'button'; unlockBtn.title = tx.unlock; unlockBtn.setAttribute('aria-label', tx.unlock);
-    top.append(fitBtn, lockBtn);
-    host.append(seekL, seekR, hud, top, unlockBtn);
+    // quality: this host's other qualities (opts.qualities: other servers, picked by the app) or, with one link, its stream's own levels (hls.js)
+    const qBtn = mk('button', 'cp-btn cp-q', `<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg><span></span>`);
+    qBtn.type = 'button'; qBtn.title = tx.quality; qBtn.setAttribute('aria-label', tx.quality); qBtn.hidden = true;
+    const qMenu = mk('div', 'cp-qmenu'); qMenu.hidden = true;
+    const qName = l => /^\d+$/.test(l) ? l + 'p' : l;
+    const qItems = () => {
+      const s = opts.qualities?.() || [];
+      if (s.length > 1) return s.map((q, i) => ({ label: qName(q.label), on: q.on, pick: () => opts.onQuality?.(i) }));
+      const h = opts.getHls?.();
+      if (!(h?.levels?.length > 1)) return [];
+      return [{ label: tx.auto, on: h.autoLevelEnabled, pick: () => { h.currentLevel = -1; } },
+        ...h.levels.map((l, i) => ({ label: (l.height || Math.round(l.bitrate / 1000) + 'k') + (l.height ? 'p' : ''), h: l.height || 0, on: !h.autoLevelEnabled && h.currentLevel === i, pick: () => { h.currentLevel = i; } })).sort((a, b) => b.h - a.h)];
+    };
+    const qShow = () => { // the servers or the stream's levels come in after the video starts: looked at again now and then
+      const l = qItems();
+      qBtn.hidden = l.length < 2;
+      qBtn.querySelector('span').textContent = l.find(q => q.on)?.label || tx.quality;
+      if (qBtn.hidden) qMenu.hidden = true;
+      return l;
+    };
+    qBtn.onclick = e => {
+      e.stopPropagation();
+      if (!qMenu.hidden) return qMenu.hidden = true;
+      const l = qShow();
+      qMenu.innerHTML = '';
+      l.forEach(q => { const b = mk('button', q.on ? 'on' : ''); b.type = 'button'; b.textContent = q.label; b.onclick = ev => { ev.stopPropagation(); qMenu.hidden = true; q.pick(); setTimeout(qShow, 300); }; qMenu.append(b); });
+      qMenu.hidden = false;
+    };
+    d.addEventListener('click', e => { if (!qMenu.contains(e.target)) qMenu.hidden = true; });
+    qShow(); setInterval(qShow, 2000);
+    top.append(qBtn, fitBtn, lockBtn);
+    host.append(seekL, seekR, hud, top, unlockBtn, qMenu);
 
     let hudT;
     const showHud = (msg, sticky = false) => {
@@ -242,7 +282,7 @@
     const surface = d.querySelector('.plyr__video-wrapper') || host;
     let holdT = null, holding = false, prevRate = 1, holdOrigin = null;
     let lastTap = 0, lastSide = 0, singleT = null;
-    const inControls = t => !!t?.closest?.('.plyr__controls, .cp-top, .cp-unlock, .skip-intro, .cp-next, button, input');
+    const inControls = t => !!t?.closest?.('.plyr__controls, .cp-top, .cp-qmenu, .cp-unlock, .skip-intro, .cp-next, button, input');
 
     const startHold = (x, y) => {
       clearTimeout(holdT);

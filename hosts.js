@@ -186,8 +186,8 @@
     if (host(url) && hostReq) return resolve(url, hostReq);
     return null;
   }
-  const NATIVE_LABEL = /^(?:vidaraa?|mp4upload|4shared|lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop|mediafire|pixeldrain|krakenfiles|streamtape|firestream|mf|pd|kf|st)(?:\s|$)/i;
-  const DESKTOP_ONLY_LABEL = /^(?:vidmoly|voe|byse\w*|ok|myseed)(?:\s|$)/i;
+  const NATIVE_LABEL = /^(?:vidaraa?|myseed|mp4upload|4shared|lulustream|luluvdo|luluvid|uqload|mixdrop|m1xdrop|mediafire|pixeldrain|krakenfiles|streamtape|firestream|mf|pd|kf|st)(?:\s|$)/i;
+  const DESKTOP_ONLY_LABEL = /^(?:vidmoly|voe|byse\w*|ok)(?:\s|$)/i;
   function canPlayNative(s, { web = false, mobile = false } = {}) {
     if (!s) return false;
     if (s.st) return !!s.st.native;
@@ -203,7 +203,7 @@
         if (!web && code && (h === 'voe.sx' || /byse/i.test(h))) return true;
         if (!web && /^(?:www\.)?ok\.ru$/i.test(h) && /^\/videoembed\/\d+/.test(p)) return true;
         if (/^(?:www\.)?mp4upload\.com$/i.test(h) && /^\/embed-[\w-]+\.html$/i.test(p)) return true;
-        if (!web && h === 'd.myseed.tv' && p === '/player-gateway.php') return true;
+        if (h === 'd.myseed.tv' && p === '/player-gateway.php') return true; // its file isn't bound to who asked (CORS *): the website too
         if (/^(?:www\.)?4shared\.com$/i.test(h) && /^\/web\/embed\/file\//.test(p)) return true;
         if (STREAM_HOSTS.test(h) && (!web || code || /^\/embed-[\w-]+\.html$/i.test(p))) return true;
         if (host(url)) return true;

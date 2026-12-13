@@ -21,11 +21,12 @@
       const hasNext = q.get('next') === '1', hasPrev = q.get('prev') === '1';
       const v = document.getElementById('v');
       const isHls = /\.m3u8(\?|$)/i.test(src);
-      let fellBack = false;
+      let fellBack = false, hls = null;
+      const qs = (() => { try { return JSON.parse(q.get('qs') || '[]'); } catch { return []; } })(); // this host's other qualities, from the app (main.js)
       const fail = () => { if (fellBack) return; fellBack = true; window.medPlayer?.fallback?.(); };
       if (isHls) {
         if (window.Hls && Hls.isSupported()) {
-          const h = new Hls({
+          const h = hls = new Hls({
             enableWorker: false,
             startFragPrefetch: true,
             maxBufferLength: 20,
@@ -54,6 +55,7 @@
       });
       CustomPlayer.enhance(window, v, {
         lang, src,
+        getHls: () => hls, qualities: () => qs, onQuality: i => window.medPlayer?.nav?.('q:' + i),
         onBack: () => window.medPlayer?.back?.(),
         hasNext: () => hasNext,
         onNext: () => window.medPlayer?.nav?.('next'),
