@@ -16,7 +16,7 @@ Tokens — use these, never invent a colour. Same meaning in both spellings, kee
 | background | `--bg #000` | `Bg` |
 | accent | `--red #e50914`, `--red-dark #b20710` | `Red` |
 | card surface | `--card #141416`, `--surface #18181b`, `--surface-hi #26262a` | `CardC` (still `#181818` — Android lags the redesign) |
-| muted text | `--muted #8e8e93` | `Muted` (still `#9A9A9A`) |
+| muted text | `--muted #8e8e93`; secondary `--text2 #e5e5e5`, primary `--paper #f5f5f5` | `Muted` (still `#9A9A9A`) |
 | soft text/icons | `--soft #ddd` | `Soft` |
 | success / error / queued / star | `--ok #46d369` / `--bad #ff6b73` / `--warn #ffc93c` / `--gold #f5c518` | `Gold` (star) |
 | raised / panel surface | `--raise #1c1c1c`, `--panel #161616` | — |
@@ -24,17 +24,22 @@ Tokens — use these, never invent a colour. Same meaning in both spellings, kee
 | motion | `--ease cubic-bezier(.2,.8,.2,1)` | — |
 
 Alpha whites and black scrims are a ramp, not free choice: reuse the exact step
-already used for that job (`--w12 --w14 --w1a --w1f --w33 --w40`, `#000a/#000c/#000e`
-scrims, `--red-ghost`). A new step needs a new named token in `:root`
-(and the Kotlin mirror), never a one-off hex in a component.
+already used for that job (the `--w12…--w55` ramp and `--glass` in `:root`,
+`#000a/#000c/#000e` scrims, `--red-ghost`/`--red-33`). A new step needs a new
+named token in `:root` (and the Kotlin mirror), never a one-off hex in a component.
+Legacy tail: a few 1–3-use grey shades from before the token pass — converge on
+the nearest token when you touch them; don't add new ones.
 
 Documented exceptions (leave them): the episode-rating scale colours (`.eg-t0…t6`),
-novel-reader paper themes (`.nv-reader[data-paper=…]`), the drawn logo art.
+novel-reader paper themes (`.nv-reader[data-paper=…]`), the drawn logo art, and
+the TV/onboarding mock drawings (`.tv-*`, `.ob-*`) — they're pictures of UI, not UI.
 
 Radius scale (redesign): `--r-10 10px` cards/episode chips · `--r-sm 4px` badges/small
 controls · `--r-xs 6px` small thumbs · `--r-md 8px` posters/thumbs · `--r-lg 12px`
-lists/sheets · `--r-pill 999px` buttons and pills · `50%` circles. Don't invent a new
-radius; stray `5/7/9/14px` values are legacy — converge on a token when you touch them.
+lists/menus · `--r-modal 16px` modals · `--r-pill 999px` buttons and pills · `50%`
+circles · micro `2–3px` for bars/dots only. Don't invent a new radius; the sheet
+family (`18/20/22px`, per surface) is grandfathered — converge strays on a token
+when you touch them.
 
 Type: `-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Noto Sans Arabic",
 "Noto Kufi Arabic", system-ui` at `15px/1.5`, antialiased. Page `h1` 28px/700,
@@ -69,7 +74,9 @@ named like its neighbours.
 ## Phones (`@media (max-width: 760px)`)
 
 - Bottom dock of ≤5 sections + the ☰ drawer; respect `env(safe-area-inset-*)`.
-- Touch targets ≥44px (`.btn` 44, `.ep` ≥48, `.icon-btn` 40 + enlarged hit area).
+- Touch targets ≥44px on phones (`.btn` 44, `.ep` ≥48, `.icon-btn` 44, chips/tabs 44).
+  Desktop pointer density may go to 36px in menus/toolbars — never on a touch surface.
+  Deliberate compact clusters (reader speed/seek buttons) stay small; they're secondary.
   Anything hover-only on desktop needs a phone equivalent (e.g. `.card .fav`
   is always visible on phones).
 - Inputs ≥16px font (no focus zoom). Pull-to-refresh and swipes must not fight

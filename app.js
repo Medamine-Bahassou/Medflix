@@ -1532,7 +1532,7 @@ function heroPage(hero, rows, refresh) {
 }
 const animeHero = d => d.hero.map(h => ({ ...h, info: '#/title' + h.path, play: h.watch && playHash(h.watch) }));
 // section chips under the slider
-const chips = links => `<div style="padding:0 4%"><div class="fchips">${links.map(([label, href]) => `<a class="fchip" href="${href}">${label}</a>`).join('')}</div></div>`;
+const chips = links => `<div style="padding-inline:var(--gutter)"><div class="fchips">${links.map(([label, href]) => `<a class="fchip" href="${href}">${label}</a>`).join('')}</div></div>`;
 const animeRowList = d => {
   let ranked = false;
   const hasSeriesTop = d.rows.some(r => r.title === 'أكثر الأنميات مشاهدة');
