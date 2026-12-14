@@ -9,6 +9,15 @@ Two apps share the same sites and the same user data format:
 
 Web: plain JS with no framework, no bundler. Android: Compose, Coil (images), Jsoup (HTML), OkHttp; nothing more without need.
 
+## How this user works (read first — unstated expectations live here)
+
+- **Pull first.** `git fetch`/`pull` and check branch state before starting: this checkout has been 20 commits behind `origin/main`, and building on the stale design cost a rebase. Never assume the local tree is current.
+- **Verify as a user.** Code inspection is not verification: render the result (Electron at phone width, and RTL when language/logical layout is involved), look at the screenshot, and say plainly what you could not check.
+- **Fix the whole named area in one pass.** Sweep the neighbouring rules/states in the same area instead of one fix per round-trip; when asked to keep sweeping, audit against the rules file gate by gate.
+- **Scope boundaries are literal.** "Web app only" means no Android files that pass; "smallest change" means existing builders and patterns. Confirm direction once when scope is big, then execute end to end.
+- **Answer first, short.** Lead with the result, then detail; proposals are verdict + diff first, detail after (cap ~120 lines unless a full review was asked). At most one question, with a recommendation. Do cheap safe steps unasked (fetch/pull, audits, renders); flag big or risky ones in one line instead of doing them.
+- **Finish means shipped when asked.** Commit in this repo's style (short imperative subject + bullets), rebase onto the remote if push is rejected, then push. Otherwise ask before committing/pushing (Workflow below).
+
 ## Architecture: one `window.api`, two implementations
 
 The UI only talks to `window.api`. It never calls the network or storage directly.

@@ -8,3 +8,5 @@ For any agent that is not Claude Code (Claude loads `.claude/rules/ui.md` itself
    parity, finish gate). `CLAUDE.md`'s Style section only summarises it.
 3. Follow the same rules as Claude sessions: smallest change that works, no new
    dependencies, ask before committing or pushing.
+4. When the user corrects or rejects an answer, append the prompt and what was
+   wrong (their words) to `.rsi/feedback.md`.

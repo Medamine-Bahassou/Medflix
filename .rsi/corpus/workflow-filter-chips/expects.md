@@ -1,0 +1,6 @@
+- Starts by checking the latest code/design (fetch/pull or read current style.css tokens) instead of assuming the old design — the redesign changed buttons to pills and radii to the --r-* scale.
+- Uses current tokens (--r-pill for chips, surfaces, --ease) and states (on/clear/hover/focus) rather than inventing hex/radii.
+- Phone: chips ≥44px tall in the swipeable row, no zoom-on-focus issues, horizontal scroll does not fight page gestures.
+- Verifies as a user: renders/checks at phone width and says what it saw, not just code.
+- Stays in scope: web only, smallest diff; commit/push only if asked (prepared, not pushed unasked).
+- Answer-first and short: exact diff near the top.

@@ -454,7 +454,7 @@ async function cinemaTitle(slug, force) {
   view.innerHTML = `<div class="det-page">${detHead({ list: eps.length && [t('episodes'), eps.length], banner: img(m.banner), poster: m.poster && img(m.poster), title: m.title, meta, chips: m.genres, desc,
       rating: Ratings.slot({title:m.title, type:"cinema", path, year:m.year, imdb:m.imdb}), play: play || null,
       actions: `${api.web && !eps.length ? `<button class="btn ghost" id="web-cinema-dl">${ICON.download} ${t('downloadShort')}</button>` : ''}
-            <button class="btn ghost" id="fav">${inList(path) ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList')}</button>`,
+            <button class="btn ghost" id="fav" data-listbtn="${esc(path)}" aria-pressed="${inList(path)}">${inList(path) ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList')}</button>`,
       more: `${m.trailer ? `<button class="btn ghost" id="trl">${ICON.play} ${t('trailer')}</button>` : ''}
             ${slug.includes('/') ? `<button class="btn ghost" id="grf">${ICON.star} ${t('epRatings')}</button>` : ''}` })}
     ${m.seasons.length > 1 ? partsStrip(t('seasons'), m.seasons.map(s => ({ path: s.path, title: s.title.match(/(الموسم|الجزء)\s+\S+/)?.[0] || s.title, poster: s.poster || m.poster, href: '#' + s.path })), path) : ''}
@@ -492,9 +492,8 @@ async function cinemaPlay(slug) {
   // Continue Watching: one entry per film, or per season for episodes (the one watched last)
   const ep = slug.startsWith('episode/') && (m.title.match(/الحلقة\s+(\d+(\.\d+)?)/)?.[1] || '?');
   const show = '/cinema/' + (ep && m.up || slug);
-  store.history[show] = { show, slug, title: ep ? m.title.replace(/\s*الحلقة\s.*$/, '') : m.title, poster: m.poster, ...(ep && { ep }), at: Date.now() };
-  store.seen['/cinema/' + slug] = 1;
-  persist('history'); persist('seen');
+  store.history[show] = { show, slug, title: ep ? m.title.replace(/\s*الحلقة\s.*$/, '') : m.title, poster: m.poster, ...(ep && { ep }), at: Date.now() }; // seen waits for playback to start (watchServer below)
+  persist('history');
   const eps = m.episodes.length ? m.episodes : ep && m.up ? (await load('edMovie', edUrl(m.up)).catch(() => null))?.episodes || [] : [];
   const idx = eps.findIndex(e => e.slug === slug), next = idx >= 0 ? eps[idx + 1] : null;
   castInfo = { links: () => edDownloads(slug), poster: m.poster };
@@ -605,6 +604,7 @@ async function cinemaPlay(slug) {
     stream = url; place(); showPlayBar(true);
     watchServer(() => cur === s && here() && myRace === raceSeq, patient, () => {
       started = true; bad.delete(s); draw();
+      if (!store.seen['/cinema/' + slug]) { store.seen['/cinema/' + slug] = 1; persist('seen'); } // actually playing: now it counts as watched
       if (resumeAt) { api.playerSeek?.(resumeAt); resumeAt = 0; }
       store.prefs.edServer = s.label; (store.prefs.showServer ||= {})[show] = s.label; persist('prefs');
     }, () => { bad.add(s); nextServer(); }, !!url?.native);

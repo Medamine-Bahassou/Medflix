@@ -22,13 +22,13 @@ const STR = {
     f_sort: 'الترتيب', f_type: 'النوع', f_status: 'الحالة', f_year: 'السنة', f_season: 'الموسم', seasons: 'المواسم', allParts: 'جميع الأجزاء', nParts: n => n === 2 ? 'جزءان' : n <= 10 ? `⁦${n}⁩ أجزاء` : `⁦${n}⁩ جزءًا`, nSeasons: n => n === 2 ? 'موسمان' : n <= 10 ? `⁦${n}⁩ مواسم` : `⁦${n}⁩ موسمًا`, f_version: 'الترجمة',
     f_country: 'البلد', f_source: 'المصدر', f_genres: 'التصنيفات',
     added: n => `تمت إضافة «\u2068${n}\u2069» إلى قائمتي`, hiddenN: n => `أُخفي «\u2068${n}\u2069»`, hiddenTitle: 'العناصر المخفية', hiddenHint: 'اضغط مطولاً على أي بطاقة لإخفائها من كل الصفحات. اضغط ✕ على العنصر هنا لإظهاره مجددًا.', unhide: 'إظهار مجددًا', noHidden: 'لا توجد عناصر مخفية', shown: 'سيظهر مجددًا',
-    hideAnime: 'إخفاء هذا الأنمي', hideManga: 'إخفاء هذه المانجا', hideMovie: 'إخفاء هذا الفيلم', hideSeries: 'إخفاء هذا المسلسل', listAdd: 'إضافة إلى قائمتي', listRemove: 'إزالة من قائمتي', openHidden: n => `العناصر المخفية (${n})`, removed: 'تمت الإزالة من قائمتي', ep: 'الحلقة', epShort: 'ح', episode: 'الحلقة', filler: 'حشو', mixed: 'حشو جزئي', hideFiller: 'إخفاء حلقات الحشو', epRatings: 'تقييمات الحلقات', noEpRatings: 'لا تتوفر تقييمات حلقات لهذا العنوان.', titleRatings: 'التقييمات', noRatings: 'لا تتوفر تقييمات لهذا العنوان.', voteShare: 'الأصوات حسب التقييم', seasonShort: 'م', avgShort: 'المعدل', tier0: 'تحفة فنية', tier1: 'مذهل', tier2: 'رائع', tier3: 'جيد', tier4: 'متوسط', tier5: 'سيئ', tier6: 'رديء',
+    hideAnime: 'إخفاء هذا الأنمي', hideManga: 'إخفاء هذه المانجا', hideMovie: 'إخفاء هذا الفيلم', hideSeries: 'إخفاء هذا المسلسل', listAdd: 'إضافة إلى قائمتي', listRemove: 'إزالة من قائمتي', openHidden: n => `العناصر المخفية (${n})`, removed: 'تمت الإزالة من قائمتي', undo: 'تراجع', removedTitle: n => `أُزيل «\u2068${n}\u2069» من قائمتك`, removedN: n => `أُزيل \u2068${n}\u2069 من قائمتك`, restored: 'عاد إلى قائمتك', restoredN: n => `عاد \u2068${n}\u2069 إلى قائمتك`, clearList: 'مسح القائمة', confirmClearList: n => `مسح القائمة كلها (\u2068${n}\u2069)؟`, confirmClearListHint: 'ستُمسح القائمة كلها مهما كان البحث أو التصنيف. يمكنك التراجع بعد المسح مباشرة.', ep: 'الحلقة', epShort: 'ح', episode: 'الحلقة', filler: 'حشو', mixed: 'حشو جزئي', hideFiller: 'إخفاء حلقات الحشو', epRatings: 'تقييمات الحلقات', noEpRatings: 'لا تتوفر تقييمات حلقات لهذا العنوان.', titleRatings: 'التقييمات', noRatings: 'لا تتوفر تقييمات لهذا العنوان.', voteShare: 'الأصوات حسب التقييم', seasonShort: 'م', avgShort: 'المعدل', tier0: 'تحفة فنية', tier1: 'مذهل', tier2: 'رائع', tier3: 'جيد', tier4: 'متوسط', tier5: 'سيئ', tier6: 'رديء',
     nothing: 'لا يوجد شيء هنا', tryElse: 'جرّب شيئًا آخر.', unreachable: 'تعذّر الوصول إلى الموقع', retry: 'إعادة المحاولة',
     continueWatching: 'تابع المشاهدة', refreshSite: 'تحديث من الموقع', refresh: 'تحديث', updated: 'تم التحديث', updateTitle: 'تحديث متوفر', updateText: 'يوجد إصدار أحدث من التطبيق. حدّثه الآن، ستبقى بياناتك كما هي.', updateGo: 'تحديث الآن', updateGetting: 'جارٍ التنزيل', updateAllow: 'اسمح للتطبيق بتثبيت التحديثات، ثم اضغط تحديث الآن مرة أخرى', updateFailed: 'تعذّر التحديث، يتم التنزيل من المتصفح',
     feedback: 'ملاحظات وبلاغات', feedbackHint: 'اقتراح أو مشكلة واجهتك؟ اكتبها هنا وستصلنا مباشرة.', feedbackEmail: 'بريدك الإلكتروني (اختياري، لنرد عليك)', feedbackMsg: 'اكتب رسالتك…', feedbackSend: 'إرسال', feedbackSending: 'جارٍ الإرسال…', feedbackSent: 'تم إرسال رسالتك، شكرًا لك', feedbackFailed: 'تعذّر الإرسال، حاول مرة أخرى',
     play: 'تشغيل', moreInfo: 'المزيد', details: 'التفاصيل', charactersCast: 'الشخصيات والممثلون', viewAllCast: 'عرض الكل', enlargeImage: 'عرض الصورة بحجم كامل', loadMoreCast: 'تحميل المزيد', castSearch: 'ابحث عن شخصية أو ممثل…', loadingCast: 'جارٍ تحميل الشخصيات…', noCast: 'لا تتوفر معلومات عن الشخصيات لهذا العنوان.', castUnavailable: 'تعذّر تحميل الشخصيات حالياً.', japaneseVoice: 'الصوت الياباني', actor: 'الممثل', prev: 'السابق', next: 'التالي',
     results: q => `نتائج البحث عن «${q}»`, listEmpty: 'قائمتك فارغة', listHint: 'اضغط + على أي بطاقة لتحفظها هنا، وتعود إليها متى شئت.',
-    resume: e => `متابعة الحلقة ${e}`, inList: 'في قائمتي', sound: 'الصوت', homeNovels: 'روايات رائجة', homeTopNovels: 'أكثر الروايات قراءة', homeTopMovies: 'أفضل الأفلام تقييماً', homeTopSeries: 'أفضل المسلسلات تقييماً', trailer: 'الإعلان', episodes: 'الحلقات', loadingEpisodes: 'جارٍ تحميل بقية الحلقات…', moreEpisodes: 'عرض المزيد من الحلقات', holdOn: 'لحظة من فضلك، التحميل يستغرق وقتاً أطول من المعتاد…', episodesShown: (n, total) => `عرض ${n} من ${total} حلقة`, jump: 'انتقل إلى حلقة…', moreLike: 'أعمال مشابهة',
+    resume: e => `متابعة الحلقة ${e}`, inList: 'في قائمتي', sound: 'الصوت', homeNovels: 'روايات رائجة', homeTopNovels: 'أكثر الروايات قراءة', homeTopMovies: 'أفضل الأفلام تقييماً', homeTopSeries: 'أفضل المسلسلات تقييماً', trailer: 'الإعلان', episodes: 'الحلقات', loadingEpisodes: 'جارٍ تحميل بقية الحلقات…', moreEpisodes: 'عرض المزيد من الحلقات', holdOn: 'لحظة من فضلك، التحميل يستغرق وقتاً أطول من المعتاد…', episodesShown: (n, total) => `عرض ${n} من ${total} حلقة`, watchedOf: (n, total) => `شُوهِد \u2068${n}\u2069 من \u2068${total}\u2069`, jump: 'انتقل إلى حلقة…', moreLike: 'أعمال مشابهة',
     back: 'رجوع (Esc)', loadingServers: 'جارٍ تحميل السيرفرات…', builtIn: 'مدمج', builtInHint: 'يعمل في المشغّل المدمج', openBrowser: 'فتح في المتصفح', adBlockOn: 'حظر الإعلانات: مفعّل', adBlockOff: 'حظر الإعلانات: متوقف', adBlockHint: 'إن رفض السيرفر العمل مع حظر الإعلانات، أوقفه له من هنا', adBlockStopped: 'أُوقف حظر الإعلانات لهذا السيرفر', adBlockStarted: 'حظر الإعلانات مفعّل لهذا السيرفر', openBrowserTip: 'إذا لم يعمل المشغّل داخل التطبيق', cast: 'عرض على التلفاز', casting: 'يُعرض الآن على التلفاز', plyr: { restart: 'من البداية', rewind: 'رجوع {seektime} ث', play: 'تشغيل', pause: 'إيقاف مؤقت', fastForward: 'تقديم {seektime} ث', seek: 'انتقال', seekLabel: '{currentTime} من {duration}', played: 'تم تشغيله', buffered: 'محمّل', currentTime: 'الوقت الحالي', duration: 'المدة', volume: 'الصوت', mute: 'كتم الصوت', unmute: 'تشغيل الصوت', pip: 'صورة داخل صورة', enterFullscreen: 'ملء الشاشة', exitFullscreen: 'إنهاء ملء الشاشة', settings: 'الإعدادات', menuBack: 'رجوع', speed: 'السرعة', normal: 'عادية' }, castLooking: 'جارٍ إرسال الفيديو إلى التلفاز…', castNoFile: 'لا يوجد ملف لهذه الحلقة يمكن تشغيله على التلفاز', castNoTv: 'لم يُعثر على تلفاز على هذه الشبكة', castBrowser: 'العرض على التلفاز يعمل في Chrome أو Edge', castPlayFirst: 'شغّل الفيديو هنا أولاً، ثم اعرضه على التلفاز', castHost: 'لا يمكن عرض هذا السيرفر على التلفاز من المتصفح، اختر سيرفراً آخر', castWifi: 'اتصل بشبكة الواي فاي نفسها التي يتصل بها التلفاز', castFailed: 'تعذّر التشغيل على التلفاز، جرّب سيرفراً آخر',
     // witanime's row headings, always Arabic and vague: its heading stays the row's key (SECTIONS), this is what's shown
     'الأكثر مشاهدة': 'أكثر حلقات الأنمي مشاهدة',
@@ -48,8 +48,8 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
     dlQueued: 'في الانتظار', dlPaused: 'متوقف مؤقتًا', pauseAll: 'إيقاف الكل مؤقتًا', resumeAll: 'استئناف الكل', dlPausedAll: 'التحميلات متوقفة مؤقتًا', confirmDel: n => `حذف «\u2068${n}\u2069»؟`, confirmDelAll: n => `حذف كل تنزيلات هذا العمل (${n})؟`, confirmDelHint: 'سيُحذف الملف المحمّل من الجهاز، ولا يمكن التراجع.', showPause: 'إيقاف مؤقت', showResume: 'استئناف', dlQueuedN: n => `أُضيف ${n} للتحميل`, pagesOf: (r, n) => `${r} / ${n} صفحة`, pagesN: n => `${n} صفحة`,
     epCount: n => `${n} حلقة`, chCount: n => `${n} فصل`, dlActiveN: n => `${n} قيد التحميل`, deleteAll: 'حذف الكل', kindAnime: 'أنمي',
     markRead: 'تحديد كمقروء', markUnread: 'تحديد كغير مقروء', markPrevRead: 'تحديد الفصول السابقة كمقروءة', markWatched: 'تحديد كمُشاهَد', markUnwatched: 'تحديد كغير مُشاهَد', delDownload: 'حذف التنزيل',
-    select: 'تحديد', autoDl: 'تحميل الحلقات الجديدة تلقائيًا', autoDlHint: 'فعّل «تحميل تلقائي» من قائمة ⋮ في صفحة أي أنمي أو مانجا لتُحمَّل حلقاته أو فصوله الجديدة فور صدورها.', autoDlShort: 'تحميل تلقائي', autoDlAdded: n => `سيُحمَّل جديد «\u2068${n}\u2069» تلقائيًا`, autoDlRemoved: 'أُوقف التحميل التلقائي', downloadAll: 'تحميل الكل', downloadAllAsk: n => `تحميل كل ما لم يُحمَّل بعد (${n})؟`, actions: 'إجراءات', delDownloads: 'حذف التنزيلات', confirmDelN: n => `حذف ${n} من التنزيلات؟`,
-    selectedN: n => `${n} محدد`, selectAll: 'تحديد الكل',
+    select: 'تحديد', autoDl: 'تحميل الحلقات الجديدة تلقائيًا', autoDlHint: 'فعّل «تحميل تلقائي» من قائمة ⋮ في صفحة أي أنمي أو مانجا لتُحمَّل حلقاته أو فصوله الجديدة فور صدورها.', autoDlShort: 'تحميل تلقائي', autoDlAdded: n => `سيُحمَّل جديد «\u2068${n}\u2069» تلقائيًا`, autoDlRemoved: 'أُوقف التحميل التلقائي', downloadAll: 'تحميل الكل', downloadAllAsk: n => `تحميل كل ما لم يُحمَّل بعد (${n})؟`, downloadAskN: (n, s) => `تحميل \u2068${n}\u2069 حلقة؟` + (s ? ` سيتم تخطي \u2068${s}\u2069 المحفوظة أو الجارية.` : ''), actions: 'إجراءات', delDownloads: 'حذف التنزيلات', confirmDelN: n => `حذف ${n} من التنزيلات؟`,
+    selectedN: n => `${n} محدد`, selectAll: 'تحديد الكل', selectAllN: n => `تحديد الكل (\u2068${n}\u2069)`,
     schedSearch: 'ابحث عن أنمي في المواعيد…', schedNone: 'غير موجود في مواعيد هذا الأسبوع', schedNoneHint: 'جرّب اسمه بالإنجليزية أو اليابانية.',
   },
   en: {
@@ -68,13 +68,13 @@ homeHotManga: 'المانجا الرائجة', homeLatestManga: 'أحدث فصو
     f_sort: 'Sort', f_type: 'Type', f_status: 'Status', f_year: 'Year', f_season: 'Season', seasons: 'Seasons', allParts: 'All parts', nParts: n => `${n} parts`, nSeasons: n => `${n} seasons`, f_version: 'Language',
     f_country: 'Country', f_source: 'Source', f_genres: 'Genres',
     added: n => `Added “\u2068${n}\u2069” to My List`, hiddenN: n => `Hid “\u2068${n}\u2069”`, hiddenTitle: 'Hidden items', hiddenHint: 'Long-press any card to hide it from every page. Press ✕ on an item here to show it again.', unhide: 'Show again', noHidden: 'Nothing hidden', shown: 'It will show again',
-    hideAnime: 'Hide this anime', hideManga: 'Hide this manga', hideMovie: 'Hide this movie', hideSeries: 'Hide this series', listAdd: 'Add to My List', listRemove: 'Remove from My List', openHidden: n => `Hidden items (${n})`, removed: 'Removed from My List', ep: 'EP', epShort: 'Ep', episode: 'Episode', filler: 'Filler', mixed: 'Part filler', hideFiller: 'Hide filler', epRatings: 'Episode ratings', noEpRatings: 'No episode ratings for this title.', titleRatings: 'Ratings', noRatings: 'No ratings for this title.', voteShare: 'Votes by score', seasonShort: 'S', avgShort: 'AVG', tier0: 'Absolute Cinema', tier1: 'Awesome', tier2: 'Great', tier3: 'Good', tier4: 'Average', tier5: 'Bad', tier6: 'Garbage',
+    hideAnime: 'Hide this anime', hideManga: 'Hide this manga', hideMovie: 'Hide this movie', hideSeries: 'Hide this series', listAdd: 'Add to My List', listRemove: 'Remove from My List', openHidden: n => `Hidden items (${n})`, removed: 'Removed from My List', undo: 'Undo', removedTitle: n => `Removed “\u2068${n}\u2069” from My List`, removedN: n => `\u2068${n}\u2069 removed from My List`, restored: 'Back in My List', restoredN: n => `\u2068${n}\u2069 back in My List`, clearList: 'Clear list', confirmClearList: n => `Clear the whole list (\u2068${n}\u2069)?`, confirmClearListHint: 'The whole list is cleared, whatever the search or kind filter. You can undo right after.', ep: 'EP', epShort: 'Ep', episode: 'Episode', filler: 'Filler', mixed: 'Part filler', hideFiller: 'Hide filler', epRatings: 'Episode ratings', noEpRatings: 'No episode ratings for this title.', titleRatings: 'Ratings', noRatings: 'No ratings for this title.', voteShare: 'Votes by score', seasonShort: 'S', avgShort: 'AVG', tier0: 'Absolute Cinema', tier1: 'Awesome', tier2: 'Great', tier3: 'Good', tier4: 'Average', tier5: 'Bad', tier6: 'Garbage',
     nothing: 'Nothing here', tryElse: 'Try something else.', unreachable: "Couldn't reach the site", retry: 'Retry',
     continueWatching: 'Continue Watching', refreshSite: 'Refresh from site', refresh: 'Refresh', updated: 'Updated', updateTitle: 'Update available', updateText: 'A newer version of the app is out. Update now; your data stays.', updateGo: 'Update now', updateGetting: 'Downloading', updateAllow: 'Allow the app to install updates, then tap Update now again', updateFailed: 'Update failed, downloading in the browser instead',
     feedback: 'Feedback & issues', feedbackHint: 'An idea, or something not working? Write it here and it reaches us directly.', feedbackEmail: 'Your email (optional, for a reply)', feedbackMsg: 'Write your message…', feedbackSend: 'Send', feedbackSending: 'Sending…', feedbackSent: 'Message sent, thank you', feedbackFailed: 'Could not send, try again',
     play: 'Play', moreInfo: 'More Info', details: 'Details', charactersCast: 'Characters & cast', viewAllCast: 'View all', enlargeImage: 'View image fullscreen', loadMoreCast: 'Load more', castSearch: 'Search characters or actors…', loadingCast: 'Loading characters…', noCast: 'Character and cast information is not available for this title.', castUnavailable: 'Character information could not be loaded right now.', japaneseVoice: 'Japanese voice', actor: 'Actor', prev: 'Prev', next: 'Next',
     results: q => `Results for “${q}”`, listEmpty: 'Your list is empty', listHint: 'Press + on any card to save it here and come back to it anytime.',
-    resume: e => `Resume Ep ${e}`, inList: 'In My List', sound: 'Sound', homeNovels: 'Trending novels', homeTopNovels: 'Most read novels', homeTopMovies: 'Top rated movies', homeTopSeries: 'Top rated series', trailer: 'Trailer', episodes: 'Episodes', loadingEpisodes: 'Loading remaining episodes…', moreEpisodes: 'Show more episodes', holdOn: 'Hold on a little, this is taking longer than usual…', episodesShown: (n, total) => `Showing ${n} of ${total} episodes`, jump: 'Jump to ep…', moreLike: 'More Like This',
+    resume: e => `Resume Ep ${e}`, inList: 'In My List', sound: 'Sound', homeNovels: 'Trending novels', homeTopNovels: 'Most read novels', homeTopMovies: 'Top rated movies', homeTopSeries: 'Top rated series', trailer: 'Trailer', episodes: 'Episodes', loadingEpisodes: 'Loading remaining episodes…', moreEpisodes: 'Show more episodes', holdOn: 'Hold on a little, this is taking longer than usual…', episodesShown: (n, total) => `Showing ${n} of ${total} episodes`, watchedOf: (n, total) => `Watched \u2068${n}\u2069 of \u2068${total}\u2069`, jump: 'Jump to ep…', moreLike: 'More Like This',
     back: 'Back (Esc)', loadingServers: 'Loading servers…', builtIn: 'Built-in', builtInHint: 'Plays in the built-in player', openBrowser: 'Open in browser', adBlockOn: 'Ad blocker: on', adBlockOff: 'Ad blocker: off', adBlockHint: 'If a server refuses to play with the ad blocker, turn it off for it here', adBlockStopped: 'Ad blocker off for this server', adBlockStarted: 'Ad blocker on for this server', openBrowserTip: "If the in-app player won't load", cast: 'Cast to TV', casting: 'Playing on the TV', plyr: { restart: 'Restart', rewind: 'Back {seektime}s', play: 'Play', pause: 'Pause', fastForward: 'Forward {seektime}s', seek: 'Seek', seekLabel: '{currentTime} of {duration}', played: 'Played', buffered: 'Buffered', currentTime: 'Current time', duration: 'Duration', volume: 'Volume', mute: 'Mute', unmute: 'Unmute', pip: 'Picture in picture', enterFullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen', settings: 'Settings', menuBack: 'Back', speed: 'Speed', normal: 'Normal' }, castLooking: 'Sending the video to the TV…', castNoFile: 'No file of this episode can play on a TV', castNoTv: 'No TV found on this network', castBrowser: 'Casting works in Chrome or Edge', castPlayFirst: 'Start the video here first, then cast it', castHost: 'This server can’t be cast from the browser: pick another one', castWifi: 'Connect to the same Wi-Fi as the TV', castFailed: "Couldn't play it on the TV, try another server",
 homeHotManga: 'Trending manga', homeLatestManga: 'Latest manga chapters', homeHotNovels: 'Trending novels', homeLatestNovels: 'Latest novel chapters', epFinal: '(final)',
     prevEp: 'Previous', nextEp: 'Next', skipIntro: 'Skip intro', playback: 'Playback', heroTrailerSet: 'Auto-play trailers in the home carousel', cardStyle: 'Card style', cardStyleHint: 'Wide with a scene from the show, or tall with the full poster.', cardWide: 'Wide', cardTall: 'Tall', obHi: 'Welcome to Medflix', obHiSub: "Anime, manga, movies and series in Arabic. Let's set it up your way in two steps.", obGo: "Let's go", obInt: 'What do you follow?', obCards: 'How should cards look?', obDone: 'Start watching', obLater: 'You can change all of this later in Settings.', obSkip: 'Skip', skipIntroSet: 'Skip intro button', interests: 'My interests', interestsHint: 'Pick what you follow: unchecked sections leave the menu, home and search.', interestsMin: 'Keep at least one section', skipIntroHint: "Shows a button to skip an episode's opening while it plays.", chooseServer: 'Choose server', searchingServers: 'Searching servers…', searching: 'Searching…',
@@ -86,8 +86,8 @@ homeHotManga: 'Trending manga', homeLatestManga: 'Latest manga chapters', homeHo
     dlQueued: 'Queued', dlPaused: 'Paused', pauseAll: 'Pause all', resumeAll: 'Resume all', dlPausedAll: 'Downloads are paused', confirmDel: n => `Delete “\u2068${n}\u2069”?`, confirmDelAll: n => `Delete all ${n} downloads of this show?`, confirmDelHint: 'The downloaded files are removed from this device. This can’t be undone.', showPause: 'Pause', showResume: 'Resume', dlQueuedN: n => `${n} added to downloads`, pagesOf: (r, n) => `${r} / ${n} pages`, pagesN: n => `${n} pages`,
     epCount: n => `${n} episodes`, chCount: n => `${n} chapters`, dlActiveN: n => `${n} downloading`, deleteAll: 'Delete all', kindAnime: 'Anime',
     markRead: 'Mark as read', markUnread: 'Mark as unread', markPrevRead: 'Mark earlier chapters as read', markWatched: 'Mark as watched', markUnwatched: 'Mark as unwatched', delDownload: 'Delete download',
-    select: 'Select', autoDl: 'Auto-download new episodes', autoDlHint: 'Turn on Auto-download in the ⋮ menu of any anime or manga page to download its new episodes or chapters as they come out.', autoDlShort: 'Auto-download', autoDlAdded: n => `New releases of “\u2068${n}\u2069” will download automatically`, autoDlRemoved: 'Auto-download off', downloadAll: 'Download all', downloadAllAsk: n => `Download everything not saved yet (${n})?`, actions: 'Actions', delDownloads: 'Delete downloads', confirmDelN: n => `Delete ${n} downloads?`,
-    selectedN: n => `${n} selected`, selectAll: 'Select all',
+    select: 'Select', autoDl: 'Auto-download new episodes', autoDlHint: 'Turn on Auto-download in the ⋮ menu of any anime or manga page to download its new episodes or chapters as they come out.', autoDlShort: 'Auto-download', autoDlAdded: n => `New releases of “\u2068${n}\u2069” will download automatically`, autoDlRemoved: 'Auto-download off', downloadAll: 'Download all', downloadAllAsk: n => `Download everything not saved yet (${n})?`, downloadAskN: (n, s) => `Download ${n} episodes?` + (s ? ` ${s} already saved or downloading will be skipped.` : ''), actions: 'Actions', delDownloads: 'Delete downloads', confirmDelN: n => `Delete ${n} downloads?`,
+    selectedN: n => `${n} selected`, selectAll: 'Select all', selectAllN: n => `Select all (${n})`,
     schedSearch: 'Find a show in the schedule…', schedNone: 'Not on this week’s schedule', schedNoneHint: 'Try its English or Japanese name.',
     // the site's own section titles
     'الأكثر مشاهدة': 'Most watched anime episodes', 'أحدث الحلقات': 'Latest anime episodes', 'أحدث الأفلام': 'Latest anime movies', 'تابع المشاهدة': 'Continue Watching',
@@ -957,11 +957,56 @@ function syncTour() {
 const store = { ...(api.web ? { novels: {}, novelSeen: {}, novelMarks: {} } : {}), list: {}, history: {}, seen: {}, prefs: {}, downloads: {}, manga: {}, mangaSeen: {}, hidden: {}, streams: {} }; // hidden: cards long-pressed away, by path; streams: see play()
 const persist = k => api.set(k, store[k]);
 const inList = p => !!store.list[p];
+// removal is undoable: the exact entry (its at, so its old place) is snapshotted before
+// the delete, and one coalescing Undo toast covers a burst of fat-fingered removals (ui.md management logic)
+let listUndo = null; // {snap: {path: entry}, timer} — in memory only: a reload commits the removal
+const listUndoCommit = () => { clearTimeout(listUndo?.timer); listUndo = null; };
+function syncListCards(path) { // every copy of the card and any detail list-label follows the store
+  const on = inList(path);
+  document.querySelectorAll('.card').forEach(o => {
+    if (cardData.get(o.dataset.id)?.path !== path) return;
+    if (o.closest('#lgrid') && !on) return o.remove(); // My List page: gone means gone from the grid now
+    const f = o.querySelector('.fav');
+    if (f && !f.classList.contains('rm')) { f.classList.toggle('on', on); f.innerHTML = on ? ICON.check : ICON.plus; f.setAttribute('aria-pressed', on); f.setAttribute('aria-label', t(on ? 'listRemove' : 'listAdd')); }
+  });
+  document.querySelectorAll('[data-listbtn]').forEach(b => { if (b.dataset.listbtn === path) { b.innerHTML = (on ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList')); b.setAttribute('aria-pressed', on); } });
+  if (!on && $('#lgrid') && !$('#lgrid .card')) myList(); // last one out: the empty state, not a blank grid
+}
+function offerListUndo(snap) {
+  const batch = listUndo ??= { snap: {}, timer: 0 };
+  Object.assign(batch.snap, snap);
+  clearTimeout(batch.timer); // each removal re-arms: a sweep is one Undo, not three toasts
+  batch.timer = setTimeout(() => { if (listUndo === batch) listUndo = null; }, 5000);
+  const paths = Object.keys(batch.snap), n = paths.length;
+  toast(n > 1 ? t('removedN', n) : t('removedTitle', batch.snap[paths[0]].title), false, { label: t('undo'), fn: undoList }, 5000);
+}
+function undoList() {
+  const batch = listUndo; if (!batch) return;
+  listUndoCommit();
+  const back = Object.keys(batch.snap).filter(p => !inList(p)); // re-added meanwhile: the newer entry wins
+  back.forEach(p => store.list[p] = { ...batch.snap[p] }); // exact snapshot, at included: old place, not the top
+  if (back.length) persist('list');
+  back.forEach(syncListCards);
+  if (back.length && $('#lgrid')) myList(); // restored cards come back on My List (search text survives in listQ)
+  if (back.length) toast(back.length > 1 ? t('restoredN', back.length) : t('restored'));
+}
+async function clearList() {
+  const snap = Object.fromEntries(Object.entries(store.list).map(([p, e]) => [p, { ...e }]));
+  if (!Object.keys(snap).length) return;
+  if (!await confirmSheet(t('confirmClearList', Object.keys(snap).length), t('confirmClearListHint'), t('clearList'))) return; // bulk: confirm with the count first, then the same Undo
+  listUndoCommit();
+  store.list = {}; persist('list');
+  myList();
+  offerListUndo(snap);
+}
 function toggleList(item) {
-  if (inList(item.path)) delete store.list[item.path];
+  const had = inList(item.path), snap = had ? { ...store.list[item.path] } : null; // snapshot before delete, at and all
+  if (had) delete store.list[item.path];
   else store.list[item.path] = { path: item.path, title: item.title, poster: item.poster, type: item.type, at: Date.now() };
   persist('list');
-  toast(inList(item.path) ? t('added', item.title) : t('removed'));
+  syncListCards(item.path);
+  if (had) offerListUndo({ [item.path]: snap });
+  else { if (listUndo) delete listUndo.snap[item.path]; toast(t('added', item.title)); } // a fresh add is the latest intent: undo must not resurrect the old entry over it
   // the website's sync tour: once, when there's first something to sync (not over a first visit's loading page)
   if (api.web && inList(item.path) && !store.prefs.syncTour) setTimeout(() => { if ($('.sheet-wrap, .tour-wrap')) return; store.prefs.syncTour = 1; persist('prefs'); syncTour(); }, 1200);
   return inList(item.path);
@@ -978,10 +1023,14 @@ new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.querySele
   .observe(document.body, { childList: true, subtree: true });
 
 let toastT;
-function toast(msg, bad) {
+function toast(msg, bad, act, ms) { // act {label, fn}: an optional action button (Undo); existing callers unchanged
   const t = $('#toast');
-  t.textContent = msg; t.classList.add('show'); t.classList.toggle('bad', !!bad);
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+  t.classList.toggle('act', !!act);
+  t.replaceChildren();
+  const s = document.createElement('span'); s.textContent = msg; t.append(s); // textContent: titles can't inject markup
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-act'; b.textContent = act.label; b.onclick = () => { t.classList.remove('show'); clearTimeout(toastT); act.fn(); }; t.append(b); }
+  t.classList.add('show'); t.classList.toggle('bad', !!bad && !act);
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), act ? (ms || 5000) : 2200);
 }
 
 // ---------- components ----------
@@ -1000,7 +1049,7 @@ function card(c, i = 0) {
     ${c.badge ? `<span class="badge">${esc(c.badge.replace(/\bEP\b|الحلقة/, t('ep')).replace('والأخيرة', t('epFinal')))}</span>` : ''}
     ${c.rm ? `<button class="fav rm" title="${t('remove')}" aria-label="${t('remove')}">${ICON.x}</button>`
       : show.startsWith('/airing/') ? '' // a schedule card: not a show page yet (found on witanime when opened), so nothing to list
-      : `<button class="fav ${inList(show) ? 'on' : ''}" title="${t('myList')}">${inList(show) ? ICON.check : ICON.plus}</button>`}
+      : `<button class="fav ${inList(show) ? 'on' : ''}" title="${t('myList')}" aria-label="${t(inList(show) ? 'listRemove' : 'listAdd')}" aria-pressed="${inList(show)}">${inList(show) ? ICON.check : ICON.plus}</button>`}
     <div class="meta"><div class="t" dir="auto" title="${esc(c.title)}">${esc(c.title)}</div>
       <div class="s">${c.year ? `<span>${esc(c.year)}</span>` : ''}${h?.ep ? `<span>${t('epShort')} ${esc(h.ep)}</span>` : ''}</div></div>
   </div>`;
@@ -1133,6 +1182,7 @@ function selectable(list, all, acts, run) {
   const sync = () => {
     $('#selbar').hidden = !picks;
     $('#selN').textContent = t('selectedN', picks?.size || 0);
+    const selAll = $('#selAll'); if (selAll) selAll.textContent = t('selectAllN', all().length); // the label carries its scope's count
     $('#selBtn')?.classList.toggle('on', !!picks);
     list.classList.toggle('selecting', !!picks);
     list.querySelectorAll('[data-pick]').forEach(el => el.classList.toggle('sel', !!picks?.has(el.dataset.pick)));
@@ -2224,8 +2274,7 @@ function offline(epPath) {
   const d = store.downloads[epPath];
   if (d?.state !== 'done') return location.replace(epPath.startsWith('/cinema/') ? edHref(epPath.slice(8)) : playHash(epPath));
   store.history[d.show] = { show: d.show, ...(d.slug ? { slug: d.slug } : { epPath }), ep: d.ep, title: d.title, poster: d.poster, at: Date.now() }; // a series' entry is by slug (cinema.js)
-  store.seen[epPath] = 1;
-  persist('history'); persist('seen');
+  persist('history'); // seen waits for the video to actually play (below): opened is not watched
   view.innerHTML = `<div class="player">
     <header>
       <button class="icon-btn" id="back" title="${t('back')}" aria-label="${t('back')}">${ICON.back}</button>
@@ -2239,6 +2288,7 @@ function offline(epPath) {
     ${playBar(true)}
   </div>`;
   $('#back').onclick = () => (history.length > 1 ? history.back() : (location.hash = '#/downloads'));
+  $('.player video')?.addEventListener('playing', () => { if (!store.seen[epPath]) { store.seen[epPath] = 1; persist('seen'); } }, { once: true });
   if (epPath.startsWith('/watch/')) { const v = $('.player video'); skipIntro(d.title, '', d.ep, () => v.currentTime, at => { v.currentTime = at; }); if (!epPath.startsWith('/watch/movie/')) markFiller(d.title, '', d.ep); } // not a film or a series: they aren't on AniSkip
 }
 
@@ -2249,13 +2299,15 @@ function myList() {
   const all = Object.values(store.list).sort((a, b) => b.at - a.at), nh = Object.keys(store.hidden).length;
   const kinds = ['anime', 'cinema', 'manga', 'novels'].filter(k => all.some(i => listKindOf(i.path) === k));
   if (kinds.length < 2 || !kinds.includes(listKind)) listKind = ''; // its last title gone: back to all
-  view.innerHTML = `<div class="page"><h1>${t('myList')}${nh ? ` <a class="btn ghost small h1-btn" href="#/hidden">${ICON.eyeSlash} ${t('openHidden', nh)}</a>` : ''}</h1>${!all.length ? emptyState(ICON.bookmark, t('listEmpty'), t('listHint')) : `
+  view.innerHTML = `<div class="page"><h1>${t('myList')}${nh ? ` <a class="btn ghost small h1-btn" href="#/hidden">${ICON.eyeSlash} ${t('openHidden', nh)}</a>` : ''}${all.length ? ` <button type="button" class="btn ghost small h1-btn" id="lclear">${ICON.trash} ${t('clearList')}</button>` : ''}</h1>${!all.length ? emptyState(ICON.bookmark, t('listEmpty'), t('listHint')) : `
     <form class="fsearch" id="lsearch">${ICON.search}<input type="search" enterkeyhint="search" autocomplete="off" placeholder="${t('listSearchPh')}" aria-label="${t('listSearchPh')}" value="${esc(listQ)}"></form>
     ${kinds.length > 1 ? `<div class="fchips" id="lkinds">${['', ...kinds].map(k => `<button type="button" class="fchip list-kind ${k === listKind ? 'on' : ''}" data-k="${k}" aria-pressed="${k === listKind}">${t(k || 'all')}</button>`).join('')}</div>` : ''}
     <div id="lgrid"></div>`}</div>`;
   if (!all.length) return;
-  // only the cards: the box keeps its focus and the phone its keyboard while typing
-  const draw = () => { const q = listQ.trim().toLowerCase(); $('#lgrid').innerHTML = grid(all.filter(i => (!listKind || listKindOf(i.path) === listKind) && (i.title || '').toLowerCase().includes(q))); };
+  // only the cards: the box keeps its focus and the phone its keyboard while typing.
+  // recomputed from the store every time: a removal inside the search must not resurrect on the next keystroke
+  const draw = () => { const q = listQ.trim().toLowerCase(), cur = Object.values(store.list).sort((a, b) => b.at - a.at); $('#lgrid').innerHTML = grid(cur.filter(i => (!listKind || listKindOf(i.path) === listKind) && (i.title || '').toLowerCase().includes(q))); };
+  $('#lclear').onclick = clearList;
   draw();
   $('#lsearch input').oninput = e => { listQ = e.target.value; draw(); };
   $('#lsearch').onsubmit = e => { e.preventDefault(); e.target.querySelector('input').blur(); }; // done typing: put the keyboard away, keep the results
@@ -2394,7 +2446,7 @@ async function title(path, force) {
       chips: [...d.tags.filter(x => !/^\d+\.\d+$/.test(x)), ...d.genres], desc: d.desc, rating: Ratings.slot({title:d.title, alt:d.alt, type:"anime", path}),
       play: first && { href: playHash(first), label: h ? t('resume', h.ep) : t('play') },
       actions: `${api.web && type==='movie' && first ? `<button class="btn ghost" id="web-film-dl">${ICON.download} ${t('downloadShort')}</button>` : ''}
-            <button class="btn ghost" id="fav">${inList(path) ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList')}</button>`,
+            <button class="btn ghost" id="fav" data-listbtn="${esc(path)}" aria-pressed="${inList(path)}">${inList(path) ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList')}</button>`,
       more: `${d.trailer ? `<button class="btn ghost" id="trl">${ICON.play} ${t('trailer')}</button>` : ''}
             ${type === 'anime' ? `<button class="btn ghost" id="grf">${ICON.star} ${t('epRatings')}</button>` : ''}` })}
     ${d.info.length ? `<div class="infos">${d.info.map(([k, v]) => `<div><span>${esc(k)}</span>${esc(v)}</div>`).join('')}</div>` : ''}
@@ -2418,14 +2470,16 @@ async function title(path, force) {
     .filter(e => f ? parseFloat(e.ep) === +f // the number itself: 1 is episode 1, not 10-19. Typed, it shows even if hidden
       : !store.prefs.hideFiller || kinds[+e.ep] !== 'filler' || h?.epPath === e.path); // the one left off at stays: mixed ones too, they hold canon
   const shown = () => matching().slice(0, episodeLimit);
+  const hi = h ? matching().findIndex(e => e.path === h.epPath) : -1; // carry-on seed: a long show opens on its marker, not 900 rows above it
+  if (hi >= EPISODE_BATCH) episodeLimit = Math.ceil((hi + 1) / EPISODE_BATCH) * EPISODE_BATCH;
   const drawEps = () => eps && keepEpisodePosition(eps, () => {
-    const visible = shown(), total = matching().length;
-    eps.innerHTML = visible.map(e => epRow(e.ep, { ...info[+e.ep], kind: kinds[+e.ep] }, d.banner || d.poster, playHash(e.path), store.seen[e.path], h?.epPath === e.path, e.path)).join('')
+    const visible = shown(), total = matching().length, hh = store.history?.[d.path] || h; // fresh pointer: marking repairs it and the marker must move (d.path, not the route path: the test slice has no path var)
+    eps.innerHTML = visible.map(e => epRow(e.ep, { ...info[+e.ep], kind: kinds[+e.ep] }, d.banner || d.poster, playHash(e.path), store.seen[e.path], hh?.epPath === e.path, e.path)).join('')
       + (d.episodesPending ? epSkeleton(Math.max(0, episodeLimit - visible.length)) : '');
     const button = $('#ep-more');
     button.style.visibility = total > visible.length || d.episodesPending ? '' : 'hidden';
     button.disabled = !!d.episodesPending && total <= visible.length;
-    $('#ep-count').textContent = d.episodesPending ? t('loadingEpisodes') : t('episodesShown', visible.length, total);
+    $('#ep-count').textContent = d.episodesPending ? t('loadingEpisodes') : `${t('episodesShown', visible.length, total)} · ${t('watchedOf', d.episodes.reduce((n, e) => n + !!store.seen[e.path], 0), d.episodes.length)}`;
   });
   drawEps();
   if (eps) {
@@ -2439,7 +2493,7 @@ async function title(path, force) {
       eps.querySelectorAll('[data-pick]')[before]?.focus({ preventScroll: true });
     };
     $('#rev').onclick = () => { rev = !rev; drawEps(); };
-    epActions(eps, actionEpisodes, () => shown().map(e => e.path), drawEps,
+    epActions(eps, actionEpisodes, () => matching().map(e => e.path), drawEps, // select-all scope is the filtered catalog, labelled with its count in the selbar — never silently the rendered 24
       e => ({ id: e.id, epPath: e.id, show: showOf(e.id), title: d.title, ep: e.ep, poster: d.poster }), d.title);
   }
   if (type === 'anime' && eps) {
@@ -2497,8 +2551,8 @@ function epActions(list, eps, ids, redraw, job, title) {
   const saved = e => store.downloads[e.id]?.state === 'done';
   const free = e => !store.downloads[e.id] || failedDl(store.downloads[e.id]); // not saved nor on its way
   const acts = (ps, one) => [
-    (!one || !store.seen[ps[0]]) && ['seen', t('markWatched')],
-    (!one || store.seen[ps[0]]) && ['unseen', t('markUnwatched')],
+    pick(ps).some(e => !store.seen[e.id]) && ['seen', t('markWatched')], // over the pick, not just its head: a mixed selection offers only what changes something
+    pick(ps).some(e => store.seen[e.id]) && ['unseen', t('markUnwatched')],
     pick(ps).some(free) && ['dl', t('downloadShort')],
     pick(ps).some(saved) && ['del', t(one ? 'delDownload' : 'delDownloads')],
     one && ['select', t('select')],
@@ -2506,7 +2560,22 @@ function epActions(list, eps, ids, redraw, job, title) {
   const run = async (v, ps) => {
     const xs = pick(ps);
     if (v === 'select') return selectFrom(ps[0]);
-    if (v === 'seen' || v === 'unseen') { for (const e of xs) v === 'seen' ? (store.seen[e.id] = 1) : delete store.seen[e.id]; persist('seen'); }
+    if (v === 'seen' || v === 'unseen') {
+      const on = v === 'seen';
+      for (const e of xs) on ? (store.seen[e.id] = 1) : delete store.seen[e.id];
+      persist('seen');
+      // carry-on repair: manual marking must not leave Resume pointing at a watched episode (or miss the retreat when unmarking the pointed one)
+      const moved = Object.entries(store.history).filter(([, x]) => xs.some(e => e.id === (x.epPath || (x.slug ? '/cinema/' + x.slug : ''))));
+      for (const [hk, h] of moved) {
+        const at = eps.findIndex(e => e.id === (h.epPath || '/cinema/' + h.slug));
+        if (at < 0) continue;
+        const target = on ? eps.slice(at + 1).find(e => !store.seen[e.id]) : [...eps.slice(0, at)].reverse().find(e => !store.seen[e.id]) || eps[at];
+        if (!target) delete store.history[hk]; // watched through the pointed episode: caught up, no Resume
+        else if (target.id !== eps[at].id) store.history[hk] = { ...h, ...(h.slug && target.id.startsWith('/cinema/') ? { slug: target.id.slice(8), epPath: undefined } : { epPath: target.id }), ep: target.ep, at: Date.now() };
+      }
+      if (moved.length) persist('history');
+    }
+    if (v === 'dl' || v === 'zip') { const todo = xs.filter(free); if (todo.length > 10 && !await confirmSheet(t('downloadAskN', todo.length, xs.length - todo.length), '', t('downloadShort'))) return; } // bulk downloads confirm with the count (and skips) before anything queues or fetches
     if (api.web && (v==='dl'||v==='zip')) { const here=location.hash;await WebDownloads.downloadVideo(xs.map(job),v==='zip');if(location.hash===here)redraw();return; }
     if (v === 'dl') {
       const todo = xs.filter(free);
@@ -2557,9 +2626,8 @@ async function play(epPath) {
   }
   const idx = d.episodes.findIndex(e => e.path === epPath);
   const ep = d.episodes[idx]?.ep ?? epPath.split('/').pop();
-  store.history[show] = { show, epPath, ep, title: d.title, poster: d.poster, at: Date.now() };
-  store.seen[epPath] = 1;
-  persist('history'); persist('seen');
+  store.history[show] = { show, epPath, ep, title: d.title, poster: d.poster, at: Date.now() }; // last opened: the pointer moves now, seen only once playback starts (below)
+  persist('history');
 
   const prev = d.episodes[idx - 1], next = d.episodes[idx + 1];
   castInfo = { links: () => animeDownloadLinks(epPath, d.title, d.alt, ep), poster: d.poster };
@@ -2792,6 +2860,7 @@ async function play(epPath) {
     const s = cur;
     watchServer(() => here() && my === seq, picked, () => {
       started = true; bad.delete(s); draw();
+      if (!store.seen[epPath]) { store.seen[epPath] = 1; persist('seen'); } // actually playing: now it counts as watched, not at tap time
       if (resumeAt) { api.playerSeek?.(resumeAt); resumeAt = 0; }
       store.prefs.server = s.label; (store.prefs.showServer ||= {})[show] = s.label; persist('prefs');
     }, () => {

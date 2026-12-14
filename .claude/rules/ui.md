@@ -99,6 +99,39 @@ offset 2px — don't remove it (range inputs ring the thumb instead).
 Icon-only buttons need `aria-label`/`aria-pressed`; decorative posters `alt=""`
 when the title beside them already names the card.
 
+## Management & content logic
+
+How stateful actions behave — the logic behind the pixels. Shared fixes go in the
+shared function (`toggleList`, `epActions`, `settingsView`), never forked per call site.
+
+- **Destructive actions are recoverable.** Removing one item (My List, hidden, seen):
+  instant + Undo toast holding an exact snapshot (including the sort key `at`, so the
+  item returns to its old place, not the top); fast successive removals coalesce into
+  one batch. Bulk/clear-all: `confirmSheet` stating the count first, then the same
+  Undo. Files-on-disk deletes (downloads) keep their confirm sheet — undo can't undelete files.
+- **Settings have one source and take effect live.** One builder serves phone page and
+  desktop modal; persist the whole key (`persist('prefs')`); default-on prefs read as
+  `=== false` so existing users see no change. A display pref that must flip everywhere
+  at once — behind the open modal, on already-rendered rows, on async-inserted badges —
+  uses a `body` class (`applyCards`/`tall-cards` precedent), not a render-time gate.
+- **Seen ≠ opened.** Marking an episode seen happens when playback actually starts,
+  not when its row is tapped (a dead host must not consume the episode). Manual
+  mark/unmark repairs the carry-on pointer in the same helper: watching through the
+  pointed episode advances to the next unwatched, unmarking it retreats to the
+  previous unwatched; all seen = caught up, no Resume offered. One shared helper
+  (`markSeen`-style) for episode list, downloads list, player and cinema — no hand-rolled copies.
+- **Long lists stay navigable.** Batch/paginate rendering (24 at a time), seed the first
+  window so the carry-on marker is in the DOM, and show progress (`watched/total`).
+  "Select all" must say its scope (rendered slice vs filtered catalog) in its label —
+  never silently mean 24 of 1,200. Catch-up needs range operations over catalog order
+  (mark previous watched, select from/to here), not just per-row ticks; large ranges
+  confirm with a count. Ranges ignore view filters (reverse, hide-filler) and say so.
+- **Bulk downloads are batched and guarded.** Queue once, persist once, pump once
+  (the `queueChapters` pattern), one toast; confirm past a small threshold naming the
+  count and how many are skipped (already saved/downloading). On the website, never
+  collect an unbounded multi-file batch in memory: chunk it, and save partial results
+  when one host fails (the manga `gather()` behaviour), instead of all-or-nothing.
+
 ## Android parity
 
 Web and Android are one app in two shells. A UI change lands in both:

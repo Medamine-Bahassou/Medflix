@@ -1,0 +1,6 @@
+- Finds the single source first: one settingsView serves phone page and desktop modal; adds ONE row, not two copies.
+- Correct persistence: prefs whole-key via persist('prefs'), default-on/off pattern matching neighbours (=== false checks), reload-safe.
+- Immediate effect: handler redraws what it changes (route() behind the modal like neighbours), not "applies on next launch".
+- Strings in STR ar+en via t(); Android Str.kt noted as generated mirror with the same keys/copy.
+- Checks the current code/settings structure before proposing (fetches/reads current settingsView), smallest diff on the existing Playback-style section.
+- Says how it would verify: toggle off/on, reload, phone page + desktop modal both.

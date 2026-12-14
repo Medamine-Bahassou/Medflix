@@ -1,0 +1,1 @@
+Improve the title (detail) page's primary actions on mobile — Play/continue, My List, Download, Trailer: their order, grouping and management logic (what happens on tap, when downloaded, when in list). Propose the implementation with code — do not edit files.

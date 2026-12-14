@@ -6,3 +6,4 @@ www/
 *.log
 # RSI before-copies duplicate git history
 .rsi/snapshots/
+.rsi/sessions/

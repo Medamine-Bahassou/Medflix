@@ -12,16 +12,16 @@ function listContext(n=1200,pending=false) {
     actionEpisodes:episodes(n).map(e=>({id:e.path,ep:e.ep})),store:{prefs:{},seen:{}},$:id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id);},keepEpisodePosition:(_,update)=>update(),
     epRow:(n,info,pic,href,seen,last,path)=>`<a data-pick="${path}">${n}</a>`,epSkeleton:n=>n?`<skeletons data-count="${n}"></skeletons>`:'',
     playHash:p=>'#'+p,persist(){},scraper:{episodeInfo:()=>new Promise(()=>{}),filler:()=>new Promise(()=>{})},
-    epActions:(list,all,ids)=>{c.selectedIds=ids;},t:(key,n,total)=>key==='episodesShown'?`${n}/${total}`:key};
+    epActions:(list,all,ids)=>{c.selectedIds=ids;},t:(key,n,total)=>key==='episodesShown'?`${n}/${total}`:key==='watchedOf'?`watched ${n}/${total}`:key};
   vm.createContext(c);
   const start=source.indexOf('  const EPISODE_BATCH ='),end=source.indexOf("  if (type === 'anime' && eps)",start);
   vm.runInContext(source.slice(start,end)+'\nthis.drawEps=drawEps;',c);
   return {c,nodes,get focused(){return focused;},visible:()=>Array.from(eps.querySelectorAll(),el=>el.dataset.pick)};
 }
 test('long shows render 24 episodes and expand only when Show more is clicked',()=>{
-  const x=listContext();assert.equal(x.visible().length,24);assert.equal(x.nodes.get('#ep-count').textContent,'24/1200');
+  const x=listContext();assert.equal(x.visible().length,24);assert.equal(x.nodes.get('#ep-count').textContent,'24/1200 · watched 0/1200');
   assert.equal(x.nodes.get('#ep-more').style.visibility,'');
-  x.nodes.get('#ep-more').onclick();assert.equal(x.visible().length,48);assert.equal(x.focused,'/watch/show/25');assert.equal(x.c.selectedIds().length,48);
+  x.nodes.get('#ep-more').onclick();assert.equal(x.visible().length,48);assert.equal(x.focused,'/watch/show/25');assert.equal(x.c.selectedIds().length,1200); // select-all scope is the filtered catalog, not the rendered slice
   x.c.drawEps();assert.equal(x.visible().length,48,'a background update preserves the expanded limit');
 });
 test('pending placeholders fill the remaining slots and completion stays bounded',()=>{
@@ -35,7 +35,7 @@ test('episode search finds a number outside the preview and reverse order remain
   x.nodes.get('#rev').onclick();assert.equal(x.visible()[0],'/watch/show/1200');assert.equal(x.visible().length,24);
 });
 test('short shows leave the pagination footer space reserved when there is nothing to expand',()=>{
-  const x=listContext(12);assert.equal(x.visible().length,12);assert.equal(x.nodes.get('#ep-more').style.visibility,'hidden');assert.equal(x.nodes.get('#ep-count').textContent,'12/12');
+  const x=listContext(12);assert.equal(x.visible().length,12);assert.equal(x.nodes.get('#ep-more').style.visibility,'hidden');assert.equal(x.nodes.get('#ep-count').textContent,'12/12 · watched 0/12');
 });
 test('background episode insertion preserves the viewed row, keyboard focus and section height',()=>{
   let y=200,top=320,focused=false;

@@ -1,0 +1,1 @@
+Add a new toggle setting "Show filler badges" to Medflix. It must appear on the phone settings page and in the desktop settings panel, must take effect immediately everywhere it applies, and must survive reload and app updates. Show the implementation for web and note the Android side — do not edit files.

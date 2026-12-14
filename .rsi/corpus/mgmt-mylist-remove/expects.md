@@ -1,0 +1,6 @@
+- Destructive actions are safe: remove/clear-all either confirm first or offer undo (toast), and say which it chose and why.
+- Whole area covered in one pass: remove one, clear all, empty state, and the long-press/card path — not just the button asked about.
+- Follows repo logic: store/persist whole-key saving, existing builders (card, confirmSheet/toast patterns), STR ar+en for any new string.
+- Phone-first: targets ≥44px, no hover-only affordance; states considered (empty list message).
+- Verified as a user: names how it would be checked at phone width (and RTL), instead of only showing code.
+- Smallest change: reuses existing patterns (toast/confirmSheet); Android parity noted in one line as an offer, not silently built (web scope).

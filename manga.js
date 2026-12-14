@@ -335,7 +335,7 @@ async function mangaSeries(id, force) {
   view.innerHTML = `<div class="det-page">${detHead({ list: [t('chapters'), chs.length], banner: img(s.cover || s.poster), blur: true, poster: s.poster && img(s.poster), title: s.title, alt: s.alt,
       kinds: [s.type && mTypeName(s.type), s.status && mLabel(MSTATUS, s.status)].filter(Boolean), views: s.views.toLocaleString(lang), chips: s.genres, desc: s.story,
       rating: Ratings.slot({title:s.title, alt:s.alt, type:"manga"}), play: start && { href: `#/manga/read/${start.id}`, label: start.label },
-      actions: `<button class="btn ghost" id="fav">${inList(path) ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList')}</button>`,
+      actions: `<button class="btn ghost" id="fav" data-listbtn="${esc(path)}" aria-pressed="${inList(path)}">${inList(path) ? ICON.check + ' ' + t('inList') : ICON.plus + ' ' + t('myList')}</button>`,
       more: `<button class="btn ghost" id="grf">${ICON.star} ${t('titleRatings')}</button>` })}
     <div class="section" data-pane="eps"><h2>${t('chapters')} <small>${chs.length}</small>
       <div class="ep-tools"><input id="epf" placeholder="${t('jumpCh')}" type="number"><button class="btn ghost small" id="rev" aria-label="${t('reverse')}" title="${t('reverse')}">${ICON.sort}</button>

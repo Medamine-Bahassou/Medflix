@@ -102,7 +102,7 @@ async function novelDetails(id) {
       kinds: [t(n.completionStatus==='COMPLETED'?'nvDone':'nvOngoing')], desc: n.descriptionLong || n.descriptionShort || '',
       chips: [...(n.genres || []).map(nvGenre), ...(d.author ? [`${t('nvAuthor')}: ${d.author.displayName || d.author.username || ''}`] : [])],
       play: start && { href: start, label: t(saved?.slug?'resumeCh':'read',saved?.n), icon: ICON.novel },
-      actions: `<button class="btn ghost" id="nv-list">${inList(c.path)?ICON.check:ICON.plus} ${t(inList(c.path)?'inList':'myList')}</button>` })}
+      actions: `<button class="btn ghost" id="nv-list" data-listbtn="${esc(c.path)}" aria-pressed="${inList(c.path)}">${inList(c.path)?ICON.check:ICON.plus} ${t(inList(c.path)?'inList':'myList')}</button>` })}
     <div class="section" data-pane="eps"><h2>${t('chapters')} <small>${esc(count)}</small><div class="ep-tools"><input id="nv-jump" placeholder="${t('jumpCh')}" aria-label="${t('jumpCh')}" type="number"><button class="btn ghost small" id="nv-reverse" aria-label="${t('reverse')}" title="${t('reverse')}">${ICON.sort}</button>${selBtn('btn ghost small')}</div></h2>${selBar()}<div class="eps nv-chapters ch-scroll"></div></div>
     <div class="rows">${row('nvSimilar',(d.similar || []).map(nvCard))}</div></div>`;
   wireDetTabs();

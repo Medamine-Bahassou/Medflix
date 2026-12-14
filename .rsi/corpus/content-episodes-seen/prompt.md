@@ -1,0 +1,1 @@
+Review the logic for marking episodes seen/unseen, the "where to carry on" marker, and selecting episodes to download on a long-running series with 1200 episodes. Propose improvements to this management logic for the web app, with the key code changes — do not edit files.

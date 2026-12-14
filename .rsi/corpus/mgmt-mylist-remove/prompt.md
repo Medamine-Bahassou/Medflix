@@ -1,0 +1,1 @@
+On mobile, removing shows from My List is easy to fat-finger and there is no way back if you remove the wrong one. Improve the management logic for My List on the web app: how removing a single show, clearing the list, and undoing a mistake should work. Propose the implementation with code — do not edit files.

@@ -240,7 +240,7 @@ input:focus-visible, select:focus-visible { outline: none; }
 .card:hover .fav, .card .fav:focus-visible { opacity: 1; transform: none; }
 @media (hover: none) { .card .fav.on { opacity: 1; transform: none; } }
 .card .fav svg { width: 14px; height: 14px; }
-.card .fav::after { content: ""; position: absolute; inset: -8px; } /* bigger tap area than the visible circle */
+.card .fav::after { content: ""; position: absolute; inset: -9px; } /* bigger tap area than the visible circle: 26px phone circle -> 44px hit area */
 .card .fav.on { background: rgba(0, 0, 0, .82); color: #fff; }
 .card .prog { position: absolute; inset-inline-start: 0; bottom: 0; height: 3px; background: var(--red); }
 /* tall cards (settings, app.js cardShape): the whole 2:3 poster, narrower so a row still holds as many. the top 10 keeps its own size */
@@ -412,6 +412,9 @@ body.tall-cards .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1
   display: flex; align-items: center; gap: 10px; padding: 11px; padding-inline: 14px 18px; border-radius: var(--r-pill); background: var(--glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 14px 36px rgba(0, 0, 0, .72), inset 0 1px 0 var(--w1f), 0 0 0 1px var(--w12); color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.4; opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .25s, transform .3s var(--ease); }
 #toast::before { content: ""; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--red) center / 13px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='white'%3E%3Cpath d='M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E"); }
 #toast.show { opacity: 1; transform: none; }
+#toast.act { pointer-events: auto; } /* only the Undo case is tappable; plain toasts stay click-through */
+.toast-act { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: var(--red); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.toast-act:active { transform: scale(.96); }
 .refresh { margin-inline-start: auto; }
 [dir=auto] { unicode-bidi: plaintext; }
 

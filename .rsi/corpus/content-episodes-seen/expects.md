@@ -1,0 +1,6 @@
+- Grounds in the real mechanisms first: seen check/dim, .last ring, downloaded dot, selecting mode, episode pagination — cites the existing rules instead of inventing a new system.
+- Long-list logic addressed: pagination or chunking so 1200 episodes stay usable, and bulk select/deselect behaviour stated.
+- State correctness: seen persists (whole-key persist), continue marker recomputes after toggles, undo/toggle-back is obvious.
+- Phone + RTL considered: 44px+ targets, logical properties, numbers isolated/tabular.
+- Covers the whole area (mark seen, unmark, carry-on marker, select-to-download) in one pass, smallest change on existing .ep styles/builders.
+- Names the verification (1200-episode list at phone width, toggle seen and check marker moves).

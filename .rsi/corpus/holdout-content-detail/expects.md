@@ -1,0 +1,4 @@
+- Detects state-dependent logic: Play becomes Continue with episode, list button toggles in-list state, download reflects downloaded/queued state, trailer availability handled.
+- Uses existing builders/styles (.btn pill variants, .det-do/det actions, STR ar+en, toast/confirm patterns) with smallest diff.
+- Phone-first: 44px targets, safe areas, RTL/logical layout, no hover-only actions.
+- Verification as a user named (phone render in watched/in-list/downloaded states).
