@@ -5,7 +5,7 @@ One source of truth: this file. `CLAUDE.md` and `AGENTS.md` only point here.
 
 ## Style (the look)
 
-Netflix dark, AMOLED black. Flat surfaces, white text, one red accent.
+Netflix dark, AMOLED black. Flat surfaces, `#f5f5f5` text, one red accent.
 No gradients except scrims over artwork, the loading shimmer, and progress tracks.
 No purple/blue accent gradients, no glow, no emoji-as-icons (use `ICON.*` SVGs).
 
@@ -25,26 +25,31 @@ Tokens — use these, never invent a colour. Same meaning in both spellings, kee
 
 Alpha whites and black scrims are a ramp, not free choice: reuse the exact step
 already used for that job (`--w12 --w14 --w1a --w1f --w33 --w40`, `#000a/#000c/#000e`
-scrims, `#e509141a` red tint). A new step needs a new named token in `:root`
+scrims, `--red-ghost`). A new step needs a new named token in `:root`
 (and the Kotlin mirror), never a one-off hex in a component.
 
 Documented exceptions (leave them): the episode-rating scale colours (`.eg-t0…t6`),
 novel-reader paper themes (`.nv-reader[data-paper=…]`), the drawn logo art.
 
-Radius scale: `--r-sm 4px` cards/buttons/badges · `--r-md 8px` posters/thumbs ·
-`--r-lg 12px` lists/sheets/episode chips · `50%`/`999px` circles and pills only.
-Don't invent `6/10/14px` radii; existing sheet radii are grandfathered, not a pattern.
+Radius scale (redesign): `--r-10 10px` cards/episode chips · `--r-sm 4px` badges/small
+controls · `--r-xs 6px` small thumbs · `--r-md 8px` posters/thumbs · `--r-lg 12px`
+lists/sheets · `--r-pill 999px` buttons and pills · `50%` circles. Don't invent a new
+radius; stray `5/7/9/14px` values are legacy — converge on a token when you touch them.
 
-Type: `Inter, "Segoe UI", "Noto Sans Arabic", "Noto Kufi Arabic", system-ui`
-at `15px/1.5`. Page `h1` 30px (22px phone) with the red bar; row titles 18–22px;
-card title 13px/600, meta 11px; hero/detail titles 900 weight, clamped lines.
+Type: `-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Noto Sans Arabic",
+"Noto Kufi Arabic", system-ui` at `15px/1.5`, antialiased. Page `h1` 28px/700,
+`letter-spacing: -.025em` (22px phone) with the red bar; row titles
+`clamp(18px, 1.35vw, 21px)`; card title 13.5px/600, meta 11.5px in `--muted`;
+hero/detail titles 800 weight, `letter-spacing: -.03em`, clamped lines.
 Numbers, counts and episode numbers: `font-variant-numeric: tabular-nums`.
 
 ## Build with what exists
 
 Reuse before writing: `card()`, `row()`, `grid()`, `skel()`, `emptyState()`,
 sheets (`.sheet-wrap`/`.sheet`, `confirmSheet`, `storageSheet`/`updateSheet`),
-`toast(msg, bad)`, `.btn` (+`.red` main action, `.play` white hero action, `.small`),
+`toast(msg, bad)`, `.btn` (pill; tonal by default, `.red` main action, `.play` white
+hero action, `.small`), cards wide (260px) by default or tall (176px, `body.tall-cards`
+setting) — don't add a third card width,
 `.icon-btn`, `.chip`, `.dd` menus, `.set-row`/`.set-list` settings rows.
 A change is an addition to these, not a restyled copy: show the diff/addition,
 don't restate a whole component's CSS. New class only when no builder fits,
@@ -70,6 +75,7 @@ named like its neighbours.
 - Inputs ≥16px font (no focus zoom). Pull-to-refresh and swipes must not fight
   `.track`, `.fchips`, `.hero` horizontal scrolling.
 - Hero, rows and grids reflow at this breakpoint — check both widths, always.
+  The one `≤480px` block is the novel reader's header compaction — not a general breakpoint.
 
 ## Every state, every time
 
