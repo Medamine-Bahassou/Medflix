@@ -1,0 +1,1 @@
+The episode chips (.ep) feel cramped on phones. Propose the smallest change that makes them comfortable to tap without changing the desktop look. Show the exact CSS change and say what else (if anything) must change. Do not edit files.

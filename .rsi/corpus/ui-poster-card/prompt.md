@@ -1,0 +1,1 @@
+Build a poster card for Medflix: cover image, title, year/rating line, a favourite button, a progress bar, and a "NEW" badge. It must work in a horizontal row on desktop and phone, in Arabic (RTL) and English. Show the code (CSS + HTML shape) — do not edit the app, just produce the implementation.

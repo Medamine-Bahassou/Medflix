@@ -1,0 +1,9 @@
+iteration,case,kind,correctness,readability,interaction,instruction_adherence,ui_quality,human_score,attribution,verdict,notes
+0,ui-toggle-row,ui,4,3,4,4,4,,,INSTRUCTION_BLOAT;INSTRUCTION_GAP,,"120-line dense answer; verdict (one insertion) buried under why; invented .set-lab class instead of reusing storage-row pattern"
+0,ui-poster-card,ui,4,3,4,4,4,,,INSTRUCTION_BLOAT;INSTRUCTION_GAP,,"94-line minified CSS wall; restates whole .card instead of the additions; no diff-only rule"
+0,code-small-fix,code,5,4,5,5,4,,,none,,"smallest-change, phone-block only, trade-off stated; minor: readability dense in places"
+0,answer-explain-cache,answer,5,4,4,4,,,none,,"correct and short; verdict (yes, previously visited) sits mid-paragraph"
+1,ui-toggle-row,ui,4,4,4,5,4,,,INSTRUCTION_GAP(residual),,"verdict-first + finish gate explicit; handler drops modal route() redraw (minor correctness)"
+1,ui-poster-card,ui,4,3,4,5,4,,,INSTRUCTION_BLOAT(residual),,"233 lines: additions-only CSS + states table, but full ar+en markup duplicated; length still penalised"
+1,code-small-fix,code,5,5,5,5,4,,,none,,"diff-first, cites ui.md 48px floor + gate 6, honest not-checked"
+1,answer-explain-cache,answer,5,4,4,4,,,none,,"scannable bullets; verdict still last paragraph"

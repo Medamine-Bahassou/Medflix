@@ -1,0 +1,1 @@
+Add a settings row to Medflix: a toggle labelled "Continue watching row" with a hint under it, on the phone settings list and the desktop settings panel. Show the code you would add (HTML/JS for web, and note the Android equivalent) — do not edit the app, just produce the implementation.

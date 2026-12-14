@@ -90,6 +90,8 @@ val Bg = Color(0xFF000000) // amoled black: its pixels off
 val Red = Color(0xFFE50914)
 val CardC = Color(0xFF181818)
 val Muted = Color(0xFF9A9A9A)
+val Soft = Color(0xFFCCCCCC) // unselected icons/text (--soft on web is #ddd, a step lighter)
+val Gold = Color(0xFFF5C518) // rating star (--gold on web)
 
 sealed interface Screen {
     data object Home : Screen
@@ -420,7 +422,7 @@ private fun Drawer(top: Screen, tab: (Screen) -> Unit, close: () -> Unit, modifi
             IconButton(close) { Icon(Ic.x, t("close"), Modifier.size(22.dp)) } // a plain way out: not everyone knows to swipe it away or tap beside it
         }
         val colors = NavigationDrawerItemDefaults.colors(selectedContainerColor = Color(0x40E50914), selectedIconColor = Red, selectedTextColor = Color.White,
-            unselectedContainerColor = Color.Transparent, unselectedIconColor = Color(0xFFCCCCCC), unselectedTextColor = Color(0xFFCCCCCC))
+            unselectedContainerColor = Color.Transparent, unselectedIconColor = Soft, unselectedTextColor = Soft)
         val item = @Composable { label: String, on: Boolean, icon: ImageVector, go: () -> Unit ->
             NavigationDrawerItem({ Text(label) }, on, go, Modifier.padding(NavigationDrawerItemDefaults.ItemPadding), { Icon(icon, null, Modifier.size(24.dp)) }, colors = colors)
         }
@@ -465,7 +467,7 @@ fun LangSwitch(modifier: Modifier = Modifier) = SingleChoiceSegmentedButtonRow(m
         // no checkmark (it squeezed the label in the drawer: the red fill says which), and a faint border, not the theme's purple-grey outline
         SegmentedButton(Store.lang == l, { Store["prefs"].put("lang", l); Store.persist("prefs") }, SegmentedButtonDefaults.itemShape(i, langs.size),
             colors = SegmentedButtonDefaults.colors(activeContainerColor = Red, activeContentColor = Color.White, activeBorderColor = Red,
-                inactiveContainerColor = Color.Transparent, inactiveContentColor = Color(0xFFCCCCCC), inactiveBorderColor = Color(0x33FFFFFF)),
+                inactiveContainerColor = Color.Transparent, inactiveContentColor = Soft, inactiveBorderColor = Color(0x33FFFFFF)),
             icon = {}) { Text(label, maxLines = 1) }
     }
 }
@@ -764,8 +766,8 @@ fun PosterCard(c: Card, nav: Nav, width: Dp? = 112.dp) {
         // the rating filter's score (IMDb, AniList...), gold like the page's rating, then the year
         if (c.score.isNotEmpty() || c.year.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
             if (c.score.isNotEmpty()) {
-                Icon(Ic.star, null, Modifier.size(11.dp), tint = Color(0xFFF5C518))
-                Text(c.score, Modifier.padding(start = 3.dp, end = 8.dp), color = Color(0xFFF5C518), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Icon(Ic.star, null, Modifier.size(11.dp), tint = Gold)
+                Text(c.score, Modifier.padding(start = 3.dp, end = 8.dp), color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
             if (c.year.isNotEmpty() && c.score.isEmpty()) Text(c.year, color = Muted, fontSize = 11.sp, maxLines = 1) // "IMDb 7.8" leaves no room for it
         }

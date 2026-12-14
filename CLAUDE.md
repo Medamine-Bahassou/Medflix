@@ -68,15 +68,7 @@ Java no longer ship, except `DownloadService` (the download notification), which
 
 ## Style
 
-- **Look**: Netflix dark. `--bg #000` (AMOLED black), `--red #e50914`, `--card #181818`, `--muted`, `--ease`, defined on `:root` in `style.css`.
-  Use these tokens, not new colours. Hero with Ken Burns slides, horizontal card rows, skeleton loaders, bottom sheets
-  (`.sheet-wrap` / `.sheet`), and toasts (`toast(msg, bad)`).
-- **Arabic first, RTL**: the default language is `ar`. Every user-visible string goes in `STR` in **both** `ar` and `en`, read with `t('key')`.
-  Use logical CSS (`inset-inline-start`, `padding-inline`), `[dir=rtl]` flips, and wrap numbers and Latin text in LTR isolates (`⁦…⁩`).
-- **Phones**: `@media (max-width: 760px)`, with a bottom dock of up to 5 sections plus the ☰ drawer, swipe gestures, and pull-to-refresh.
-  Touch handlers must not fight horizontal rows (`.track`, `.fchips`, `.hero`).
-- **No site names in the UI**: `noNames()` strips source names from error messages.
-- Reuse existing builders before writing new ones: `card`, `row`, `grid`, `skel`, `storageSheet`/`updateSheet` (sheet pattern), `confirmSheet`, `selectable`.
+The UI rules live in `.claude/rules/ui.md` — read it before any visual change (tokens, radius/type scale, builders, RTL, phone, states, Android parity, finish gate). Short version: Netflix dark on the `:root` tokens (`--bg #000` AMOLED, `--red #e50914`, `--card #141416`, `--surface`, `--muted`, `--ease`), Arabic-first RTL with every string in `STR` (`ar` + `en`), phones at `@media (max-width: 760px)`.
 
 ## Code style
 
