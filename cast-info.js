@@ -121,7 +121,7 @@ const CastInfo = (() => {
     return `<${tag} class="cast-photo${small ? ' cast-voice' : ''}"${photo ? ` type="button" data-full="${esc(img(photo))}" data-name="${esc(name)}" aria-label="${esc(t('enlargeImage') + ': ' + name)}"` : ''}><span class="cast-placeholder" aria-hidden="true">${ICON.face}</span>${photo ? `<img data-src="${esc(img(photo))}" alt="${esc(name)}" loading="lazy">` : ''}</${tag}>`;
   };
   const cards = (items, kind) => items.map(c => `<article class="cast-card">${portrait(c.photo, c.name || c.actor)}<b dir="auto">${esc(c.name || c.actor)}</b>${c.actor ? `<small dir="auto">${esc(t(kind === 'anime' ? 'japaneseVoice' : 'actor'))}: ${esc(c.actor)}</small>` : ''}${c.actorPhoto ? portrait(c.actorPhoto, c.actor, true) : ''}</article>`).join('');
-  const attribution = items => items[0]?.source ? `<small><a href="${esc(items[0].source)}" target="_blank" rel="noopener">TVmaze · CC BY-SA</a></small>` : '';
+  const attribution = items => items[0]?.source ? `<small class="cast-source"><a href="${esc(items[0].source)}" target="_blank" rel="noopener">TVmaze · CC BY-SA</a></small>` : '';
   const active = new Set(), pending = [];
   let imageBusy = false, pageRun = 0;
   function pumpImages() {
