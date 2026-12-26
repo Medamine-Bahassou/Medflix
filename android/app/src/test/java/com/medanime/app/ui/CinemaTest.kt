@@ -30,5 +30,6 @@ class CinemaTest {
         w.servers.forEach { println("  ${if (it.backup) "backup" else "own   "} ${it.label} ${it.url.take(70)}") }
         assertTrue("wecima's copy", w.servers.any { it.label == "morencius" || it.label == "streamtape" })
         assertTrue("free players for S1E1", w.servers.any { it.url == "https://vidfast.pro/tv/tt0141842/1/1" })
+        assertTrue("videm/vidzee for S1E1", w.servers.any { it.url == "https://videm.cc/embed/tv/tt0141842/1/1" } && w.servers.any { it.url == "https://player.vidzee.wtf/embed/tv/tt0141842/1/1" })
     }
 }

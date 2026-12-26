@@ -296,9 +296,13 @@ async function egyWatch(m) {
 
 // free players by IMDb id, for any film or episode IMDb knows: the last backups (subtitles in English at best, and their own ads).
 // an episode's id is its series': the episode page has no IMDb link, so its English name is looked up ("The Sopranos الموسم السادس الحلقة 21")
-// checked playing in a browser (12/2026), best first; vidsrc.me played neither a film nor an episode, vidnest no episode
+// checked playing in a browser (12/2026), best first; vidsrc.me played neither a film nor an episode, vidnest no episode,
+// vidsrc.sh came up blank and bingeapi.st bounced to google.com (both dropped). videm/vidzee take imdb ids here
+// (their docs say tmdb, but their players resolve tt ids: verified with tt15398776/tt0137523 and S1E1s)
 const FREE = [ // [label, film, episode]
   ['vidfast', 'https://vidfast.pro/movie/$id', 'https://vidfast.pro/tv/$id/$s/$e'],
+  ['videm', 'https://videm.cc/embed/movie/$id', 'https://videm.cc/embed/tv/$id/$s/$e'],
+  ['vidzee', 'https://player.vidzee.wtf/embed/movie/$id', 'https://player.vidzee.wtf/embed/tv/$id/$s/$e'],
   ['anyembed', 'https://anyembed.xyz/embed/imdb-movie-$id', 'https://anyembed.xyz/embed/imdb-tv-$id-$s-$e'],
   ['autoembed', 'https://autoembed.me/movie/imdb/$id', 'https://autoembed.me/tv/imdb/$id-$s-$e'],
   ['vidrock', 'https://vidrock.net/movie/$id', 'https://vidrock.net/tv/$id/$s/$e'],

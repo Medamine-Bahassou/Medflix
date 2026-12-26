@@ -118,10 +118,12 @@ test('cinema host normalization, ranking, and free servers drop dead vidsrc.cc a
   assert.ok(vm.runInContext('hostRank("vidara") < hostRank("myseed") && hostRank("byse") < hostRank("myseed")', ctx));
   const freeLabels = vm.runInContext('FREE.map(f => f[0])', ctx);
   assert.ok(!freeLabels.includes('vidsrc'), 'dead vidsrc.cc should be removed');
-  for (const name of ['vidfast', 'anyembed', 'autoembed', 'vidrock', '2embed', 'vidsrcsu', 'vidnest']) {
+  for (const name of ['vidfast', 'videm', 'vidzee', 'anyembed', 'autoembed', 'vidrock', '2embed', 'vidsrcsu', 'vidnest']) {
     assert.ok(freeLabels.includes(name), `expected ${name} in FREE`);
   }
   assert.ok(!freeLabels.includes('vidsrcme'), 'vidsrc.me played nothing');
+  // checked in a browser 12/2026: vidsrc.sh came up blank, bingeapi.st bounced to google.com, vidlink stalled at readyState 0
+  for (const name of ['vidsrcsh', 'bingeapi', 'vidlink']) assert.ok(!freeLabels.includes(name), `${name} did not play in a browser`);
 });
 
 test('cinema episodes find their wecima copy and free players by show, season and number', async () => {
@@ -150,6 +152,11 @@ test('cinema episodes find their wecima copy and free players by show, season an
   assert.deepEqual(wc.servers.map(s => s.label), ['ok', 'dood']); // dood: popup ads, last
   const free = await vm.runInContext('freeWatch(m, "episode/x")', ctx);
   assert.equal(free.servers[0].url, 'https://vidfast.pro/tv/tt0141842/1/1');
+  assert.equal(free.servers.find(s => s.label === 'videm')?.url, 'https://videm.cc/embed/tv/tt0141842/1/1');
+  assert.equal(free.servers.find(s => s.label === 'vidzee')?.url, 'https://player.vidzee.wtf/embed/tv/tt0141842/1/1');
+  // no unique imdb match, no servers: never the wrong title
+  ctx.api.fetch = async () => JSON.stringify({ d: [{ id: 'tt1', l: 'The Sopranos', qid: 'tvSeries' }, { id: 'tt2', l: 'The Sopranos', qid: 'tvSeries' }] });
+  assert.equal((await vm.runInContext('freeWatch(m, "episode/x")', ctx)).servers.length, 0);
   // a season's page (no episode number in its title) finds nothing rather than the wrong episode
   ctx.s = { ...m, title: 'The Sopranos الموسم الاول' };
   assert.equal((await vm.runInContext('wcWatch(s, "episode/x")', ctx)).servers.length, 0);
